@@ -130,3 +130,46 @@ async function loadPending() {
 }
 
 loadPending();
+
+/* ── 바탕화면 아이콘 ───────────────────────────────────── */
+
+/**
+ * Win95 의 실제 동작을 따릅니다.
+ *  - 한 번 클릭: 선택만 (이동하지 않음)
+ *  - 더블클릭:   실행
+ *  - 바탕 클릭:  선택 해제
+ * 키보드로도 쓸 수 있게 Enter 는 바로 실행합니다.
+ */
+(function initDesktopIcons() {
+  const icons = [...document.querySelectorAll(".desktop-icon")];
+  if (!icons.length) return;
+
+  const clear = () => icons.forEach((i) => i.classList.remove("selected"));
+
+  for (const icon of icons) {
+    icon.addEventListener("click", (e) => {
+      // 한 번 클릭으로 이동하지 않게 막고 선택만 합니다.
+      e.preventDefault();
+      clear();
+      icon.classList.add("selected");
+    });
+
+    icon.addEventListener("dblclick", () => {
+      const href = icon.getAttribute("href");
+      if (href) location.href = href;
+    });
+
+    // 접근성: 키보드에서는 Enter 한 번으로 실행합니다.
+    icon.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        const href = icon.getAttribute("href");
+        if (href) location.href = href;
+      }
+    });
+  }
+
+  // 바탕(창 바깥)을 누르면 선택이 풀립니다.
+  document.addEventListener("mousedown", (e) => {
+    if (!e.target.closest(".desktop-icon")) clear();
+  });
+})();

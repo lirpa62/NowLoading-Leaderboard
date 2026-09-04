@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" shape-rendering="crispEdges">
+  <!-- Windows 95 스타일 진행 막대.
+       게임 아트가 없으므로 테마에 맞춰 직접 그렸습니다. -->
+  <rect width="32" height="32" fill="#008080"/>
+  <!-- 창 (튀어나온 베벨) -->
+  <rect x="3" y="8"  width="26" height="16" fill="#c0c0c0"/>
+  <path d="M3 8h26v1H4v15H3z" fill="#fff"/>
+  <path d="M29 8v16H3v-1h25V8z" fill="#000"/>
+  <!-- 타이틀바 -->
+  <rect x="4" y="9" width="24" height="4" fill="#000080"/>
+  <!-- 진행 막대 홈 (눌린 베벨) -->
+  <rect x="6" y="15" width="20" height="6" fill="#fff"/>
+  <path d="M6 15h20v1H7v5H6z" fill="#808080"/>
+  <!-- 채워진 블록 — 끝나지 않으므로 일부만 -->
+  <rect x="7" y="16" width="3" height="4" fill="#000080"/>
+  <rect x="11" y="16" width="3" height="4" fill="#000080"/>
+  <rect x="15" y="16" width="3" height="4" fill="#000080"/>
+</svg>
