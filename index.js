@@ -147,7 +147,12 @@ loadPending();
   const layer = document.querySelector(".desktop-icons");
   const clear = () => icons.forEach((i) => i.classList.remove("selected"));
 
-  /** 위치 저장 키. 아이콘마다 따로 기억합니다. */
+  /**
+   * 위치 저장 키. 아이콘마다 따로 기억합니다.
+   *
+   * sessionStorage 라 탭을 닫으면 사라집니다. 다시 오면 늘 제자리에서
+   * 시작하는 편이 '처음 켠 바탕화면' 느낌에 맞습니다.
+   */
   const posKey = (icon) => `nl-icon-pos:${icon.id}`;
 
   /** 95 는 아이콘을 격자에 맞춰 정렬했습니다. */
@@ -183,7 +188,7 @@ loadPending();
   // 저장해 둔 위치를 복원합니다.
   for (const icon of icons) {
     try {
-      const saved = JSON.parse(localStorage.getItem(posKey(icon)) || "null");
+      const saved = JSON.parse(sessionStorage.getItem(posKey(icon)) || "null");
       if (saved && Number.isFinite(saved.left) && Number.isFinite(saved.top)) {
         // 창 크기가 달라졌을 수 있으므로 복원할 때도 가둡니다.
         place(icon, saved.left, saved.top);
@@ -258,9 +263,9 @@ loadPending();
     if (!drag) return;
     if (drag.moved) {
       drag.icon.classList.remove("dragging");
-      // 다음 방문에도 그 자리에 있도록 기억합니다.
+      // 같은 탭에서 페이지를 오갈 때만 자리를 유지합니다.
       try {
-        localStorage.setItem(
+        sessionStorage.setItem(
           posKey(drag.icon),
           JSON.stringify({
             left: parseInt(drag.icon.style.left, 10) || 0,
@@ -268,15 +273,74 @@ loadPending();
           }),
         );
       } catch {
-        /* 저장 못 해도 이번 세션에서는 옮겨진 채로 둡니다. */
+        /* 저장 못 해도 화면에서는 옮겨진 채로 둡니다. */
       }
     }
     drag = null;
   });
 
-  // 바탕(창 바깥)을 누르면 선택이 풀립니다.
+  /* ── 바탕 드래그 = 선택 사각형 ──────────────────────────
+     Win95 에서 바탕을 끌면 점선 사각형이 그려지고, 그 안에 들어온
+     아이콘이 선택됩니다. */
+  const marquee = document.createElement("div");
+  marquee.className = "marquee";
+  marquee.hidden = true;
+  document.body.appendChild(marquee);
+
+  let sel = null;
+
   document.addEventListener("mousedown", (e) => {
-    if (!e.target.closest(".desktop-icon")) clear();
+    if (e.button !== 0) return;
+    if (e.target.closest(".desktop-icon")) return;
+
+    // 창 안에서 끄는 것은 글자 선택이므로 건드리지 않습니다.
+    if (e.target.closest(".w95-window, .w95-taskbar")) {
+      clear();
+      return;
+    }
+
+    clear();
+    sel = { x: e.clientX, y: e.clientY, moved: false };
+  });
+
+  document.addEventListener("mousemove", (e) => {
+    if (!sel) return;
+    if (
+      !sel.moved &&
+      Math.abs(e.clientX - sel.x) < 3 &&
+      Math.abs(e.clientY - sel.y) < 3
+    ) {
+      return;
+    }
+    sel.moved = true;
+
+    const left = Math.min(sel.x, e.clientX);
+    const top = Math.min(sel.y, e.clientY);
+    const width = Math.abs(e.clientX - sel.x);
+    const height = Math.abs(e.clientY - sel.y);
+
+    marquee.style.left = `${left}px`;
+    marquee.style.top = `${top}px`;
+    marquee.style.width = `${width}px`;
+    marquee.style.height = `${height}px`;
+    marquee.hidden = false;
+
+    // 사각형에 닿은 아이콘을 실시간으로 선택합니다.
+    for (const icon of icons) {
+      const r = icon.getBoundingClientRect();
+      const hit =
+        r.left < left + width &&
+        r.right > left &&
+        r.top < top + height &&
+        r.bottom > top;
+      icon.classList.toggle("selected", hit);
+    }
+  });
+
+  document.addEventListener("mouseup", () => {
+    if (!sel) return;
+    marquee.hidden = true;
+    sel = null;
   });
 
   // 창을 줄이면 아이콘이 화면 밖에 남을 수 있어 다시 가둡니다.

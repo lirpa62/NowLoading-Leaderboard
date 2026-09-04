@@ -396,3 +396,16 @@
     display: none;
   }
 }
+
+/* 바탕을 끌 때 나타나는 선택 사각형 (Win95 의 marquee) */
+.marquee {
+  position: fixed;
+  z-index: 30;
+  border: 1px dotted #fff;
+  background: rgba(255, 255, 255, 0.12);
+  pointer-events: none;
+}
+
+.marquee[hidden] {
+  display: none;
+}
