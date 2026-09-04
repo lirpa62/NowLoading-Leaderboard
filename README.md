@@ -27,7 +27,7 @@
 | --- | --- | --- |
 | UI 테마 | Windows XP (Luna) | **Windows 95 / 98** |
 | 저장소 | `agreeee_leaderboard` | `nowloading_leaderboard` |
-| 배포 | agreeee-leaderboard.netlify.app | now-loading.netlify.app |
+| 배포 | agreeee-leaderboard.netlify.app | nowloading-leaderboard.netlify.app |
 | 제출 서버 | **공용** (`agreeee-api.duckdns.org`) | **공용** |
 
 게임의 UI 가 95/98 계열이라 테마를 그에 맞췄습니다. XP 의 둥근 모서리와
