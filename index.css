@@ -1,0 +1,314 @@
+/* =========================================================
+   끝나지않는NowLoading 리더보드 — 레이아웃
+   (테마는 theme-95.css)
+   ========================================================= */
+
+.desktop {
+  padding: 16px 16px 44px; /* 아래는 작업 표시줄 자리 */
+  min-height: 100vh;
+}
+
+.main-window {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+/* ── 로딩 연출 ─────────────────────────────────────────── */
+
+.loading-panel {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 14px;
+  background: var(--w95-face);
+  border: 2px solid;
+  border-color: var(--w95-shadow) var(--w95-light) var(--w95-light)
+    var(--w95-shadow);
+}
+
+.loading-icon {
+  flex: 0 0 auto;
+  font-size: 34px;
+  line-height: 1;
+  /* 디스켓이 돌아가는 느낌 */
+  animation: disk-blink 1.4s steps(2) infinite;
+}
+
+@keyframes disk-blink {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.loading-body {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.loading-title {
+  margin: 0 0 9px;
+  font-size: 12px;
+}
+
+/* 95 의 진행 막대는 파란 블록이 하나씩 채워지는 형태였습니다. */
+.w95-progress {
+  height: 20px;
+  padding: 2px;
+  background: var(--w95-field);
+  border: 2px solid;
+  border-color: var(--w95-shadow) var(--w95-light) var(--w95-light)
+    var(--w95-shadow);
+  overflow: hidden;
+}
+
+.w95-progress-bar {
+  height: 100%;
+  width: 0;
+  /* 블록 사이가 비어 보이도록 배경을 반복합니다. */
+  background-image: linear-gradient(
+    90deg,
+    var(--w95-title-1) 0 10px,
+    transparent 10px 12px
+  );
+  background-size: 12px 100%;
+  transition: width 0.25s steps(4);
+}
+
+.loading-status {
+  display: flex;
+  gap: 10px;
+  margin: 6px 0 0;
+  font-size: 11px;
+  color: #333;
+}
+
+.loading-status span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.loading-note {
+  margin: 10px 0 0;
+  font-size: 11px;
+  line-height: 1.7;
+  color: #333;
+}
+
+/* ── 공통 ──────────────────────────────────────────────── */
+
+.notice {
+  margin: 0 0 6px;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.notice:last-child {
+  margin-bottom: 0;
+}
+
+.dim {
+  color: var(--w95-gray-text);
+}
+
+.btn-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 12px 0;
+}
+
+/* ── 차트 + 명예의 전당 ────────────────────────────────── */
+
+.content-wrapper {
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.chart-section {
+  flex: 2.4;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.rank-section {
+  flex: 1;
+  min-width: 300px;
+  display: flex;
+  flex-direction: column;
+}
+
+.chart-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+
+.chart-hint {
+  font-size: 11px;
+  color: #333;
+}
+
+.chart-select-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: auto;
+  padding-right: 2px;
+  font-size: 12px;
+}
+
+.chart-canvas-wrap {
+  flex: 1 1 auto;
+  min-height: 320px;
+  background: var(--w95-field);
+  border: 2px solid;
+  border-color: var(--w95-shadow) var(--w95-light) var(--w95-light)
+    var(--w95-shadow);
+  box-shadow:
+    inset 1px 1px 0 var(--w95-dark),
+    inset -1px -1px 0 var(--w95-hilight);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.chart-placeholder {
+  text-align: center;
+  color: var(--w95-gray-text);
+}
+
+.chart-placeholder p {
+  margin: 4px 0;
+  font-size: 12px;
+}
+
+.ph-icon {
+  font-size: 40px;
+  opacity: 0.5;
+  margin-bottom: 8px;
+}
+
+.rank-title-wrapper {
+  margin-bottom: 6px;
+}
+
+.rank-title {
+  font-weight: bold;
+  font-size: 13px;
+}
+
+.rank-subtitle {
+  font-size: 11px;
+  color: #333;
+  margin-top: 2px;
+}
+
+.rank-list {
+  flex: 1 1 auto;
+  min-height: 200px;
+  max-height: 320px;
+}
+
+.empty-row {
+  color: var(--w95-gray-text);
+  padding: 12px 8px !important;
+  text-align: center;
+}
+
+/* ── 하단 섹션 ─────────────────────────────────────────── */
+
+.bottom-section {
+  margin-top: 14px;
+  border: 2px solid;
+  border-color: var(--w95-light) var(--w95-dark) var(--w95-dark)
+    var(--w95-light);
+  box-shadow:
+    inset 1px 1px 0 var(--w95-hilight),
+    inset -1px -1px 0 var(--w95-shadow);
+  background: var(--w95-face);
+}
+
+.bottom-section[hidden] {
+  display: none;
+}
+
+/* 섹션 제목을 작은 타이틀바처럼 */
+.section-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 6px;
+  margin: 2px;
+  background: linear-gradient(
+    90deg,
+    var(--w95-title-1) 0%,
+    var(--w95-title-2) 100%
+  );
+  color: #fff;
+  font-weight: bold;
+  font-size: 12px;
+}
+
+.section-body {
+  /* 타이틀바가 창 폭을 채우도록 섹션에는 패딩을 주지 않고
+     내용에만 줍니다. (전작에서 겪은 여백 문제를 미리 피합니다) */
+  padding: 8px 10px 12px;
+}
+
+.pending-list {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+}
+
+.pending-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 9px;
+  font-size: 11px;
+  background: var(--w95-face);
+  border: 1px solid;
+  border-color: var(--w95-light) var(--w95-dark) var(--w95-dark)
+    var(--w95-light);
+}
+
+.pending-tag {
+  padding: 0 4px;
+  background: var(--w95-title-1);
+  color: #fff;
+  font-size: 10px;
+}
+
+/* ── 반응형 ────────────────────────────────────────────── */
+
+@media (max-width: 900px) {
+  .content-wrapper {
+    flex-direction: column;
+  }
+  .rank-section {
+    min-width: 0;
+  }
+}
+
+@media (max-width: 560px) {
+  .desktop {
+    padding: 8px 8px 40px;
+  }
+  .loading-panel {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+  .btn-row .w95-button {
+    flex: 1 1 auto;
+  }
+}

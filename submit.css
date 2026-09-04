@@ -1,0 +1,108 @@
+/* 기록 등록 요청 — 출시 전 잠금 상태 */
+
+.main-window.narrow {
+  max-width: 720px;
+}
+
+.closed-panel {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 14px;
+  background: var(--w95-face);
+  border: 2px solid;
+  border-color: var(--w95-shadow) var(--w95-light) var(--w95-light)
+    var(--w95-shadow);
+}
+
+.closed-icon {
+  flex: 0 0 auto;
+  font-size: 32px;
+  line-height: 1;
+}
+
+.closed-title {
+  margin: 0 0 6px;
+  font-weight: bold;
+  font-size: 13px;
+}
+
+/* 잠긴 폼은 흐리게 — 눌리지 않는다는 걸 눈으로 알 수 있게 */
+fieldset[disabled] {
+  opacity: 0.55;
+}
+
+fieldset {
+  border: 1px solid var(--w95-shadow);
+  border-right-color: var(--w95-light);
+  border-bottom-color: var(--w95-light);
+  min-width: 0;
+}
+
+.field {
+  margin-bottom: 9px;
+}
+
+.field:last-child {
+  margin-bottom: 0;
+}
+
+.field label {
+  display: block;
+  margin-bottom: 3px;
+  font-size: 12px;
+}
+
+.field .w95-input {
+  width: 100%;
+}
+
+.color-row {
+  display: flex;
+  gap: 6px;
+}
+
+.color-row .w95-input {
+  flex: 1 1 auto;
+}
+
+.color-row input[type="color"] {
+  flex: 0 0 auto;
+  width: 40px;
+  height: 26px;
+  padding: 1px;
+  border: 2px solid;
+  border-color: var(--w95-shadow) var(--w95-light) var(--w95-light)
+    var(--w95-shadow);
+  background: var(--w95-field);
+}
+
+.time-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.time-row .time {
+  width: 68px;
+}
+
+.radio,
+.check {
+  display: block;
+  margin-bottom: 5px;
+  font-size: 12px;
+  cursor: default;
+}
+
+.check-note {
+  color: #800000;
+  font-size: 11px;
+}
+
+.hint {
+  margin: 4px 0 0;
+  font-size: 11px;
+  color: #333;
+}

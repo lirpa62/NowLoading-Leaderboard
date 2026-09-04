@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <meta name="api-base" content="https://agreeee-api.duckdns.org" />
+    <meta name="game-id" content="nowloading" />
+    <link rel="stylesheet" href="theme-95.css" />
+    <link rel="stylesheet" href="index.css" />
+    <link rel="stylesheet" href="submit.css" />
+    <title>기록 등록 요청 - 끝나지않는NowLoading</title>
+  </head>
+  <body>
+    <div class="desktop">
+      <div class="w95-window main-window narrow">
+        <div class="w95-titlebar">
+          <span class="w95-titlebar-icon">📝</span>
+          <span class="w95-titlebar-text">기록 등록 요청</span>
+          <span class="w95-title-btns">
+            <button type="button" class="w95-title-btn" title="최소화">
+              _
+            </button>
+            <button type="button" class="w95-title-btn" title="최대화">
+              □
+            </button>
+            <a class="w95-title-btn" href="index.html" title="닫기">✕</a>
+          </span>
+        </div>
+
+        <div class="w95-window-body">
+          <!-- 출시 전이라 폼은 잠겨 있습니다. -->
+          <div class="closed-panel">
+            <div class="closed-icon" aria-hidden="true">🔒</div>
+            <div>
+              <p class="closed-title">아직 접수를 받지 않습니다.</p>
+              <p class="notice">
+                <strong>끝나지않는NowLoading</strong> 은 2026년 출시 예정입니다.
+                게임이 출시되고 리그 기준이 정해지면 이곳에서 기록을 등록하실 수
+                있습니다.
+              </p>
+            </div>
+          </div>
+
+          <!-- 아래는 출시 후 열릴 폼의 뼈대입니다.
+               실제 항목은 게임의 기록 체계가 확정된 뒤 맞춥니다. -->
+          <fieldset class="w95-group" disabled>
+            <span class="w95-group-title">1. 어떤 기록인가요?</span>
+            <label class="radio">
+              <input type="radio" name="kind" value="record" checked />
+              명예의 전당 — 로딩을 끝낸 기록
+            </label>
+            <label class="radio">
+              <input type="radio" name="kind" value="speedrun" />
+              스피드런 — 로딩 완료 시간 경신
+            </label>
+          </fieldset>
+
+          <fieldset class="w95-group" disabled>
+            <span class="w95-group-title">2. 스트리머 정보</span>
+            <div class="field">
+              <label for="streamerName">스트리머 이름</label>
+              <input type="text" id="streamerName" class="w95-input" />
+            </div>
+            <div class="field">
+              <label for="channelUrl">치지직 채널 주소</label>
+              <input
+                type="url"
+                id="channelUrl"
+                class="w95-input"
+                placeholder="https://chzzk.naver.com/..."
+              />
+            </div>
+            <div class="field">
+              <label for="color">이름 색상 코드</label>
+              <div class="color-row">
+                <input
+                  type="text"
+                  id="color"
+                  class="w95-input"
+                  placeholder="#00FFA3"
+                />
+                <input type="color" id="colorPicker" value="#000080" />
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset class="w95-group" disabled>
+            <span class="w95-group-title">3. 기록</span>
+            <div class="field">
+              <label>로딩 완료 시간</label>
+              <div class="time-row">
+                <input type="number" class="w95-input time" placeholder="0" />
+                <span>시간</span>
+                <input type="number" class="w95-input time" placeholder="0" />
+                <span>분</span>
+                <input
+                  type="number"
+                  class="w95-input time"
+                  placeholder="0.00"
+                />
+                <span>초</span>
+              </div>
+              <p class="hint">
+                실제 기록 항목은 게임 출시 후 확정됩니다.
+              </p>
+            </div>
+            <label class="check">
+              <input type="checkbox" /> 캐주얼 모드로 진행했습니다
+              <span class="check-note">(등록 불가 예정)</span>
+            </label>
+          </fieldset>
+
+          <fieldset class="w95-group" disabled>
+            <span class="w95-group-title">4. 증빙 자료</span>
+            <div class="field">
+              <label for="clipUrl">클립 주소</label>
+              <input type="url" id="clipUrl" class="w95-input" />
+            </div>
+            <div class="field">
+              <label for="vodUrl">다시보기 주소</label>
+              <input type="url" id="vodUrl" class="w95-input" />
+            </div>
+          </fieldset>
+
+          <div class="btn-row">
+            <button type="button" class="w95-button" disabled>제출하기</button>
+            <a class="w95-button" href="index.html">돌아가기</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="w95-taskbar">
+      <button type="button" class="w95-start"><span>🪟</span> 시작</button>
+      <div class="w95-tasks">
+        <a class="w95-task" href="index.html">⏳ 리더보드</a>
+        <button type="button" class="w95-task active">📝 기록 등록 요청</button>
+      </div>
+      <div class="w95-tray"><span id="clock">--:--</span></div>
+    </div>
+
+    <script src="submit.js"></script>
+  </body>
+</html>

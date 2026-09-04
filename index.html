@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="끝나지않는NowLoading 클리어 기록 리더보드 — 2026년 출시 예정"
+    />
+    <meta
+      name="keywords"
+      content="끝나지않는NowLoading, NowLoading, 로딩, 스트리머, 클리어, 기록, 리더보드"
+    />
+    <meta name="author" content="리르파(Lirpa)" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="끝나지않는NowLoading 리더보드" />
+    <meta
+      property="og:description"
+      content="아직 로딩 중입니다. 게임 출시와 함께 열립니다."
+    />
+    <!-- 제출 서버는 전작과 공용입니다. game=nowloading 으로 구분합니다. -->
+    <meta name="api-base" content="https://agreeee-api.duckdns.org" />
+    <meta name="game-id" content="nowloading" />
+    <link rel="stylesheet" href="theme-95.css" />
+    <link rel="stylesheet" href="index.css" />
+    <title>끝나지않는NowLoading 리더보드</title>
+  </head>
+  <body>
+    <div class="desktop">
+      <div class="w95-window main-window">
+        <div class="w95-titlebar">
+          <span class="w95-titlebar-icon">⏳</span>
+          <span class="w95-titlebar-text"
+            >끝나지않는NowLoading - 리더보드</span
+          >
+          <span class="w95-title-btns">
+            <button type="button" class="w95-title-btn" title="최소화">
+              _
+            </button>
+            <button type="button" class="w95-title-btn" title="최대화">
+              □
+            </button>
+            <button type="button" class="w95-title-btn" title="닫기">✕</button>
+          </span>
+        </div>
+
+        <div class="w95-window-body">
+          <!-- ── 로딩 연출 ──────────────────────────────────
+               게임이 '로딩이 끝나지 않는다'는 소재이므로,
+               출시 전까지 리더보드도 계속 로딩 중입니다. -->
+          <div class="loading-panel">
+            <div class="loading-icon" aria-hidden="true">💾</div>
+            <div class="loading-body">
+              <p class="loading-title">
+                <strong>FINAL TALES QUEST</strong> 데이터를 불러오는 중입니다…
+              </p>
+              <div class="w95-progress">
+                <div class="w95-progress-bar" id="progressBar"></div>
+              </div>
+              <p class="loading-status">
+                <span id="loadingPct">0%</span>
+                <span id="loadingFile">준비 중…</span>
+              </p>
+              <p class="loading-note">
+                게임은 <strong>2026년</strong> 출시 예정입니다.<br />
+                출시와 함께 이 리더보드도 열립니다.
+              </p>
+            </div>
+          </div>
+
+          <div class="w95-group">
+            <span class="w95-group-title">안내</span>
+            <p class="notice">
+              <strong>끝나지않는NowLoading</strong> 은
+              <strong>이용약관에 동의하고 싶어</strong> 의 후속작입니다.
+              (개발: べすとまん)
+            </p>
+            <p class="notice">
+              기록 등록 요청은 <strong>출시 후</strong> 열립니다. 아래 화면은
+              미리 준비해 둔 뼈대이며, 실제 리그 구성은 게임 출시 후 확정됩니다.
+            </p>
+            <p class="notice dim">
+              ※ 캐주얼 모드 기록은 전작과 마찬가지로 등재되지 않을 예정입니다.
+            </p>
+          </div>
+
+          <div class="btn-row">
+            <a class="w95-button" href="submit.html">📝 기록 등록 요청</a>
+            <a
+              class="w95-button"
+              href="https://store.steampowered.com/app/4731230/NowLoading/?l=koreana"
+              target="_blank"
+              rel="noopener noreferrer"
+              >🎮 Steam 상점</a
+            >
+            <a
+              class="w95-button"
+              href="https://agreeee-leaderboard.netlify.app"
+              >🏆 전작 리더보드</a
+            >
+          </div>
+
+          <!-- ── 차트 + 명예의 전당 ─────────────────────── -->
+          <div class="content-wrapper">
+            <div class="chart-section">
+              <div class="chart-controls">
+                <span class="chart-hint" id="chartHint"
+                  >기록이 등록되면 이곳에 분포가 표시됩니다.</span
+                >
+                <span class="chart-select-label">
+                  리그
+                  <select id="chartLeague" class="w95-select" disabled>
+                    <option>🏆 명예의 전당</option>
+                    <option>⚡ 스피드런</option>
+                  </select>
+                </span>
+              </div>
+              <div class="chart-canvas-wrap">
+                <div class="chart-placeholder" id="chartPlaceholder">
+                  <div class="ph-icon">📊</div>
+                  <p>아직 등록된 기록이 없습니다.</p>
+                  <p class="dim">게임 출시 후 첫 기록을 기다리는 중…</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="rank-section">
+              <div class="rank-title-wrapper">
+                <div class="rank-title">🏆 명예의 전당</div>
+                <div class="rank-subtitle">
+                  로딩을 끝낸 순서대로 등재됩니다.
+                </div>
+              </div>
+              <ul class="w95-list rank-list" id="rankList">
+                <li class="empty-row">등록된 기록이 없습니다.</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- ── 스피드런 ───────────────────────────────── -->
+          <div class="bottom-section" id="sectionSpeedrun">
+            <div class="section-title">
+              <span>⚡ 스피드런 (로딩 완료 시간)</span>
+            </div>
+            <div class="section-body">
+              <p class="notice">
+                가장 빠르게 로딩을 끝낸 기록입니다. 기준은 출시 후 확정됩니다.
+              </p>
+              <ul class="w95-list rank-list" id="speedrunList">
+                <li class="empty-row">등록된 기록이 없습니다.</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- ── 검토 중 ────────────────────────────────── -->
+          <div class="bottom-section" id="sectionPending" hidden>
+            <div class="section-title">
+              <span>⏳ 검토 중인 기록</span>
+            </div>
+            <div class="section-body">
+              <p class="notice">
+                아직 <strong>확인을 거치지 않은</strong> 제출입니다.
+              </p>
+              <ul class="pending-list" id="pendingList"></ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── 작업 표시줄 ───────────────────────────────────── -->
+    <div class="w95-taskbar">
+      <button type="button" class="w95-start">
+        <span>🪟</span> 시작
+      </button>
+      <div class="w95-tasks">
+        <button type="button" class="w95-task active">
+          ⏳ 끝나지않는NowLoading - 리더보드
+        </button>
+      </div>
+      <div class="w95-tray"><span id="clock">--:--</span></div>
+    </div>
+
+    <script src="index.js"></script>
+  </body>
+</html>
