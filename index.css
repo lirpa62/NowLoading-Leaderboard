@@ -390,9 +390,17 @@
   }
 }
 
-/* 좁은 화면에서는 아이콘을 숨깁니다. 창과 겹치면 둘 다 못 씁니다. */
+/* 좁은 화면에서는 아이콘을 숨깁니다. 창과 겹치면 둘 다 못 씁니다.
+   대신 창 안에 같은 곳으로 가는 버튼을 보여 줍니다. */
 @media (max-width: 1099px) {
   .desktop-icons {
+    display: none;
+  }
+}
+
+/* 바탕화면 아이콘이 보이는 넓은 화면에서는 버튼이 중복이라 숨깁니다. */
+@media (min-width: 1100px) {
+  .btn-row .icon-fallback {
     display: none;
   }
 }

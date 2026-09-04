@@ -355,6 +355,23 @@ const CONFIRM_TEXT = {
     drag = null;
   });
 
+  /* 좁은 화면용 대체 버튼도 아이콘과 같은 확인 창을 거칩니다.
+     (같은 곳으로 가는데 한쪽만 묻는 건 일관성이 없습니다) */
+  const fallback = document.getElementById("btnAgreeee");
+  if (fallback) {
+    fallback.addEventListener("click", async (e) => {
+      e.preventDefault();
+      const key = fallback.dataset.confirm;
+      if (key && CONFIRM_TEXT[key]) {
+        const ok = await w95Confirm(CONFIRM_TEXT[key], {
+          title: "이용약관에 동의하고 싶어",
+        });
+        if (!ok) return;
+      }
+      location.href = fallback.getAttribute("href");
+    });
+  }
+
   /* ── 바탕 드래그 = 선택 사각형 ──────────────────────────
      Win95 에서 바탕을 끌면 점선 사각형이 그려지고, 그 안에 들어온
      아이콘이 선택됩니다. */
