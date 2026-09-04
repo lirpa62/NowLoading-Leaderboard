@@ -205,6 +205,15 @@ const CONFIRM_TEXT = {
       });
       if (!ok) return;
     }
+    // 아이콘은 스크립트로 이동하므로 클릭 가로채기에 걸리지 않습니다.
+    // 전환이 느릴 때만 보이도록 같은 지연을 둡니다.
+    const label = icon
+      .querySelector(".desktop-icon-label")
+      ?.textContent.replace(/\s+/g, " ")
+      .trim();
+    const t = setTimeout(() => window.ptShow?.(label || "이동 중…"), 150);
+    // 이동이 시작되면 타이머는 자연히 사라집니다.
+    void t;
     location.href = href;
   }
 

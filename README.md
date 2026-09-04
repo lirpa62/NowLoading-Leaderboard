@@ -55,6 +55,7 @@ status.html     제출 상태 조회 (출시 전까지 잠김)
 theme-95.css    Windows 95/98 테마
 index.css       레이아웃, 바탕화면 아이콘
 index.js        로딩 연출, 검토 중 목록 조회, 아이콘 동작
+page-transition.js  페이지 전환 시 95 스타일 로딩 창
 favicon.svg     진행 막대 모양 아이콘 (테마에 맞춰 직접 그림)
 ```
 
