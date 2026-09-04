@@ -144,14 +144,78 @@ loadPending();
   const icons = [...document.querySelectorAll(".desktop-icon")];
   if (!icons.length) return;
 
+  const layer = document.querySelector(".desktop-icons");
   const clear = () => icons.forEach((i) => i.classList.remove("selected"));
 
+  /** 위치 저장 키. 아이콘마다 따로 기억합니다. */
+  const posKey = (icon) => `nl-icon-pos:${icon.id}`;
+
+  /** 95 는 아이콘을 격자에 맞춰 정렬했습니다. */
+  const GRID = 4;
+  const snap = (v) => Math.round(v / GRID) * GRID;
+
+  /**
+   * 화면 밖으로 나가지 않게 가둡니다.
+   *
+   * ⚠ left/top 은 .desktop-icons 레이어 기준입니다. 레이어가 화면
+   *   가장자리에서 조금 들어와 있으므로 그만큼 빼야 실제로 화면 안에
+   *   머뭅니다. (작업 표시줄 높이도 함께 감안합니다)
+   */
+  const TASKBAR_H = 32;
+  function clamp(left, top, icon) {
+    const layerBox = layer.getBoundingClientRect();
+    const maxLeft = window.innerWidth - layerBox.left - icon.offsetWidth;
+    const maxTop =
+      window.innerHeight - layerBox.top - icon.offsetHeight - TASKBAR_H;
+    return {
+      left: Math.max(0, Math.min(left, Math.max(0, maxLeft))),
+      top: Math.max(0, Math.min(top, Math.max(0, maxTop))),
+    };
+  }
+
+  function place(icon, left, top) {
+    const c = clamp(snap(left), snap(top), icon);
+    icon.style.left = `${c.left}px`;
+    icon.style.top = `${c.top}px`;
+    return c;
+  }
+
+  // 저장해 둔 위치를 복원합니다.
   for (const icon of icons) {
-    icon.addEventListener("click", (e) => {
-      // 한 번 클릭으로 이동하지 않게 막고 선택만 합니다.
+    try {
+      const saved = JSON.parse(localStorage.getItem(posKey(icon)) || "null");
+      if (saved && Number.isFinite(saved.left) && Number.isFinite(saved.top)) {
+        // 창 크기가 달라졌을 수 있으므로 복원할 때도 가둡니다.
+        place(icon, saved.left, saved.top);
+      }
+    } catch {
+      /* 저장값이 깨졌으면 기본 위치를 씁니다. */
+    }
+  }
+
+  let drag = null;
+
+  for (const icon of icons) {
+    icon.addEventListener("mousedown", (e) => {
+      if (e.button !== 0) return;
       e.preventDefault();
+
       clear();
       icon.classList.add("selected");
+
+      const rect = icon.getBoundingClientRect();
+      const parent = layer.getBoundingClientRect();
+      drag = {
+        icon,
+        // 커서와 아이콘 왼쪽 위의 간격을 유지해야 툭 튀지 않습니다.
+        offsetX: e.clientX - rect.left,
+        offsetY: e.clientY - rect.top,
+        parentX: parent.left,
+        parentY: parent.top,
+        startX: e.clientX,
+        startY: e.clientY,
+        moved: false,
+      };
     });
 
     icon.addEventListener("dblclick", () => {
@@ -166,10 +230,60 @@ loadPending();
         if (href) location.href = href;
       }
     });
+
+    // 링크라서 기본 이동이 걸립니다. 실행은 더블클릭으로만 합니다.
+    icon.addEventListener("click", (e) => e.preventDefault());
   }
+
+  document.addEventListener("mousemove", (e) => {
+    if (!drag) return;
+    // 몇 px 은 그냥 클릭으로 봅니다. (손떨림으로 드래그가 되면 성가십니다)
+    if (
+      !drag.moved &&
+      Math.abs(e.clientX - drag.startX) < 3 &&
+      Math.abs(e.clientY - drag.startY) < 3
+    ) {
+      return;
+    }
+    drag.moved = true;
+    drag.icon.classList.add("dragging");
+    place(
+      drag.icon,
+      e.clientX - drag.offsetX - drag.parentX,
+      e.clientY - drag.offsetY - drag.parentY,
+    );
+  });
+
+  document.addEventListener("mouseup", () => {
+    if (!drag) return;
+    if (drag.moved) {
+      drag.icon.classList.remove("dragging");
+      // 다음 방문에도 그 자리에 있도록 기억합니다.
+      try {
+        localStorage.setItem(
+          posKey(drag.icon),
+          JSON.stringify({
+            left: parseInt(drag.icon.style.left, 10) || 0,
+            top: parseInt(drag.icon.style.top, 10) || 0,
+          }),
+        );
+      } catch {
+        /* 저장 못 해도 이번 세션에서는 옮겨진 채로 둡니다. */
+      }
+    }
+    drag = null;
+  });
 
   // 바탕(창 바깥)을 누르면 선택이 풀립니다.
   document.addEventListener("mousedown", (e) => {
     if (!e.target.closest(".desktop-icon")) clear();
+  });
+
+  // 창을 줄이면 아이콘이 화면 밖에 남을 수 있어 다시 가둡니다.
+  window.addEventListener("resize", () => {
+    for (const icon of icons) {
+      if (!icon.style.left) continue;
+      place(icon, parseInt(icon.style.left, 10), parseInt(icon.style.top, 10));
+    }
   });
 })();
