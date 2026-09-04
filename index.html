@@ -35,10 +35,53 @@
         id="iconAgreeee"
         href="https://agreeee-leaderboard.netlify.app"
         title="이용약관에 동의하고 싶어 리더보드 (더블클릭)"
+        data-confirm="agreeee"
       >
         <span class="desktop-icon-img" aria-hidden="true">📜</span>
         <span class="desktop-icon-label">이용약관에<br />동의하고 싶어</span>
       </a>
+      <a
+        class="desktop-icon"
+        id="iconStatus"
+        href="status.html"
+        title="제출 상태 조회 (더블클릭)"
+      >
+        <span class="desktop-icon-img" aria-hidden="true">🔎</span>
+        <span class="desktop-icon-label">제출 상태<br />조회</span>
+      </a>
+    </div>
+
+    <!-- Win95 스타일 대화상자 (전작의 '이용약관 동의' 오마주) -->
+    <div class="w95-dialog-overlay" id="dlgOverlay" hidden>
+      <div
+        class="w95-window w95-dialog"
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby="dlgTitle"
+        aria-describedby="dlgMsg"
+      >
+        <div class="w95-titlebar">
+          <span class="w95-titlebar-icon" id="dlgIcon">📜</span>
+          <span class="w95-titlebar-text" id="dlgTitle">확인</span>
+          <span class="w95-title-btns">
+            <button type="button" class="w95-title-btn" id="dlgX" title="닫기">
+              ✕
+            </button>
+          </span>
+        </div>
+        <div class="w95-dialog-body">
+          <div class="w95-dialog-symbol" id="dlgSymbol" aria-hidden="true">
+            ❓
+          </div>
+          <p class="w95-dialog-msg" id="dlgMsg"></p>
+        </div>
+        <div class="w95-dialog-footer">
+          <button type="button" class="w95-button" id="dlgOk">동의함</button>
+          <button type="button" class="w95-button" id="dlgCancel">
+            동의하지 않음
+          </button>
+        </div>
+      </div>
     </div>
 
     <div class="desktop">

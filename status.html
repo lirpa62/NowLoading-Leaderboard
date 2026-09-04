@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <meta name="api-base" content="https://agreeee-api.duckdns.org" />
+    <meta name="game-id" content="nowloading" />
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <link rel="stylesheet" href="theme-95.css" />
+    <link rel="stylesheet" href="index.css" />
+    <link rel="stylesheet" href="submit.css" />
+    <title>제출 상태 조회 - 끝나지않는NowLoading</title>
+  </head>
+  <body>
+    <div class="desktop">
+      <div class="w95-window main-window narrow">
+        <div class="w95-titlebar">
+          <span class="w95-titlebar-icon">🔎</span>
+          <span class="w95-titlebar-text">제출 상태 조회</span>
+          <span class="w95-title-btns">
+            <button type="button" class="w95-title-btn" title="최소화">
+              _
+            </button>
+            <button type="button" class="w95-title-btn" title="최대화">
+              □
+            </button>
+            <a class="w95-title-btn" href="index.html" title="닫기">✕</a>
+          </span>
+        </div>
+
+        <div class="w95-window-body">
+          <!-- 출시 전이라 조회할 제출이 없습니다. -->
+          <div class="closed-panel">
+            <div class="closed-icon" aria-hidden="true">🔒</div>
+            <div>
+              <p class="closed-title">아직 조회할 제출이 없습니다.</p>
+              <p class="notice">
+                <strong>끝나지않는NowLoading</strong> 은 2026년 출시 예정입니다.
+                기록 등록이 열리면 접수 번호로 처리 상태를 확인하실 수
+                있습니다.
+              </p>
+            </div>
+          </div>
+
+          <fieldset class="w95-group" disabled>
+            <span class="w95-group-title">접수 번호로 조회</span>
+            <div class="field">
+              <label for="idInput">접수 번호</label>
+              <div class="lookup-row">
+                <input type="number" id="idInput" class="w95-input" />
+                <button type="button" class="w95-button">조회</button>
+              </div>
+              <p class="hint">
+                제출이 완료되면 받는 번호입니다.
+              </p>
+            </div>
+          </fieldset>
+
+          <div class="btn-row">
+            <a class="w95-button" href="index.html">리더보드</a>
+            <a class="w95-button" href="submit.html">기록 등록 요청</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="w95-taskbar">
+      <button type="button" class="w95-start"><span>🪟</span> 시작</button>
+      <div class="w95-tasks">
+        <a class="w95-task" href="index.html">⏳ 리더보드</a>
+        <button type="button" class="w95-task active">🔎 제출 상태 조회</button>
+      </div>
+      <div class="w95-tray"><span id="clock">--:--</span></div>
+    </div>
+
+    <script src="submit.js"></script>
+  </body>
+</html>

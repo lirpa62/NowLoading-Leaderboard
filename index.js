@@ -131,6 +131,52 @@ async function loadPending() {
 
 loadPending();
 
+/* ── Win95 대화상자 ────────────────────────────────────── */
+
+let dlgResolve = null;
+
+function closeDialog(value) {
+  $("dlgOverlay").hidden = true;
+  const done = dlgResolve;
+  dlgResolve = null;
+  if (done) done(value);
+}
+
+/**
+ * 전작의 '이용약관 동의' 를 오마주한 확인 창.
+ * @returns {Promise<boolean>} '동의함' 을 누르면 true
+ */
+function w95Confirm(message, opts = {}) {
+  $("dlgTitle").textContent = opts.title || "확인";
+  $("dlgIcon").textContent = opts.icon || "📜";
+  $("dlgSymbol").textContent = opts.symbol || "❓";
+  $("dlgMsg").textContent = message;
+  $("dlgOk").textContent = opts.okLabel || "동의함";
+  $("dlgCancel").textContent = opts.cancelLabel || "동의하지 않음";
+
+  $("dlgOverlay").hidden = false;
+  $("dlgOk").focus();
+  return new Promise((resolve) => {
+    dlgResolve = resolve;
+  });
+}
+
+$("dlgOk").addEventListener("click", () => closeDialog(true));
+$("dlgCancel").addEventListener("click", () => closeDialog(false));
+$("dlgX").addEventListener("click", () => closeDialog(false));
+document.addEventListener("keydown", (e) => {
+  if ($("dlgOverlay").hidden) return;
+  if (e.key === "Escape") closeDialog(false);
+});
+
+/** 아이콘별 확인 문구. 없으면 바로 이동합니다. */
+const CONFIRM_TEXT = {
+  agreeee:
+    "이 아이콘을 실행하면 '이용약관에 동의하고 싶어' 리더보드로 이동합니다.\n\n" +
+    "이동에 동의하십니까?\n\n" +
+    "(제 1 조에 의거하여 동의하지 않으면 이동할 수 없습니다)",
+};
+
 /* ── 바탕화면 아이콘 ───────────────────────────────────── */
 
 /**
@@ -146,6 +192,21 @@ loadPending();
 
   const layer = document.querySelector(".desktop-icons");
   const clear = () => icons.forEach((i) => i.classList.remove("selected"));
+
+  /** 아이콘 실행. 확인 문구가 정해진 아이콘은 먼저 물어봅니다. */
+  async function open(icon) {
+    const href = icon.getAttribute("href");
+    if (!href) return;
+
+    const key = icon.dataset.confirm;
+    if (key && CONFIRM_TEXT[key]) {
+      const ok = await w95Confirm(CONFIRM_TEXT[key], {
+        title: "이용약관에 동의하고 싶어",
+      });
+      if (!ok) return;
+    }
+    location.href = href;
+  }
 
   /**
    * 위치 저장 키. 아이콘마다 따로 기억합니다.
@@ -185,7 +246,19 @@ loadPending();
     return c;
   }
 
-  // 저장해 둔 위치를 복원합니다.
+  /**
+   * 기본 배치.
+   *
+   * 아이콘이 absolute 라 스스로 줄을 서지 않습니다.
+   * 95 처럼 세로로 한 줄 세웁니다.
+   */
+  const ICON_GAP = 88;
+  icons.forEach((icon, i) => {
+    icon.style.left = "0px";
+    icon.style.top = `${i * ICON_GAP}px`;
+  });
+
+  // 저장해 둔 위치가 있으면 그것으로 덮어씁니다.
   for (const icon of icons) {
     try {
       const saved = JSON.parse(sessionStorage.getItem(posKey(icon)) || "null");
@@ -223,17 +296,11 @@ loadPending();
       };
     });
 
-    icon.addEventListener("dblclick", () => {
-      const href = icon.getAttribute("href");
-      if (href) location.href = href;
-    });
+    icon.addEventListener("dblclick", () => open(icon));
 
     // 접근성: 키보드에서는 Enter 한 번으로 실행합니다.
     icon.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") {
-        const href = icon.getAttribute("href");
-        if (href) location.href = href;
-      }
+      if (e.key === "Enter") open(icon);
     });
 
     // 링크라서 기본 이동이 걸립니다. 실행은 더블클릭으로만 합니다.
@@ -299,6 +366,10 @@ loadPending();
       return;
     }
 
+    // 바탕에서 시작한 드래그는 창 안 글자까지 긁습니다.
+    // 기본 동작을 막아야 선택 사각형만 그려집니다.
+    e.preventDefault();
+
     clear();
     sel = { x: e.clientX, y: e.clientY, moved: false };
   });
@@ -312,7 +383,11 @@ loadPending();
     ) {
       return;
     }
-    sel.moved = true;
+    if (!sel.moved) {
+      sel.moved = true;
+      // preventDefault 이전에 잡힌 선택이 있으면 지웁니다.
+      window.getSelection?.()?.removeAllRanges();
+    }
 
     const left = Math.min(sel.x, e.clientX);
     const top = Math.min(sel.y, e.clientY);

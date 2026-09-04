@@ -409,3 +409,56 @@
 .marquee[hidden] {
   display: none;
 }
+
+/* ---------------------------------------------------------
+   Win95 대화상자
+   --------------------------------------------------------- */
+.w95-dialog-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* 95 는 모달 뒤를 어둡게 하지 않았지만, 웹에서는 초점이 어디인지
+     알기 어려워 아주 옅게만 깔아 둡니다. */
+  background: rgba(0, 0, 0, 0.15);
+}
+
+.w95-dialog-overlay[hidden] {
+  display: none;
+}
+
+.w95-dialog {
+  width: 400px;
+  max-width: calc(100vw - 32px);
+}
+
+.w95-dialog-body {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 18px 16px 14px;
+}
+
+.w95-dialog-symbol {
+  flex: 0 0 auto;
+  font-size: 30px;
+  line-height: 1;
+}
+
+.w95-dialog-msg {
+  margin: 0;
+  padding-top: 3px;
+  font-size: 12px;
+  line-height: 1.75;
+  /* 줄바꿈을 코드에서 준 대로 살립니다. */
+  white-space: pre-line;
+}
+
+.w95-dialog-footer {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 16px 16px;
+}

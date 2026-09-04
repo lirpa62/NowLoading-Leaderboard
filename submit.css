@@ -106,3 +106,18 @@ fieldset {
   font-size: 11px;
   color: #333;
 }
+
+/* 접수 번호 조회 줄 */
+.lookup-row {
+  display: flex;
+  gap: 6px;
+}
+
+.lookup-row .w95-input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.lookup-row .w95-button {
+  flex: 0 0 auto;
+}
