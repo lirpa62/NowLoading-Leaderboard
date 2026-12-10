@@ -84,6 +84,31 @@ favicon.svg     진행 막대 모양 아이콘 (테마에 맞춰 직접 그림)
 프런트엔드만 Pages로 옮기며, 공용 OCI 제출 서버와 Git 발행 방식은
 그대로 사용합니다. GitHub `main` 브랜치에 푸시하면 Pages가 자동 배포합니다.
 
+### Netlify에서 이전한 이유
+
+공개 리더보드는 정적 파일로 제공하고 제출·검토 API는 OCI에서 처리하므로,
+프런트엔드 호스팅을 옮겨도 기존 서버와 Git 발행 구조를 유지할 수 있습니다.
+전작과 비슷한 트래픽 및 잦은 기록 갱신을 무료 범위에서 운영하기 위해
+Cloudflare Pages를 선택했습니다.
+
+2026년 12월 확인한 Netlify 크레딧 요금제의 Free 플랜은 월 300크레딧이며,
+성공한 운영 배포 1회당 15크레딧, 전송량 1GB당 20크레딧을 사용합니다.
+운영 배포만 월 20회 해도 기본 제공량이 소진됩니다. 전작에서 기록한
+약 일주일간 226GB의 전송량이 다시 발생한다면, 전송량만으로
+4,520크레딧이 필요합니다. 이는 같은 방문자 수가 반드시 같은 전송량을
+발생시킨다는 예측이 아니라 전작의 실제 전송량을 적용한 비교입니다.
+([Netlify 무료 플랜](https://docs.netlify.com/manage/accounts-and-billing/billing/billing-for-credit-based-plans/credit-based-pricing-plans/),
+[크레딧 계산](https://docs.netlify.com/manage/accounts-and-billing/billing/billing-for-credit-based-plans/how-credits-work/))
+
+Cloudflare Pages Free는 월 500회 빌드를 제공하며, 정적 파일 요청과
+전송량은 무료·무제한으로 제공합니다. 따라서 이 프로젝트처럼 공개
+트래픽 대부분이 정적 파일이고 기록 변경을 Git 푸시로 배포하는 구조에
+적합합니다. Pages Functions 등 서버 실행 기능에는 별도의 Workers 한도가
+적용되며, 현재 프로젝트는 공용 OCI API를 사용합니다.
+([빌드 한도](https://developers.cloudflare.com/pages/platform/limits/),
+[정적 요청 요금](https://developers.cloudflare.com/pages/functions/pricing/),
+[전송량 안내](https://www.cloudflare.com/products/pages/))
+
 ### 빌드와 배포 설정
 
 ```bash
