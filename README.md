@@ -27,7 +27,7 @@
 | --- | --- | --- |
 | UI 테마 | Windows XP (Luna) | **Windows 95 / 98** |
 | 저장소 | `agreeee_leaderboard` | `nowloading_leaderboard` |
-| 배포 | agreeee-leaderboard.netlify.app | nowloading-leaderboard.netlify.app |
+| 배포 | agreeee-leaderboard.netlify.app | Cloudflare Pages로 이전 진행 중 |
 | 제출 서버 | **공용** (`agreeee-api.duckdns.org`) | **공용** |
 
 게임의 UI 가 95/98 계열이라 테마를 그에 맞췄습니다. XP 의 둥근 모서리와
@@ -77,6 +77,76 @@ favicon.svg     진행 막대 모양 아이콘 (테마에 맞춰 직접 그림)
 곳으로 가는 버튼이 나타납니다. 그 버튼도 같은 확인 창을 거칩니다.
 
 `data.js` 는 첫 기록이 등록될 때 만들어집니다.
+
+## Cloudflare Pages 배포
+
+목표 주소는 `https://nowloading-leaderboard.pages.dev` 입니다.
+프런트엔드만 Pages로 옮기며, 공용 OCI 제출 서버와 Git 발행 방식은
+그대로 사용합니다. GitHub `main` 브랜치에 푸시하면 Pages가 자동 배포합니다.
+
+### 빌드와 배포 설정
+
+```bash
+node scripts/build.mjs
+```
+
+별도 패키지 설치 없이 Node.js로 실행합니다. `scripts/build.mjs`가 공개
+HTML·CSS·JavaScript·아이콘과 `_headers`만 `dist/`에 복사합니다.
+첫 기록 등록 전에는 `data.js`가 없어도 빌드되며, 파일이 생기면 함께 배포합니다.
+공개 자산을 추가할 때는 빌드 스크립트의 파일 목록에도 추가하세요.
+
+Cloudflare 대시보드의 **Workers & Pages → Create application → Pages →
+Import an existing Git repository**에서 다음 값으로 연결합니다.
+
+| 설정 | 값 |
+| --- | --- |
+| GitHub 저장소 | `lirpa62/NowLoading-Leaderboard` |
+| 프로젝트 이름 | `nowloading-leaderboard` |
+| Production branch | `main` |
+| Framework preset | `None` |
+| Build command | `node scripts/build.mjs` |
+| Build output directory | `dist` |
+| Root directory | 저장소 루트 (기본값) |
+
+`wrangler.jsonc`에도 Pages 프로젝트 이름과 출력 경로를 기록합니다.
+Git 푸시 자동 배포를 사용할 것이므로 처음부터 **Git integration**으로
+만들어야 합니다. Direct Upload로 생성한 프로젝트는 Git 연동 방식으로
+전환할 수 없습니다.
+
+`_headers`가 모든 경로에 캐시 재검증과 보안 헤더를 적용합니다.
+Pages는 `/submit.html`, `/status.html`을 `/submit`, `/status`로 이동시키므로
+확장자가 없는 주소에도 같은 헤더가 적용되도록 구성했습니다.
+`404.html`은 없는 파일 요청이 메인 HTML로 응답되는 것을 방지합니다.
+
+### 공용 제출 서버의 도메인 허용
+
+Pages 연결 후 OCI의 `agreeee_leaderboard/server/.env`에서 기존 허용 출처에
+실제 Pages 주소를 추가하고 서비스를 재시작합니다. 운영 주소만 허용하며,
+해시가 붙는 미리보기 배포 주소는 추가하지 않습니다.
+
+```ini
+ALLOWED_ORIGINS=https://agreeee-leaderboard.netlify.app,https://nowloading-leaderboard.netlify.app,https://nowloading-leaderboard.pages.dev
+```
+
+```bash
+sudo systemctl restart agreeee-server
+```
+
+`ALLOWED_ORIGINS`가 이미 설정돼 있다면 다른 기존 출처도 유지하세요.
+향후 제출 폼에 Turnstile을 사용할 때는 Turnstile 허용 도메인에도
+`nowloading-leaderboard.pages.dev`를 등록합니다.
+
+### Netlify 주소 전환
+
+Pages에서 메인·등록·상태 페이지, 정적 파일과 API CORS가 정상인지 확인한
+후 기존 Netlify 사이트를 새 주소로 리다이렉트하고 Git 자동 배포를 끕니다.
+전환 전까지 `netlify.toml`은 기존 사이트 설정으로 유지합니다.
+Netlify의 리다이렉트 응답도 요청 크레딧을 사용하므로 기존 주소가 필요한
+동안만 유지합니다.
+
+공식 문서: [Git 연동](https://developers.cloudflare.com/pages/get-started/git-integration/),
+[_headers 설정](https://developers.cloudflare.com/pages/configuration/headers/),
+[Pages 경로 처리](https://developers.cloudflare.com/pages/configuration/serving-pages/).
 
 ## 라이선스
 
