@@ -51,13 +51,13 @@
     const bar=document.createElement('div');bar.className='w95-progress search-progress';
     const blocks=document.createElement('div');blocks.className='search-progress-blocks';bar.append(blocks);box.append(bar);return box;
   }
-  function track(id,root,{evidenceType='clip',ownerToken=''}={}) {
+  function track(id,root,{evidenceType='',ownerToken=''}={}) {
     trackingContext={id,root,evidenceType,ownerToken};
     tracker?.stop();root.hidden=false;root.replaceChildren();root.classList.add('submission-panel');
     const heading=document.createElement('h2'),summary=paragraph(`접수 번호 #${id}`),loading=progress(),message=paragraph(),notice=paragraph();
     const link=document.createElement('a');link.className='w95-button';link.href=`status.html?id=${id}`;link.textContent='접수 번호로 상태 확인';
-    heading.textContent=evidenceType==='vod'?'관리자 수동 승인 대기':'자동 승인 판독 중입니다';
-    message.textContent=evidenceType==='vod'?'다시보기만 제출되어 OCR 없이 관리자 수동 승인을 기다립니다.':'클립의 로딩 시간과 배지를 확인하고 있습니다. 판독에는 몇 분이 걸릴 수 있습니다.';
+    heading.textContent=evidenceType==='vod'?'관리자 수동 승인 대기':evidenceType==='clip'?'자동 승인 판독 중입니다':'접수 상태를 확인하고 있습니다';
+    message.textContent=evidenceType==='vod'?'다시보기만 제출되어 OCR 없이 관리자 수동 승인을 기다립니다.':evidenceType==='clip'?'클립의 로딩 시간과 배지를 확인하고 있습니다. 판독에는 몇 분이 걸릴 수 있습니다.':'접수 번호로 현재 처리 상태를 조회합니다.';
     loading.hidden=evidenceType==='vod';root.append(heading,summary,loading,message,notice,link);
     let timer,controller,stopped=false,supplement,supplementWidget,supplementVersion=0;
     ownerToken=remembered(id,ownerToken);
