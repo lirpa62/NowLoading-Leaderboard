@@ -27,7 +27,7 @@
 | --- | --- | --- |
 | UI 테마 | Windows XP (Luna) | **Windows 95 / 98** |
 | 저장소 | `agreeee_leaderboard` | `nowloading_leaderboard` |
-| 배포 | agreeee-leaderboard.netlify.app | Cloudflare Pages로 이전 진행 중 |
+| 배포 | agreeee-leaderboard.netlify.app | [nowloading-leaderboard.pages.dev](https://nowloading-leaderboard.pages.dev) |
 | 제출 서버 | **공용** (`agreeee-api.duckdns.org`) | **공용** |
 
 게임의 UI 가 95/98 계열이라 테마를 그에 맞췄습니다. XP 의 둥근 모서리와
@@ -80,7 +80,7 @@ favicon.svg     진행 막대 모양 아이콘 (테마에 맞춰 직접 그림)
 
 ## Cloudflare Pages 배포
 
-목표 주소는 `https://nowloading-leaderboard.pages.dev` 입니다.
+운영 주소는 **https://nowloading-leaderboard.pages.dev** 입니다.
 프런트엔드만 Pages로 옮기며, 공용 OCI 제출 서버와 Git 발행 방식은
 그대로 사용합니다. GitHub `main` 브랜치에 푸시하면 Pages가 자동 배포합니다.
 
@@ -117,6 +117,9 @@ Git 푸시 자동 배포를 사용할 것이므로 처음부터 **Git integratio
 Pages는 `/submit.html`, `/status.html`을 `/submit`, `/status`로 이동시키므로
 확장자가 없는 주소에도 같은 헤더가 적용되도록 구성했습니다.
 `404.html`은 없는 파일 요청이 메인 HTML로 응답되는 것을 방지합니다.
+
+`*.workers.dev`는 Workers 주소입니다. 이 프로젝트의 운영 배포는
+`nowloading-leaderboard.pages.dev`의 **Pages 프로젝트**를 사용합니다.
 
 ### 공용 제출 서버의 도메인 허용
 
