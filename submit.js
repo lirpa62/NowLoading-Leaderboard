@@ -1,5 +1,294 @@
-/* 기록 등록 요청 — 출시 전에는 잠겨 있습니다.
-   시계만 동작시켜 작업 표시줄이 살아 있게 합니다. */
+/* 스트리머 검색은 사용할 수 있으며 기록 접수는 준비 중입니다. */
+
+(() => {
+  const input = document.getElementById("streamerName");
+  if (!input) return; // 상태 조회 페이지에서도 이 파일을 사용합니다.
+  const list = document.getElementById("nameSuggest");
+  const status = document.getElementById("nameSearchStatus");
+  const loading = document.getElementById("nameSearchLoading");
+  const channelUrl = document.getElementById("channelUrl");
+  const apiBase = document.querySelector('meta[name="api-base"]')?.content.replace(/\/$/, "");
+  const cache = new Map();
+  let rows = [];
+  let activeIndex = -1;
+  let timer;
+  let controller;
+  let version = 0;
+  let composing = false;
+  let selectedUrl = "";
+  let selectedChannel = null;
+  let retryAt = 0;
+
+  function followerMinimum() {
+    return 3_000;
+  }
+
+  function syncLeagueRequirements() {
+    const hall = document.querySelector('input[name="kind"]:checked')?.value === "record";
+    document.getElementById("hasClearBadge").required = hall;
+    document.getElementById("hasTrueEndingBadge").required = false;
+    document.getElementById("hallBadgeHint").hidden = !hall;
+    document.getElementById("cupBadgeHint").hidden = hall;
+  }
+  syncLeagueRequirements();
+
+  function isEligible(row) {
+    return Number.isFinite(row?.followerCount) && row.followerCount >= followerMinimum();
+  }
+
+  function profileUrl(value) {
+    try {
+      const url = new URL(value);
+      if (url.protocol === "https:" && /(^|\.)pstatic\.net$/i.test(url.hostname) && !url.username && !url.password) return url.href;
+    } catch {}
+    return "profile-placeholder.svg";
+  }
+
+  function close() {
+    list.hidden = true;
+    input.setAttribute("aria-expanded", "false");
+    input.removeAttribute("aria-activedescendant");
+    activeIndex = -1;
+  }
+
+  function setSearching(busy) {
+    loading.hidden = !busy;
+    if (busy) input.setAttribute("aria-busy", "true");
+    else input.removeAttribute("aria-busy");
+  }
+
+  function cancel() {
+    version++;
+    clearTimeout(timer);
+    controller?.abort();
+    if (!loading.hidden) status.textContent = "";
+    setSearching(false);
+    close();
+  }
+
+  function render() {
+    list.replaceChildren();
+    rows.forEach((row, index) => {
+      const option = document.createElement("li");
+      option.id = `streamer-option-${index}`;
+      option.className = "suggest-item";
+      option.dataset.index = String(index);
+      option.setAttribute("role", "option");
+      option.setAttribute("aria-selected", "false");
+      option.setAttribute("aria-disabled", String(!isEligible(row)));
+      const avatar = document.createElement("img");
+      avatar.className = "suggest-avatar";
+      avatar.alt = "";
+      avatar.width = 28;
+      avatar.height = 28;
+      avatar.referrerPolicy = "no-referrer";
+      avatar.loading = "lazy";
+      avatar.decoding = "async";
+      avatar.draggable = false;
+      avatar.addEventListener("error", () => { avatar.src = "profile-placeholder.svg"; }, { once: true });
+      avatar.src = profileUrl(row.channelImageUrl);
+      const content = document.createElement("div");
+      content.className = "suggest-content";
+      const heading = document.createElement("div");
+      heading.className = "suggest-heading";
+      const name = document.createElement("strong");
+      name.textContent = row.channelName;
+      heading.append(name);
+      const grade = row.verifiedMarkType === "PARTNER"
+        ? ["badge-partner.svg", "파트너 채널"]
+        : row.verifiedMarkType === "CHALLENGER"
+          ? ["badge-challenger.svg", "챌린저 채널"]
+          : null;
+      if (grade) {
+        const badge = document.createElement("img");
+        badge.className = "suggest-badge";
+        [badge.src, badge.alt] = grade;
+        badge.title = badge.alt;
+        badge.width = 14;
+        badge.height = 16;
+        badge.draggable = false;
+        heading.append(badge);
+      } else if (row.verified) {
+        const verified = document.createElement("span");
+        verified.className = "suggest-verification";
+        verified.textContent = "인증 채널";
+        heading.append(verified);
+      }
+      const detail = document.createElement("span");
+      detail.className = "suggest-detail";
+      const followers = Number.isFinite(row.followerCount)
+        ? `팔로워 ${row.followerCount.toLocaleString("ko-KR")}명`
+        : "팔로워 수 확인 불가";
+      const restriction = isEligible(row) ? "" : Number.isFinite(row.followerCount)
+        ? ` · 선택 불가: ${followerMinimum().toLocaleString("ko-KR")}명 이상 필요`
+        : " · 선택 불가: 팔로워 수 확인 필요";
+      detail.textContent = `${followers}${restriction} · chzzk.naver.com/${row.channelId}`;
+      content.append(heading, detail);
+      option.append(avatar, content);
+      list.append(option);
+    });
+    list.hidden = rows.length === 0;
+    input.setAttribute("aria-expanded", String(rows.length > 0));
+    status.textContent = rows.length
+      ? `후보 ${rows.length}개 중 선택 가능한 채널은 ${rows.filter(isEligible).length}개입니다. 현재 기준은 팔로워 ${followerMinimum().toLocaleString("ko-KR")}명 이상입니다.`
+      : "검색 결과가 없습니다. 다른 이름으로 검색하거나 채널 주소를 직접 입력해 주세요.";
+  }
+
+  function select(index) {
+    const row = rows[index];
+    if (!row || !isEligible(row)) return;
+    cancel();
+    input.value = row.channelName;
+    selectedUrl = `https://chzzk.naver.com/${row.channelId}`;
+    selectedChannel = row;
+    channelUrl.value = selectedUrl;
+    status.textContent = `${row.channelName} 채널 주소를 채웠습니다. 본인의 채널인지 확인해 주세요.`;
+    input.focus();
+  }
+
+  async function search(query, requestVersion) {
+    if (requestVersion !== version) return;
+    if (!apiBase) {
+      setSearching(false);
+      status.textContent = "검색을 사용할 수 없습니다. 채널 주소를 직접 입력해 주세요.";
+      return;
+    }
+    if (Date.now() < retryAt) {
+      setSearching(false);
+      status.textContent = `요청이 많습니다. ${Math.ceil((retryAt - Date.now()) / 1000)}초 후 다시 검색하거나 채널 주소를 직접 입력해 주세요.`;
+      return;
+    }
+    const request = new AbortController();
+    controller = request;
+    setSearching(true);
+    status.textContent = "치지직 채널을 검색하고 있습니다…";
+    try {
+      const response = await fetch(`${apiBase}/api/channel?name=${encodeURIComponent(query)}`, {
+        signal: request.signal,
+        credentials: "omit",
+      });
+      if (requestVersion !== version) return;
+      if (response.status === 429) {
+        const seconds = Number(response.headers.get("Retry-After"));
+        retryAt = Date.now() + (Number.isFinite(seconds) && seconds > 0 ? seconds : 60) * 1000;
+        throw new Error("rate_limit");
+      }
+      if (!response.ok) throw new Error("search_failed");
+      const json = await response.json();
+      if (requestVersion !== version) return;
+      if (!json.ok) throw new Error("search_failed");
+      const candidates = [json.channel, ...(Array.isArray(json.candidates) ? json.candidates : [])];
+      const seen = new Set();
+      rows = candidates.filter(row => {
+        if (!row || !/^[a-f0-9]{32}$/i.test(row.channelId) || !row.channelName || seen.has(row.channelId)) return false;
+        seen.add(row.channelId);
+        return true;
+      }).slice(0, 10);
+      if (cache.size >= 30) cache.delete(cache.keys().next().value);
+      cache.set(query, { rows, time: Date.now() });
+      render();
+    } catch (error) {
+      if (requestVersion !== version || error.name === "AbortError") return;
+      close();
+      status.textContent = Date.now() < retryAt
+        ? `요청이 많습니다. ${Math.ceil((retryAt - Date.now()) / 1000)}초 후 다시 검색하거나 채널 주소를 직접 입력해 주세요.`
+        : "검색에 실패했습니다. 잠시 후 다시 검색하거나 채널 주소를 직접 입력해 주세요.";
+    } finally {
+      if (requestVersion === version) setSearching(false);
+    }
+  }
+
+  function queueSearch() {
+    cancel();
+    if (selectedUrl && channelUrl.value === selectedUrl) channelUrl.value = "";
+    selectedUrl = "";
+    selectedChannel = null;
+    rows = [];
+    status.textContent = "";
+    const query = input.value.trim();
+    // 한글의 마지막 글자가 조합 중이어도, 입력을 멈추면 검색합니다.
+    if (!query) return;
+    const cached = cache.get(query);
+    if (cached && Date.now() - cached.time < 60_000) {
+      rows = cached.rows;
+      render();
+      return;
+    }
+    setSearching(true);
+    status.textContent = "검색을 준비하고 있습니다…";
+    const requestVersion = version;
+    timer = setTimeout(() => search(query, requestVersion), 300);
+  }
+
+  input.addEventListener("input", queueSearch);
+  input.addEventListener("compositionstart", () => { composing = true; cancel(); });
+  input.addEventListener("compositionend", () => { composing = false; queueSearch(); });
+  input.addEventListener("focus", () => {
+    if (input.value.trim() && !selectedUrl) queueSearch();
+  });
+  input.addEventListener("blur", cancel);
+  input.addEventListener("keydown", event => {
+    if (event.isComposing || composing) return;
+    if (event.key === "Escape") {
+      event.preventDefault();
+      cancel();
+      return;
+    }
+    if (list.hidden) return;
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      const eligible = rows.map((row, index) => isEligible(row) ? index : -1).filter(index => index >= 0);
+      if (!eligible.length) return;
+      const position = eligible.indexOf(activeIndex);
+      const direction = event.key === "ArrowDown" ? 1 : -1;
+      activeIndex = position < 0
+        ? (direction === 1 ? eligible[0] : eligible.at(-1))
+        : eligible[(position + direction + eligible.length) % eligible.length];
+      [...list.children].forEach((option, index) => option.setAttribute("aria-selected", String(index === activeIndex)));
+      const active = list.children[activeIndex];
+      input.setAttribute("aria-activedescendant", active.id);
+      active.scrollIntoView({ block: "nearest" });
+    } else if (event.key === "Enter" && activeIndex >= 0) {
+      event.preventDefault();
+      select(activeIndex);
+    }
+  });
+  list.addEventListener("pointerdown", event => {
+    if (event.target.closest("[role=option]")) event.preventDefault();
+  });
+  list.addEventListener("click", event => {
+    const option = event.target.closest("[role=option]");
+    if (option) select(Number(option.dataset.index));
+  });
+  channelUrl.addEventListener("input", () => {
+    selectedUrl = "";
+    selectedChannel = null;
+    status.textContent = "채널 주소를 직접 입력했습니다. 접수 시 팔로워 기준 확인이 필요합니다.";
+  });
+  document.querySelectorAll('input[name="kind"]').forEach(radio => {
+    radio.addEventListener("change", () => {
+      syncLeagueRequirements();
+      cancel();
+      let cleared = false;
+      if (selectedChannel && !isEligible(selectedChannel)) {
+        if (channelUrl.value === selectedUrl) channelUrl.value = "";
+        selectedChannel = null;
+        selectedUrl = "";
+        cleared = true;
+      }
+      if (rows.length) render();
+      if (cleared) status.textContent = `선택한 채널이 팔로워 ${followerMinimum().toLocaleString("ko-KR")}명 기준에 미달하여 선택을 해제했습니다. 다른 후보를 선택해 주세요.`;
+    });
+  });
+  window.addEventListener("pagehide", cancel);
+
+  const color = document.getElementById("color");
+  const picker = document.getElementById("colorPicker");
+  picker.addEventListener("input", () => { color.value = picker.value.toUpperCase(); });
+  color.addEventListener("input", () => {
+    if (/^#[a-f0-9]{6}$/i.test(color.value)) picker.value = color.value;
+  });
+})();
 
 function tickClock() {
   const el = document.getElementById("clock");

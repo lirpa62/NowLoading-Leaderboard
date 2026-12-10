@@ -2,7 +2,7 @@
    끝나지않는NowLoading 리더보드
    ---------------------------------------------------------
    게임 자체가 '로딩이 끝나지 않는' 소재이므로,
-   출시 전까지 이 페이지의 로딩도 끝나지 않습니다.
+   이 페이지에서도 끝나지 않는 로딩을 연출합니다.
    ========================================================= */
 
 const $ = (id) => document.getElementById(id);
@@ -93,13 +93,13 @@ setInterval(tickClock, 20_000);
 /**
  * 제출 서버가 열려 있으면 대기 목록을 가져옵니다.
  * 아직 아무도 제출하지 않았거나 서버가 없으면 조용히 넘어갑니다.
- * (출시 전에는 비어 있는 것이 정상입니다)
+ * (접수 준비 중에는 비어 있는 것이 정상입니다)
  */
 async function loadPending() {
   if (!API_BASE) return;
   try {
     const res = await fetch(
-      `${API_BASE}/api/submissions/pending?game=${encodeURIComponent(GAME_ID)}`,
+      `${API_BASE}/api/nowloading/pending`,
     );
     const json = await res.json();
     if (!json.ok || !json.rows?.length) return;
@@ -112,13 +112,13 @@ async function loadPending() {
 
       const tag = document.createElement("span");
       tag.className = "pending-tag";
-      tag.textContent = "임시";
+      tag.textContent = {queued:"판독 대기",processing:"자동 판독 중",review:"관리자 검토"}[row.status] || "검토 중";
 
       const name = document.createElement("strong");
-      name.textContent = row.streamer_name;
+      name.textContent = row.streamerName;
 
       const time = document.createElement("span");
-      time.textContent = row.game_time;
+      time.textContent = row.gameTime;
 
       li.append(tag, name, time);
       list.appendChild(li);

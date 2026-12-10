@@ -1,4 +1,4 @@
-/* 기록 등록 요청 — 출시 전 잠금 상태 */
+/* 기록 등록 요청 — 접수 준비 중 잠금 상태 */
 
 .main-window.narrow {
   max-width: 720px;
@@ -13,6 +13,11 @@
   border: 2px solid;
   border-color: var(--w95-shadow) var(--w95-light) var(--w95-light)
     var(--w95-shadow);
+}
+
+.closed-panel[hidden],
+#recordForm[hidden] {
+  display: none;
 }
 
 .closed-icon {
@@ -57,6 +62,136 @@ fieldset {
   width: 100%;
 }
 
+.suggest-wrap {
+  position: relative;
+}
+
+.name-search-loading {
+  margin-top: 6px;
+}
+
+.name-search-loading[hidden] {
+  display: none;
+}
+
+.search-progress {
+  height: 16px;
+}
+
+.search-progress-blocks {
+  width: 35%;
+  height: 100%;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--w95-title-1) 0 8px,
+    transparent 8px 10px
+  );
+  animation: search-progress-slide 1.4s steps(14) infinite;
+}
+
+@keyframes search-progress-slide {
+  from { transform: translateX(-105%); }
+  to { transform: translateX(290%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .search-progress-blocks {
+    animation: none;
+    width: 100%;
+    opacity: 0.65;
+  }
+}
+
+.suggest-list {
+  position: absolute;
+  z-index: 10;
+  top: 100%;
+  left: 0;
+  right: 0;
+  max-height: 240px;
+  overflow-y: auto;
+  margin: 2px 0 0;
+  padding: 2px;
+  list-style: none;
+  background: var(--w95-field);
+  border: 2px solid;
+  border-color: var(--w95-shadow) var(--w95-light) var(--w95-light)
+    var(--w95-shadow);
+  box-shadow: 2px 2px 0 var(--w95-dark);
+}
+
+.suggest-list[hidden] {
+  display: none;
+}
+
+.suggest-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  padding: 6px;
+  font-size: 12px;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.suggest-avatar {
+  flex: 0 0 28px;
+  width: 28px;
+  height: 28px;
+  object-fit: cover;
+  background: var(--w95-face);
+  border: 2px solid;
+  border-color: var(--w95-shadow) var(--w95-light) var(--w95-light)
+    var(--w95-shadow);
+}
+
+.suggest-content {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.suggest-heading {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.suggest-heading strong {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.suggest-badge {
+  flex: 0 0 14px;
+  width: 14px;
+  height: 16px;
+}
+
+.suggest-verification {
+  font-size: 11px;
+}
+
+.suggest-item:not([aria-disabled="true"]):hover,
+.suggest-item[aria-selected="true"] {
+  background: var(--w95-select);
+  color: var(--w95-field);
+}
+
+.suggest-item[aria-disabled="true"] {
+  color: var(--w95-gray-text);
+  cursor: not-allowed;
+}
+
+.suggest-item[aria-disabled="true"] img {
+  opacity: 0.55;
+}
+
+.suggest-detail {
+  display: block;
+  margin-top: 3px;
+  font-size: 11px;
+}
+
 .color-row {
   display: flex;
   gap: 6px;
@@ -86,6 +221,25 @@ fieldset {
 
 .time-row .time {
   width: 68px;
+}
+
+.record-time-date {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 14px;
+  margin-bottom: 9px;
+}
+
+.record-time-date > .field {
+  min-width: 0;
+  margin-bottom: 0;
+}
+
+@media (max-width: 620px) {
+  .record-time-date {
+    grid-template-columns: 1fr;
+    gap: 9px;
+  }
 }
 
 .radio,

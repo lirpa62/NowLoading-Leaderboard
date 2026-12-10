@@ -30,38 +30,82 @@
         </div>
 
         <div class="w95-window-body">
-          <!-- 출시 전이라 폼은 잠겨 있습니다. -->
+          <!-- 서버 설정과 인증이 준비되면 제출을 활성화합니다. -->
           <div class="closed-panel">
             <div class="closed-icon" aria-hidden="true">🔒</div>
             <div>
-              <p class="closed-title">아직 접수를 받지 않습니다.</p>
+              <p class="closed-title">기록 등록 안내</p>
               <p class="notice">
-                <strong>끝나지않는NowLoading</strong> 은 2026년 출시 예정입니다.
-                게임이 출시되고 리그 기준이 정해지면 이곳에서 기록을 등록하실 수
-                있습니다.
+                <strong>끝나지않는NowLoading</strong> 이 출시되었습니다.
+                치지직 클립은 시간과 배지를 자동 확인하며, 확인하기 어려운 기록은
+                관리자 검토로 접수합니다. 다시보기와 풍선 사용 여부는 관리자가 확인합니다.
               </p>
             </div>
           </div>
 
-          <!-- 아래는 출시 후 열릴 폼의 뼈대입니다.
-               실제 항목은 게임의 기록 체계가 확정된 뒤 맞춥니다. -->
-          <fieldset class="w95-group" disabled>
+          <form id="recordForm">
+          <fieldset class="w95-group" id="recordKind">
             <span class="w95-group-title">1. 어떤 기록인가요?</span>
             <label class="radio">
-              <input type="radio" name="kind" value="record" checked />
-              명예의 전당 — 로딩을 끝낸 기록
+              <input type="radio" name="kind" value="record" aria-describedby="recordHint" checked />
+              명예의 전당 — 본편 클리어 기록
             </label>
+            <p class="hint" id="recordHint">
+              치지직 팔로워 3,000명 이상이며 본편 클리어 배지가 필수입니다.
+              <span class="spoiler" role="button" tabindex="0" aria-label="스포일러 보기" aria-expanded="false" title="클릭하여 스포일러 보기"><span class="spoiler-text" aria-hidden="true">진엔딩</span></span> 배지는 선택입니다.
+            </p>
             <label class="radio">
-              <input type="radio" name="kind" value="speedrun" />
-              스피드런 — 로딩 완료 시간 경신
+              <input
+                type="radio"
+                name="kind"
+                value="shortcut"
+                aria-describedby="shortcutHint"
+              />
+              풍선컵
             </label>
+            <p class="hint" id="shortcutHint">
+              치지직 팔로워 3,000명 이상이며, 풍선 숏컷을 사용한 기록만
+              등록할 수 있습니다.
+            </p>
+            <p class="hint">
+              두 리그 모두 ‘로딩에 쓴 시간’이 짧은 순으로 순위를 매깁니다.
+              클리어 날짜는 함께 표시하며 순위에는 반영하지 않습니다.
+            </p>
           </fieldset>
 
-          <fieldset class="w95-group" disabled>
+          <fieldset class="w95-group" id="streamerInfo">
             <span class="w95-group-title">2. 스트리머 정보</span>
             <div class="field">
               <label for="streamerName">스트리머 이름</label>
-              <input type="text" id="streamerName" class="w95-input" />
+              <div class="suggest-wrap">
+                <input
+                  type="text"
+                  id="streamerName"
+                  class="w95-input"
+                  maxlength="50"
+                  autocomplete="off"
+                  role="combobox"
+                  aria-autocomplete="list"
+                  aria-expanded="false"
+                  aria-controls="nameSuggest"
+                  aria-describedby="nameHint nameSearchStatus"
+                  placeholder="스트리머 이름으로 검색"
+                  required
+                />
+                <ul id="nameSuggest" class="suggest-list" role="listbox" aria-label="스트리머 후보" hidden></ul>
+              </div>
+              <div id="nameSearchLoading" class="name-search-loading" hidden>
+                <div class="w95-progress search-progress" role="progressbar" aria-label="스트리머 검색 중">
+                  <div class="search-progress-blocks"></div>
+                </div>
+              </div>
+              <p class="hint" id="nameHint">
+                이름을 입력하고 후보를 선택하면 치지직 채널 주소가 채워집니다.
+                같은 이름의 채널이 있을 수 있으니 채널 주소도 확인해 주세요.
+                선택한 기록의 팔로워 기준에 미달하거나 팔로워 수를 확인할 수
+                없는 후보는 선택할 수 없습니다.
+              </p>
+              <p class="hint" id="nameSearchStatus" role="status" aria-live="polite"></p>
             </div>
             <div class="field">
               <label for="channelUrl">치지직 채널 주소</label>
@@ -70,6 +114,7 @@
                 id="channelUrl"
                 class="w95-input"
                 placeholder="https://chzzk.naver.com/..."
+                required
               />
             </div>
             <div class="field">
@@ -86,37 +131,75 @@
             </div>
           </fieldset>
 
-          <fieldset class="w95-group" disabled>
+          <fieldset class="w95-group" id="recordDetails" disabled>
             <span class="w95-group-title">3. 기록</span>
-            <div class="field">
-              <label>로딩 완료 시간</label>
-              <div class="time-row">
-                <input type="number" class="w95-input time" placeholder="0" />
-                <span>시간</span>
-                <input type="number" class="w95-input time" placeholder="0" />
-                <span>분</span>
-                <input
-                  type="number"
-                  class="w95-input time"
-                  placeholder="0.00"
-                />
-                <span>초</span>
+            <div class="record-time-date">
+              <div class="field">
+                <label>로딩에 쓴 시간</label>
+                <div class="time-row">
+                  <input type="number" id="loadingHours" aria-label="로딩 시간: 시간" class="w95-input time" min="0" max="999" step="1" value="0" required />
+                  <span>시간</span>
+                  <input type="number" id="loadingMinutes" aria-label="로딩 시간: 분" class="w95-input time" min="0" max="59" step="1" value="0" required />
+                  <span>분</span>
+                  <input
+                    type="number"
+                    id="loadingSeconds"
+                    aria-label="로딩 시간: 초"
+                    class="w95-input time"
+                    min="0" max="59" step="1" value="0" required
+                  />
+                  <span>초</span>
+                </div>
+                <p class="hint">게임 결과 화면의 ‘Loading에 쓴 시간’을 입력합니다.</p>
               </div>
-              <p class="hint">
-                실제 기록 항목은 게임 출시 후 확정됩니다.
+              <div class="field">
+                <label for="clearDate">클리어 날짜</label>
+                <input type="date" id="clearDate" class="w95-input" required />
+                <p class="hint">기록과 함께 표시하며 순위에는 반영하지 않습니다.</p>
+              </div>
+            </div>
+            <div class="field" id="completionBadges">
+              <p class="hint" id="badgeRequirementHint">
+                <span id="hallBadgeHint">명예의 전당은 본편 클리어 배지가 필수이며, <span class="spoiler" role="button" tabindex="0" aria-label="스포일러 보기" aria-expanded="false" title="클릭하여 스포일러 보기"><span class="spoiler-text" aria-hidden="true">진엔딩</span></span> 배지는 선택입니다.</span>
+                <span id="cupBadgeHint" hidden>획득한 배지를 표시해 주세요. 풍선컵의 등록 조건은 풍선 숏컷 사용입니다.</span>
               </p>
+              <label class="check">
+                <input type="checkbox" id="hasClearBadge" aria-describedby="badgeRequirementHint" required />
+                본편 클리어 배지를 획득했습니다
+              </label>
+              <label class="check">
+                <input type="checkbox" id="hasTrueEndingBadge" aria-describedby="badgeRequirementHint" />
+                <span class="spoiler" role="button" tabindex="0" aria-label="스포일러 보기" aria-expanded="false" title="클릭하여 스포일러 보기"><span class="spoiler-text" aria-hidden="true">진엔딩</span></span> 배지를 획득했습니다 (선택)
+              </label>
             </div>
             <label class="check">
-              <input type="checkbox" /> 캐주얼 모드로 진행했습니다
-              <span class="check-note">(등록 불가 예정)</span>
+              <input type="checkbox" id="isRetry" /> 숏컷 사용 후 노풍선으로
+              재도전한 기록입니다
+            </label>
+            <label class="check">
+              <input type="checkbox" id="isCasual" /> 캐주얼 모드로 진행했습니다<span
+                class="check-note"
+                >(등록 불가)</span
+              >
             </label>
           </fieldset>
 
-          <fieldset class="w95-group" disabled>
+          <fieldset class="w95-group" id="evidenceFields" disabled>
             <span class="w95-group-title">4. 증빙 자료</span>
+            <p class="hint">
+              ‘로딩에 쓴 시간’ 결과 화면과 획득 배지를 확인할 수 있는 클립 또는
+              다시보기를 첨부해 주세요. 명예의 전당은 본편 클리어 배지가 확인되어야 하며, <span class="spoiler" role="button" tabindex="0" aria-label="스포일러 보기" aria-expanded="false" title="클릭하여 스포일러 보기"><span class="spoiler-text" aria-hidden="true">진엔딩</span></span>
+              배지는 획득한 경우에만 확인합니다.
+            </p>
             <div class="field">
               <label for="clipUrl">클립 주소</label>
               <input type="url" id="clipUrl" class="w95-input" />
+              <p class="hint">자동 확인에는 결과 시간과 본편 클리어 배지가 필요합니다. 배지 설명이 보이도록 마우스를 올린 장면을 포함하면 확인이 수월합니다.</p>
+            </div>
+            <div class="field">
+              <label for="badgeClipUrl">배지 확인용 추가 클립 주소 (선택)</label>
+              <input type="url" id="badgeClipUrl" class="w95-input" />
+              <p class="hint">시간과 배지가 서로 다른 클립에 있다면 추가해 주세요. 제출한 스트리머와 같은 채널의 클립이어야 합니다.</p>
             </div>
             <div class="field">
               <label for="vodUrl">다시보기 주소</label>
@@ -124,11 +207,20 @@
             </div>
           </fieldset>
 
+          <p class="notice" id="autoReviewNotice">
+            자동 등재된 기록도 추후 관리자가 증빙을 확인합니다.
+            제출 내용이 사실과 다르거나 등록 기준을 충족하지 않으면 등재가 취소될 수 있습니다.
+          </p>
+
+          <div id="captchaBox"></div>
+          <p id="formStatus" class="notice" role="status" aria-live="polite">접수 서버에 연결하고 있습니다…</p>
           <div class="btn-row">
-            <button type="button" class="w95-button" disabled>제출하기</button>
+            <button type="submit" id="submitButton" class="w95-button" disabled>제출하기</button>
             <a class="w95-button" href="status.html">제출 상태 조회</a>
             <a class="w95-button" href="index.html">돌아가기</a>
           </div>
+          </form>
+          <div id="submissionDone" class="closed-panel" hidden></div>
         </div>
       </div>
     </div>
@@ -144,6 +236,8 @@
     </div>
 
     <script src="submit.js"></script>
+    <script src="submission.js" defer></script>
+    <script src="spoiler.js" defer></script>
     <!-- 페이지 전환 시 95 스타일 로딩 표시 -->
     <script src="page-transition.js" defer></script>
   </body>

@@ -30,32 +30,30 @@
         </div>
 
         <div class="w95-window-body">
-          <!-- 출시 전이라 조회할 제출이 없습니다. -->
           <div class="closed-panel">
             <div class="closed-icon" aria-hidden="true">🔒</div>
             <div>
-              <p class="closed-title">아직 조회할 제출이 없습니다.</p>
+              <p class="closed-title">제출 처리 상태 확인</p>
               <p class="notice">
-                <strong>끝나지않는NowLoading</strong> 은 2026년 출시 예정입니다.
-                기록 등록이 열리면 접수 번호로 처리 상태를 확인하실 수
-                있습니다.
+                접수 번호로 자동 판독·관리자 검토·등재 상태를 확인할 수 있습니다.
               </p>
             </div>
           </div>
 
-          <fieldset class="w95-group" disabled>
+          <fieldset class="w95-group">
             <span class="w95-group-title">접수 번호로 조회</span>
             <div class="field">
               <label for="idInput">접수 번호</label>
               <div class="lookup-row">
                 <input type="number" id="idInput" class="w95-input" />
-                <button type="button" class="w95-button">조회</button>
+                <button type="button" id="lookupButton" class="w95-button">조회</button>
               </div>
               <p class="hint">
                 제출이 완료되면 받는 번호입니다.
               </p>
             </div>
           </fieldset>
+          <div id="lookupResult" class="notice" role="status" aria-live="polite"></div>
 
           <div class="btn-row">
             <a class="w95-button" href="index.html">리더보드</a>
@@ -75,6 +73,7 @@
     </div>
 
     <script src="submit.js"></script>
+    <script src="submission.js" defer></script>
     <!-- 페이지 전환 시 95 스타일 로딩 표시 -->
     <script src="page-transition.js" defer></script>
   </body>

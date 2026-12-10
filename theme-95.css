@@ -35,6 +35,28 @@
     "Gulim", "굴림", "Dotum", "돋움", "MS Sans Serif", Tahoma, sans-serif;
 }
 
+.spoiler {
+  display: inline-block;
+  cursor: pointer;
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}
+
+.spoiler:not([data-revealed]) .spoiler-text {
+  filter: blur(3px);
+  user-select: none;
+}
+
+.spoiler:focus-visible {
+  outline: 1px dotted currentColor;
+  outline-offset: 2px;
+}
+
+.spoiler[data-revealed] {
+  cursor: default;
+  text-decoration: none;
+}
+
 /* ── 베벨 유틸 ─────────────────────────────────────────── */
 
 /* 튀어나온 면 (버튼·창) */

@@ -12,9 +12,17 @@ const files = [
   "theme-95.css",
   "index.js",
   "submit.js",
+  "submission.js",
+  "leaderboard.js",
+  "spoiler.js",
   "page-transition.js",
   "favicon.svg",
+  "profile-placeholder.svg",
+  "badge-partner.svg",
+  "badge-challenger.svg",
   "_headers",
+  "robots.txt",
+  "sitemap.xml",
 ];
 
 await rm(output, { recursive: true, force: true });
