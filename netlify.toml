@@ -1,9 +1,12 @@
-# Netlify 설정 — 끝나지않는NowLoading 리더보드
+# 기존 Netlify 사이트 유지용 설정
 #
-# 빌드 과정이 없는 순수 정적 사이트입니다.
+# 운영 배포는 Cloudflare Pages가 담당합니다.
+# 기존 주소를 리다이렉트로 전환하기 전까지 현재 배포를 유지하고,
+# Git 푸시로 Netlify production 배포 크레딧이 소모되지 않게 합니다.
 
 [build]
   publish = "."
+  ignore = "exit 0"
 
 [[headers]]
   for = "/*.html"

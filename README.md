@@ -141,9 +141,11 @@ sudo systemctl restart agreeee-server
 
 ### Netlify 주소 전환
 
+`netlify.toml`의 `ignore = "exit 0"`으로 Netlify의 후속 Git 자동 배포를
+건너뛰고, 기존 주소에는 마지막으로 배포된 사이트를 유지합니다.
 Pages에서 메인·등록·상태 페이지, 정적 파일과 API CORS가 정상인지 확인한
-후 기존 Netlify 사이트를 새 주소로 리다이렉트하고 Git 자동 배포를 끕니다.
-전환 전까지 `netlify.toml`은 기존 사이트 설정으로 유지합니다.
+후 기존 Netlify 사이트를 새 주소로 리다이렉트합니다. 이 마지막 Netlify
+배포 때는 `ignore`를 해제하고, 배포 후 대시보드에서 빌드를 중지합니다.
 Netlify의 리다이렉트 응답도 요청 크레딧을 사용하므로 기존 주소가 필요한
 동안만 유지합니다.
 
