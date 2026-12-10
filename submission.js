@@ -162,7 +162,7 @@
     casual.setCustomValidity(casual.checked?'캐주얼 모드 기록은 등록할 수 없습니다. 클래식 모드로 진행해 주세요.':'');
     if(casual.checked)showModeMessage();
   });
-  modeDialog.addEventListener('close',stopModeTimers);
+  modeDialog.addEventListener('close',()=>{stopModeTimers();casual.checked=false;casual.setCustomValidity('');});
   $('closeCasualMode').addEventListener('click',()=>modeDialog.close());
   window.addEventListener('pagehide',()=>{stopModeTimers();if(modeDialog.open)modeDialog.close();});
   for(const id of ['loadingHours','loadingMinutes','loadingSeconds']) {

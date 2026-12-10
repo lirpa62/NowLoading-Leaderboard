@@ -47,6 +47,7 @@ fieldset {
   border-bottom-color: var(--w95-light);
   min-width: 0;
 }
+.main-window .w95-group-content { max-height: none; overflow: visible; scrollbar-gutter: auto; padding-right: 0; }
 
 .field {
   margin-bottom: 9px;

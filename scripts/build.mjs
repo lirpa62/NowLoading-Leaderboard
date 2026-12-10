@@ -14,6 +14,7 @@ const files = [
   "submit.js",
   "submission.js",
   "leaderboard.js",
+  "leaderboard-panels.js",
   "spoiler.js",
   "page-transition.js",
   "window-ui.js",

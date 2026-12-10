@@ -4,6 +4,42 @@
   const $=id=>document.getElementById(id);
   const medals=['🥇','🥈','🥉'];
   let activeMenu=null,menuAnchor=null;
+  const apiBase=document.querySelector('meta[name="api-base"]')?.content.replace(/\/$/,'') || 'https://agreeee-api.duckdns.org';
+  let legacyIndexPromise,legacyIndexAt=0,legacyVersion=0;
+  const legacyRecords=new Map();
+  const channelId=row=>row.channelId || /\/([a-f0-9]{32})(?:[/?#]|$)/i.exec(row.channelUrl || '')?.[1]?.toLowerCase();
+  async function legacyRequest(path) {
+    const response=await fetch(`${apiBase}/api/nowloading/legacy${path}`,{credentials:'omit',signal:AbortSignal.timeout(10000)});
+    const data=await response.json();if(!response.ok||!data.ok)throw new Error(data.error || '동의게임 기록을 불러오지 못했습니다.');return data;
+  }
+  function legacyIndex(){
+    if(!legacyIndexPromise||Date.now()-legacyIndexAt>60000){legacyIndexAt=Date.now();legacyIndexPromise=legacyRequest('').catch(()=>{legacyIndexPromise=null;return {channels:[]};});}
+    return legacyIndexPromise;
+  }
+  async function showLegacy(row) {
+    closeMenu(true);const version=++legacyVersion,dialog=$('legacyDialog'),body=$('legacyDialogBody'),id=channelId(row);
+    $('legacyDialogTitle').textContent=`${row.name} · 동의게임 기록`;body.textContent='이용약관에 동의하고 싶어 기록을 불러오고 있습니다…';dialog.showModal();
+    try {
+      if(!legacyRecords.has(id)||Date.now()-legacyRecords.get(id).at>60000)legacyRecords.set(id,{at:Date.now(),records:(await legacyRequest('/'+id)).records});
+      if(version!==legacyVersion||!dialog.open)return;
+      const records=legacyRecords.get(id).records;body.replaceChildren();
+      if(!records.length){body.textContent='이 채널의 동의게임 기록이 없습니다.';return;}
+      for(const record of records) {
+        const card=document.createElement('article');card.className='legacy-record';
+        const heading=document.createElement('h3');heading.textContent=record.label;
+        const name=document.createElement('p');name.textContent=`등록 이름: ${record.name}`;
+        const time=document.createElement('p');time.textContent=`클리어 회차 시간: ${record.gameTime}`;card.append(heading,name,time);
+        if(record.tosTime){const p=document.createElement('p');p.textContent=`약관과 마주한 시간: ${record.tosTime}`;card.append(p);}
+        const links=document.createElement('div');links.className='btn-row';
+        for(const [key,label] of [['channelUrl','채널'],['clipUrl','클립 보기'],['vodUrl','다시보기']]){
+          const href=safeLink(record[key]);if(!href)continue;const a=document.createElement('a');a.className='w95-button';a.href=href;a.target='_blank';a.rel='noopener noreferrer';a.textContent=label;links.append(a);
+        }
+        card.append(links);body.append(card);
+      }
+    }catch(error){if(version===legacyVersion&&dialog.open)body.textContent=error.message;}
+  }
+  $('closeLegacyDialog').addEventListener('click',()=>$('legacyDialog').close());
+  $('legacyDialog').addEventListener('close',()=>{legacyVersion++;});
   function safeLink(value) {
     try {const u=new URL(value);return u.protocol==='https:'&&!u.username&&!u.password?u.href:null;}catch{return null;}
   }
@@ -44,9 +80,13 @@
       else{item.type='button';item.disabled=true;item.setAttribute('aria-disabled','true');}
       menu.append(item);
     }
-    document.body.append(menu);activeMenu=menu;anchor.setAttribute('aria-expanded','true');
+    (document.querySelector('dialog[open]') || document.body).append(menu);activeMenu=menu;anchor.setAttribute('aria-expanded','true');
     positionMenu();
-    const enabled=()=>[...menu.querySelectorAll('a[href]')];
+    legacyIndex().then(data=>{
+      if(activeMenu!==menu||!(data.channels || []).includes(channelId(row)))return;
+      const item=document.createElement('button');item.type='button';item.className='record-menu-item';item.setAttribute('role','menuitem');item.textContent='동의게임 기록보기';item.addEventListener('click',()=>showLegacy(row));menu.append(item);positionMenu();
+    });
+    const enabled=()=>[...menu.querySelectorAll('[role=menuitem]:not(:disabled)')];
     menu.addEventListener('keydown',event=>{
       const choices=enabled(),index=choices.indexOf(document.activeElement);
       if(['ArrowDown','ArrowUp','Home','End'].includes(event.key)) {
@@ -82,10 +122,16 @@
     const image=document.createElement('img');image.className='spoiler-text achievement-badge';image.setAttribute('aria-hidden','true');image.src='badge-ending.svg';image.alt='진엔딩 배지';image.width=22;image.height=22;button.append(image);return button;
   }
   function renderList(id,kind) {
-    const list=$(id),records=league(kind);if(!records.length)return;
+    const list=$(id),all=league(kind),query=(kind==='record'?$('hallSearch'):$('cupSearch')).value.normalize('NFKC').toLocaleLowerCase('ko-KR').replace(/\s+/g,'');
+    const records=all.filter(({row})=>row.name.normalize('NFKC').toLocaleLowerCase('ko-KR').replace(/\s+/g,'').includes(query));
     list.replaceChildren();
+    $(kind==='record'?'hallSearchResult':'cupSearchResult').textContent=query?`${records.length}명 검색됨 · 전체 ${all.length}명`:'';
+    if(!records.length){const empty=document.createElement('li');empty.className='empty-row';empty.textContent=query?'일치하는 스트리머가 없습니다.':'등록된 기록이 없습니다.';list.append(empty);return;}
     for(const {row,rank} of records) {
       const li=document.createElement('li');li.className='record-row';
+      li.tabIndex=0;li.title='이 기록의 차트로 이동';
+      li.addEventListener('click',event=>{if(!event.target.closest('button,a,[role=button]'))focusChart(row);});
+      li.addEventListener('keydown',event=>{if(event.target===li&&['Enter',' '].includes(event.key)){event.preventDefault();focusChart(row);}});
       const summary=document.createElement('div');summary.className='record-summary';
       const time=document.createElement('span');time.className='record-time';time.textContent=row.gameTime;
       const date=document.createElement('time');date.className='record-date';date.dateTime=row.clearDate;date.textContent=row.clearDate;
@@ -97,24 +143,40 @@
     }
   }
   renderList('rankList','record');renderList('shortcutList','shortcut');
+  $('hallSearch').addEventListener('input',()=>renderList('rankList','record'));
+  $('cupSearch').addEventListener('input',()=>renderList('shortcutList','shortcut'));
   const trigger=$('chartLeague'),options=$('chartLeagueOptions'),choices=[...options.querySelectorAll('[role=option]')];
   let selectedKind='record';
   function closeLeague(restore=false){options.hidden=true;trigger.setAttribute('aria-expanded','false');if(restore)trigger.focus();}
   function openLeague(){closeMenu();options.hidden=false;trigger.setAttribute('aria-expanded','true');choices.find(option=>option.dataset.kind===selectedKind)?.focus();}
   function chart() {
     const records=league(selectedKind),wrap=document.querySelector('.chart-canvas-wrap');
+    const values=records.map(({row})=>row.seconds);
+    const format=value=>{const seconds=Math.round(value);return `${Math.floor(seconds/3600)}:${String(Math.floor(seconds%3600/60)).padStart(2,'0')}:${String(seconds%60).padStart(2,'0')}`;};
+    $('chartScope').textContent=`선택한 리그 전체 ${values.length}명 기준`;
+    $('chartAverage').textContent=values.length?format(values.reduce((a,b)=>a+b,0)/values.length):'—';
+    $('chartMinimum').textContent=values.length?format(Math.min(...values)):'—';$('chartMaximum').textContent=values.length?format(Math.max(...values)):'—';
     $('chartHint').textContent='로딩에 쓴 시간 비교 · 짧을수록 높은 순위';
     if(!records.length){const p=document.createElement('p');p.className='chart-placeholder';p.textContent='아직 등록된 기록이 없습니다.';wrap.replaceChildren(p);return;}
     const list=document.createElement('ol');list.className='record-chart';list.setAttribute('aria-label','로딩에 쓴 시간 비교');
     const maximum=Math.max(...records.map(({row})=>row.seconds));
     for(const {row,rank} of records) {
       const item=document.createElement('li');item.className='chart-record';
+      item.dataset.recordId=String(row.id);item.tabIndex=-1;
       const time=document.createElement('span');time.className='chart-time';time.textContent=row.gameTime;
       const track=document.createElement('div');track.className='chart-track';track.setAttribute('aria-hidden','true');
       const bar=document.createElement('div');bar.className='chart-bar';bar.style.width=`${100*row.seconds/maximum}%`;if(/^#[a-f0-9]{3}(?:[a-f0-9]{3})?$/i.test(row.color))bar.style.backgroundColor=row.color;
       track.append(bar);item.append(identity(row,rank),time,track);list.append(item);
     }
     wrap.replaceChildren(list);
+  }
+  function focusChart(row) {
+    if(selectedKind!==row.kind){selectedKind=row.kind;const option=choices.find(choice=>choice.dataset.kind===selectedKind);$('chartLeagueValue').textContent=option.textContent;choices.forEach(choice=>choice.setAttribute('aria-selected',String(choice===option)));chart();}
+    const target=[...document.querySelectorAll('.chart-record')].find(item=>item.dataset.recordId===String(row.id));
+    if(!target)return;
+    document.querySelectorAll('.chart-record.is-highlighted').forEach(item=>item.classList.remove('is-highlighted'));
+    target.classList.add('is-highlighted');target.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});target.focus({preventScroll:true});
+    setTimeout(()=>target.classList.remove('is-highlighted'),3000);
   }
   trigger.addEventListener('click',()=>options.hidden?openLeague():closeLeague(true));
   trigger.addEventListener('keydown',event=>{if(['ArrowDown','ArrowUp'].includes(event.key)){event.preventDefault();openLeague();}});
@@ -137,4 +199,5 @@
   window.addEventListener('resize',()=>{closeMenu();closeLeague();});
   window.addEventListener('w95:resize',()=>{closeMenu();closeLeague();});
   chart();
+  legacyIndex();
 })();

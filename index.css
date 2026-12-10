@@ -109,12 +109,13 @@ h1.w95-titlebar-text {
 .notice {
   margin: 0 0 6px;
   font-size: 15px;
-  line-height: 1.7;
+  line-height: 1.55;
 }
 
 .notice:last-child {
   margin-bottom: 0;
 }
+.main-notice .w95-group-content { max-height: min(240px, 34dvh); }
 
 .dim {
   color: var(--w95-gray-text);
@@ -131,8 +132,8 @@ h1.w95-titlebar-text {
 
 .content-wrapper {
   display: grid;
-  grid-template-columns: minmax(0, 1.55fr) minmax(380px, 1fr);
-  grid-template-rows: minmax(330px, auto) minmax(280px, auto);
+  grid-template-columns: var(--chart-column-size, minmax(0, 1.55fr)) minmax(380px, 1fr);
+  grid-template-rows: minmax(330px, auto) auto;
   grid-template-areas: "chart hall" "cup hall";
   gap: 14px;
   margin-top: 12px;
@@ -174,6 +175,16 @@ h1.w95-titlebar-text {
   padding-right: 2px;
   font-size: 15px;
 }
+.chart-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 0 0 8px; }
+.chart-stats { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 6px; margin: 0 0 8px; }
+.chart-stats div { padding: 5px 8px; border: 1px inset #fff; background: #dfdfdf; }
+.chart-stats dt { font-size: 13px; }
+.chart-stats dd { margin: 0; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.rank-search { display: grid; gap: 3px; font-size: 13px; margin: 7px 0 3px; }
+.rank-search input { width: 100%; min-width: 0; }
+.record-row:focus-visible { outline: 1px dotted var(--w95-title-1); outline-offset: -3px; }
+.rank-list .record-row { cursor: pointer; }
+.chart-record.is-highlighted, .chart-record:focus { background: #e5ecff; outline: 2px solid var(--w95-title-1); outline-offset: 3px; }
 
 .chart-canvas-wrap {
   flex: 1 1 auto;
@@ -314,13 +325,41 @@ h1.w95-titlebar-text {
   display: none;
 }
 
-#sectionShortcut { grid-area: cup; margin-top: 0; min-width: 0; }
-#shortcutList { min-height: 160px; max-height: 240px; }
+#sectionShortcut { position: relative; grid-area: cup; margin-top: 0; min-width: 0; min-height: 240px; display: flex; flex-direction: column; }
+#sectionShortcut[hidden], .w95-task[hidden] { display: none; }
+#sectionShortcut > .section-body { min-height: 0; overflow-y: auto; flex: 1 1 auto; padding-bottom: 16px; }
+#shortcutList { min-height: 140px; max-height: 240px; }
+.cup-titlebar { justify-content: space-between; flex: 0 0 auto; }
+.cup-titlebar h2 { margin: 0; font: inherit; }
+.cup-resize-handle { position: absolute; z-index: 3; touch-action: none; }
+.cup-resize-width { right: -2px; top: 30px; bottom: 12px; width: 7px; cursor: ew-resize; }
+.cup-resize-height { bottom: 0; left: 8px; right: 8px; height: 9px; cursor: ns-resize; }
+.cup-resize-corner { bottom: 1px; right: 1px; width: 16px; height: 16px; cursor: nwse-resize; background: repeating-linear-gradient(135deg,transparent 0 3px,#808080 3px 4px,#fff 4px 5px); clip-path: polygon(100% 0,100% 100%,0 100%); }
+.cup-resize-handle:focus-visible { outline: 1px dotted navy; }
+.cup-resizing, .cup-resizing * { user-select: none !important; cursor: var(--cup-resize-cursor) !important; }
+.content-wrapper.cup-minimized { grid-template-areas: "chart hall"; grid-template-rows: auto; }
+.cup-minimized .chart-section { height: var(--expanded-chart-height); min-height: 0; }
+.cup-minimized .chart-canvas-wrap { min-height: 0; }
+.cup-minimized .record-chart { max-height: none; height: 100%; }
 .rank-section .rank-list { min-height: 200px; height: 0; max-height: none; flex: 1 1 0; }
 
 @container app-window (max-width: 920px) {
   .rank-section .rank-list { height: auto; min-height: 260px; max-height: 480px; flex: 1 1 auto; }
+  .content-wrapper.cup-minimized { grid-template-columns: minmax(0,1fr); grid-template-areas: "chart" "hall"; }
 }
+
+.chart-dialog { width: min(1200px,calc(100vw - 24px)); height: calc(100dvh - 70px); max-width: none; max-height: none; color: var(--w95-text); }
+.chart-dialog[open] { display: flex; flex-direction: column; }
+.chart-dialog::backdrop, .legacy-dialog::backdrop { background: #0004; }
+.chart-dialog-body { display: flex; flex: 1 1 auto; min-height: 0; padding: 8px; }
+.chart-dialog-body .chart-section { flex: 1; height: 100%; min-height: 0; }
+.chart-dialog-body .chart-canvas-wrap { min-height: 0; }
+.chart-dialog-body .record-chart { height: 100%; max-height: none; }
+.legacy-dialog { width: min(640px,calc(100vw - 24px)); max-height: calc(100dvh - 70px); color: var(--w95-text); }
+.legacy-dialog > .w95-window-body { max-height: calc(100dvh - 120px); overflow-y: auto; }
+.legacy-record { padding: 10px; margin: 8px 0; border: 2px inset white; background: #dfdfdf; }
+.legacy-record h3 { margin: 0 0 8px; font-size: 15px; }
+.legacy-record p { margin: 4px 0; }
 
 /* 섹션 제목을 작은 타이틀바처럼 */
 .section-title {

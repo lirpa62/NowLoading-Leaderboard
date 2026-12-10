@@ -52,6 +52,7 @@
       if (!hall) checkbox.checked = false;
       checkbox.closest("label").classList.toggle("league-unavailable", !hall);
     }
+    if (hall) document.getElementById("hasClearBadge").checked = true;
     document.getElementById("hallBadgeHint").hidden = !hall;
     document.getElementById("cupBadgeHint").hidden = hall;
   }

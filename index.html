@@ -158,7 +158,7 @@
             </div>
           </div>
 
-          <div class="w95-group">
+          <div class="w95-group main-notice">
             <span class="w95-group-title">안내</span>
             <p class="notice">
               로딩게임 <strong>끝나지않는NowLoading</strong> 은
@@ -220,6 +220,8 @@
                   </div>
                 </div>
               </div>
+              <div class="chart-tools"><button type="button" id="expandChart" class="w95-button">차트 크게 보기</button><span id="chartScope" class="hint"></span></div>
+              <dl id="chartStats" class="chart-stats" aria-label="선택한 리그 시간 통계"><div><dt>평균</dt><dd id="chartAverage">—</dd></div><div><dt>최소</dt><dd id="chartMinimum">—</dd></div><div><dt>최대</dt><dd id="chartMaximum">—</dd></div></dl>
               <div class="chart-canvas-wrap">
                 <div class="chart-placeholder" id="chartPlaceholder">
                   <div class="ph-icon">📊</div>
@@ -239,6 +241,8 @@
                   본편 클리어 배지는 필수이며, <span class="spoiler" role="button" tabindex="0" aria-label="스포일러 보기" aria-expanded="false" title="클릭하여 스포일러 보기"><span class="spoiler-text" aria-hidden="true">진엔딩</span></span> 배지는 선택입니다.
                 </div>
               </div>
+              <label class="rank-search"><span>스트리머 검색</span><input type="search" id="hallSearch" class="w95-input" placeholder="명예의 전당 닉네임 검색" aria-controls="rankList" /></label>
+              <p id="hallSearchResult" class="rank-subtitle" role="status" aria-live="polite"></p>
               <div class="rank-columns">
                 <span>스트리머</span><span>로딩에 쓴 시간</span><span>클리어 날짜</span>
               </div>
@@ -248,13 +252,15 @@
             </div>
             <!-- ── 풍선컵 ─────────────────────────────────── -->
             <div class="bottom-section" id="sectionShortcut">
-              <h2 class="section-title">🎈 풍선컵</h2>
+              <div class="section-title cup-titlebar"><h2>🎈 풍선컵</h2><span class="w95-title-btns"><button type="button" id="minimizeCup" class="w95-title-btn" title="풍선컵 최소화" aria-label="풍선컵 최소화">_</button></span></div>
               <div class="section-body">
                 <p class="notice">
                   풍선 숏컷을 사용한 기록만 등록할 수 있습니다.
                   치지직 팔로워 3,000명 이상이 대상이며, 로딩에 쓴 시간이 짧은 순으로
                   순위를 매깁니다. 클리어 날짜는 순위에 반영하지 않습니다.
                 </p>
+                <label class="rank-search"><span>스트리머 검색</span><input type="search" id="cupSearch" class="w95-input" placeholder="풍선컵 닉네임 검색" aria-controls="shortcutList" /></label>
+                <p id="cupSearchResult" class="rank-subtitle" role="status" aria-live="polite"></p>
                 <div class="rank-columns">
                   <span>스트리머</span><span>로딩에 쓴 시간</span><span>클리어 날짜</span>
                 </div>
@@ -262,6 +268,9 @@
                   <li class="empty-row">등록된 기록이 없습니다.</li>
                 </ul>
               </div>
+              <div class="cup-resize-handle cup-resize-width" role="separator" tabindex="0" aria-orientation="vertical" aria-label="풍선컵 창 너비 조절" data-cup-edge="width"></div>
+              <div class="cup-resize-handle cup-resize-height" role="separator" tabindex="0" aria-orientation="horizontal" aria-label="풍선컵 창 높이 조절" data-cup-edge="height"></div>
+              <div class="cup-resize-handle cup-resize-corner" aria-hidden="true" data-cup-edge="both"></div>
             </div>
 
           </div>
@@ -287,10 +296,13 @@
       <button type="button" class="w95-start"><span class="w95-start-icon">🪟</span><span class="w95-start-label">시작</span></button>
       <div class="w95-tasks">
         <button type="button" class="w95-task active" title="끝나지않는NowLoading - 리더보드"><span class="w95-task-icon">⏳</span><span class="w95-task-label">끝나지않는NowLoading - 리더보드</span></button>
+        <button type="button" id="cupTask" class="w95-task" title="풍선컵 복원" hidden><span class="w95-task-icon">🎈</span><span class="w95-task-label">풍선컵</span></button>
       </div>
       <div class="w95-tray"><span id="clock">--:--</span></div>
     </div>
 
+    <dialog id="chartDialog" class="w95-window chart-dialog" aria-labelledby="chartDialogTitle"><div class="w95-titlebar"><span id="chartDialogTitle" class="w95-titlebar-text">차트 크게 보기</span><button type="button" id="closeChartDialog" class="w95-title-btn" aria-label="확대 차트 닫기">✕</button></div><div id="chartDialogBody" class="chart-dialog-body"></div></dialog>
+    <dialog id="legacyDialog" class="w95-window legacy-dialog" aria-labelledby="legacyDialogTitle"><div class="w95-titlebar"><span id="legacyDialogTitle" class="w95-titlebar-text">동의게임 기록</span><button type="button" id="closeLegacyDialog" class="w95-title-btn" aria-label="동의게임 기록 닫기">✕</button></div><div id="legacyDialogBody" class="w95-window-body" aria-live="polite"></div></dialog>
     <script src="data.js"></script>
     <script src="index.js"></script>
     <script src="leaderboard.js"></script>
@@ -298,5 +310,6 @@
     <!-- 페이지 전환 시 95 스타일 로딩 표시 -->
     <script src="page-transition.js" defer></script>
     <script src="window-ui.js" defer></script>
+    <script src="leaderboard-panels.js" defer></script>
   </body>
 </html>
