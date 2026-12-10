@@ -55,13 +55,13 @@
       status.textContent='증빙을 입력하고 아래 인증을 완료해 주세요. 자동 판독에는 몇 분이 걸릴 수 있습니다.';
       const script=document.createElement('script');
       script.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
-      script.onload=()=>window.turnstile.ready(()=>{
+      script.onload=()=>{
         widget=window.turnstile.render('#captchaBox',{sitekey:config.siteKey,action:'record_submission',language:'ko',
           callback:value=>{token=value;update();},
           'expired-callback':()=>{token='';update();},
           'error-callback':()=>{token='';status.textContent='인증을 불러오지 못했습니다. 페이지를 새로고침해 주세요.';update();},
         });
-      });
+      };
       script.onerror=()=>{status.textContent='인증을 불러오지 못했습니다. 잠시 후 새로고침해 주세요.';};
       document.head.append(script);
     } catch(error) {status.textContent=error.message || '접수 서버에 연결하지 못했습니다. 잠시 후 다시 시도해 주세요.';}
