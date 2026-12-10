@@ -1,66 +1,134 @@
-/* Published records are static assets; dates do not affect ranking. */
+/* 공개 기록: 시간 기준 공동 순위, 프로필과 Windows 95 기록 메뉴. */
 (() => {
   const rows=(globalThis.NOWLOADING_RECORDS || []).filter(row=>['record','shortcut'].includes(row.kind)&&Number.isFinite(row.seconds));
   const $=id=>document.getElementById(id);
-  function link(url,text) {
-    const a=document.createElement('a');
-    try {const u=new URL(url);if(u.protocol!=='https:')return document.createTextNode(text);a.href=u.href;}
-    catch{return document.createTextNode(text);}
-    a.target='_blank';a.rel='noopener noreferrer';a.textContent=text;return a;
+  const medals=['🥇','🥈','🥉'];
+  let activeMenu=null,menuAnchor=null;
+  function safeLink(value) {
+    try {const u=new URL(value);return u.protocol==='https:'&&!u.username&&!u.password?u.href:null;}catch{return null;}
+  }
+  function profile(value) {
+    const href=safeLink(value);
+    return href && /(^|\.)pstatic\.net$/i.test(new URL(href).hostname)?href:'profile-placeholder.svg';
+  }
+  function league(kind) {
+    const records=rows.filter(row=>row.kind===kind).sort((a,b)=>a.seconds-b.seconds||a.id-b.id);
+    let previous=-1,rank=0;
+    return records.map((row,index)=>{if(row.seconds!==previous)rank=index+1;previous=row.seconds;return {row,rank};});
+  }
+  function closeMenu(restore=false) {
+    const anchor=menuAnchor;anchor?.setAttribute('aria-expanded','false');activeMenu?.remove();activeMenu=null;menuAnchor=null;
+    if(restore)anchor?.focus();
+  }
+  function positionMenu() {
+    if(!activeMenu||!menuAnchor)return;
+    const rect=menuAnchor.getBoundingClientRect(),width=activeMenu.offsetWidth,height=activeMenu.offsetHeight;
+    if(rect.bottom<0||rect.top>innerHeight){closeMenu();return;}
+    activeMenu.style.left=`${Math.max(8,Math.min(rect.left,innerWidth-width-8))}px`;
+    const top=rect.bottom+height+4<innerHeight-36?rect.bottom+4:rect.top-height-4;
+    activeMenu.style.top=`${Math.max(8,Math.min(top,innerHeight-height-42))}px`;
+  }
+  function openMenu(anchor,row,focus=false) {
+    if(menuAnchor===anchor){closeMenu();return;}
+    closeMenu();closeLeague();menuAnchor=anchor;
+    const menu=document.createElement('div');menu.id='recordMenu';menu.className='w95-menu record-menu';menu.setAttribute('role','menu');menu.setAttribute('aria-label',`${row.name} 기록 메뉴`);
+    const title=document.createElement('div');title.className='record-menu-title';title.textContent=row.name;menu.append(title);
+    const items=[['채널로 가기',row.channelUrl,'↗'],['클립 보기',row.clipUrl||row.badgeClipUrl,'▶']];
+    if(row.badgeClipUrl&&row.clipUrl&&row.badgeClipUrl!==row.clipUrl)items.push(['배지 클립 보기',row.badgeClipUrl,'▶']);
+    items.push(['다시보기',row.vodUrl,'▣']);
+    for(const [label,url,icon] of items) {
+      const href=safeLink(url),item=document.createElement(href?'a':'button');item.className='record-menu-item';item.setAttribute('role','menuitem');
+      const symbol=document.createElement('span');symbol.className='menu-symbol';symbol.setAttribute('aria-hidden','true');symbol.textContent=icon;
+      const text=document.createElement('span');text.textContent=label;item.append(symbol,text);
+      if(href){item.href=href;item.target='_blank';item.rel='noopener noreferrer';item.addEventListener('click',()=>closeMenu(true));}
+      else{item.type='button';item.disabled=true;item.setAttribute('aria-disabled','true');}
+      menu.append(item);
+    }
+    document.body.append(menu);activeMenu=menu;anchor.setAttribute('aria-expanded','true');
+    positionMenu();
+    const enabled=()=>[...menu.querySelectorAll('a[href]')];
+    menu.addEventListener('keydown',event=>{
+      const choices=enabled(),index=choices.indexOf(document.activeElement);
+      if(['ArrowDown','ArrowUp','Home','End'].includes(event.key)) {
+        event.preventDefault();const next=event.key==='Home'?0:event.key==='End'?choices.length-1:(index+(event.key==='ArrowDown'?1:-1)+choices.length)%choices.length;choices[next]?.focus();
+      }else if(event.key==='Escape'){event.preventDefault();closeMenu(true);}
+      else if(event.key==='Tab')closeMenu(true);
+    });
+    if(focus)enabled()[0]?.focus();
+  }
+  function identity(row,rank) {
+    const wrap=document.createElement('div');wrap.className='record-identity';
+    const marker=document.createElement('span');marker.className='rank-mark';marker.textContent=medals[rank-1]||`${rank}.`;marker.setAttribute('aria-label',`${rank}위`);
+    const name=document.createElement('button');name.type='button';name.className='record-name';name.setAttribute('aria-haspopup','menu');name.setAttribute('aria-expanded','false');name.setAttribute('aria-controls','recordMenu');name.title=`${row.name} 기록 메뉴`;
+    const image=document.createElement('img');image.className='record-avatar';image.src=profile(row.channelImageUrl);image.alt='';image.width=28;image.height=28;image.loading='lazy';image.decoding='async';image.referrerPolicy='no-referrer';image.draggable=false;
+    image.addEventListener('error',()=>{image.src='profile-placeholder.svg';},{once:true});
+    const text=document.createElement('span');text.className='record-name-text';text.textContent=row.name;
+    if(/^#[a-f0-9]{3}(?:[a-f0-9]{3})?$/i.test(row.color))text.style.color=row.color;
+    name.append(image,text);name.addEventListener('click',()=>openMenu(name,row));
+    name.addEventListener('keydown',event=>{if(event.key==='ArrowDown'){event.preventDefault();openMenu(name,row,true);}else if(event.key==='Escape')closeMenu(true);});
+    wrap.append(marker,name);return wrap;
   }
   function spoiler() {
     const button=document.createElement('span');button.className='spoiler';button.setAttribute('role','button');button.tabIndex=0;
     button.setAttribute('aria-label','스포일러 보기');button.setAttribute('aria-expanded','false');button.title='클릭하여 스포일러 보기';
     const text=document.createElement('span');text.className='spoiler-text';text.setAttribute('aria-hidden','true');text.textContent='진엔딩';button.append(text);return button;
   }
-  function league(kind) {return rows.filter(row=>row.kind===kind).sort((a,b)=>a.seconds-b.seconds||a.id-b.id);}
   function renderList(id,kind) {
-    const list=$(id),records=league(kind);
-    if(!records.length)return;
-    list.replaceChildren();let previous=-1,rank=0;
-    records.forEach((row,index)=>{
-      if(row.seconds!==previous)rank=index+1;
-      previous=row.seconds;
+    const list=$(id),records=league(kind);if(!records.length)return;
+    list.replaceChildren();
+    for(const {row,rank} of records) {
       const li=document.createElement('li');li.className='record-row';
       const summary=document.createElement('div');summary.className='record-summary';
-      const name=document.createElement('span');name.className='record-name';name.append(document.createTextNode(`${rank}. `),link(row.channelUrl,row.name));
-      if(/^#[a-f0-9]{3}(?:[a-f0-9]{3})?$/i.test(row.color))name.style.color=row.color;
-      const time=document.createElement('span');time.textContent=row.gameTime;
-      const date=document.createElement('time');date.dateTime=row.clearDate;date.textContent=row.clearDate;
-      summary.append(name,time,date);
+      const time=document.createElement('span');time.className='record-time';time.textContent=row.gameTime;
+      const date=document.createElement('time');date.className='record-date';date.dateTime=row.clearDate;date.textContent=row.clearDate;
+      summary.append(identity(row,rank),time,date);
       const meta=document.createElement('div');meta.className='record-meta';
       if(row.hasClearBadge){const badge=document.createElement('span');badge.textContent='🏅 본편 클리어';meta.append(badge);}
       else if(row.kind==='shortcut'){const badge=document.createElement('span');badge.textContent='🏅 Loading 클리어';meta.append(badge);}
       if(row.hasTrueEndingBadge)meta.append(spoiler());
       if(row.isRetry){const retry=document.createElement('span');retry.textContent='노풍선 재도전';meta.append(retry);}
       if(row.automatic){const automatic=document.createElement('span');automatic.textContent='자동 등재';meta.append(automatic);}
-      for(const [field,title] of [['clipUrl','클립'],['badgeClipUrl','배지 클립'],['vodUrl','다시보기']])if(row[field])meta.append(link(row[field],title));
       li.append(summary,meta);list.append(li);
-    });
+    }
   }
   renderList('rankList','record');renderList('shortcutList','shortcut');
-  const select=$('chartLeague');select.disabled=false;
+  const trigger=$('chartLeague'),options=$('chartLeagueOptions'),choices=[...options.querySelectorAll('[role=option]')];
+  let selectedKind='record';
+  function closeLeague(restore=false){options.hidden=true;trigger.setAttribute('aria-expanded','false');if(restore)trigger.focus();}
+  function openLeague(){closeMenu();options.hidden=false;trigger.setAttribute('aria-expanded','true');choices.find(option=>option.dataset.kind===selectedKind)?.focus();}
   function chart() {
-    const records=league(select.selectedIndex===1?'shortcut':'record');
+    const records=league(selectedKind),wrap=document.querySelector('.chart-canvas-wrap');
     $('chartHint').textContent='로딩에 쓴 시간 비교 · 짧을수록 높은 순위';
-    const wrap=document.querySelector('.chart-canvas-wrap');
     if(!records.length){const p=document.createElement('p');p.className='chart-placeholder';p.textContent='아직 등록된 기록이 없습니다.';wrap.replaceChildren(p);return;}
-    const ns='http://www.w3.org/2000/svg';
-    const width=Math.max(280,Math.min(640,wrap.clientWidth-8));
-    const labelWidth=Math.min(145,width*.28),barWidth=width-labelWidth-80;
-    const svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox',`0 0 ${width} ${Math.max(120,records.length*34+30)}`);svg.setAttribute('role','img');svg.setAttribute('aria-label','로딩에 쓴 시간 비교');svg.classList.add('record-chart');
-    const maximum=Math.max(...records.map(row=>row.seconds));
-    records.forEach((row,index)=>{
-      const y=25+index*34;
-      const name=document.createElementNS(ns,'text');name.setAttribute('x','8');name.setAttribute('y',String(y));name.textContent=row.name.length>7?row.name.slice(0,7)+'…':row.name;name.setAttribute('font-size','12');
-      const bar=document.createElementNS(ns,'rect');bar.setAttribute('x',String(labelWidth));bar.setAttribute('y',String(y-13));bar.setAttribute('height','18');bar.setAttribute('width',String(barWidth*row.seconds/maximum));bar.setAttribute('fill',/^#[a-f0-9]{3}(?:[a-f0-9]{3})?$/i.test(row.color)?row.color:'#000080');
-      const title=document.createElementNS(ns,'title');title.textContent=`${row.name} · ${row.gameTime}`;bar.append(title);
-      const time=document.createElementNS(ns,'text');time.setAttribute('x',String(labelWidth+7+barWidth*row.seconds/maximum));time.setAttribute('y',String(y));time.setAttribute('font-size','12');time.textContent=row.gameTime;
-      svg.append(name,bar,time);
-    });
-    wrap.replaceChildren(svg);
+    const list=document.createElement('ol');list.className='record-chart';list.setAttribute('aria-label','로딩에 쓴 시간 비교');
+    const maximum=Math.max(...records.map(({row})=>row.seconds));
+    for(const {row,rank} of records) {
+      const item=document.createElement('li');item.className='chart-record';
+      const time=document.createElement('span');time.className='chart-time';time.textContent=row.gameTime;
+      const track=document.createElement('div');track.className='chart-track';track.setAttribute('aria-hidden','true');
+      const bar=document.createElement('div');bar.className='chart-bar';bar.style.width=`${100*row.seconds/maximum}%`;if(/^#[a-f0-9]{3}(?:[a-f0-9]{3})?$/i.test(row.color))bar.style.backgroundColor=row.color;
+      track.append(bar);item.append(identity(row,rank),time,track);list.append(item);
+    }
+    wrap.replaceChildren(list);
   }
-  select.addEventListener('change',chart);chart();
-  let resizeFrame;
-  window.addEventListener('resize',()=>{cancelAnimationFrame(resizeFrame);resizeFrame=requestAnimationFrame(chart);});
+  trigger.addEventListener('click',()=>options.hidden?openLeague():closeLeague(true));
+  trigger.addEventListener('keydown',event=>{if(['ArrowDown','ArrowUp'].includes(event.key)){event.preventDefault();openLeague();}});
+  choices.forEach(option=>option.addEventListener('click',()=>{
+    selectedKind=option.dataset.kind;$('chartLeagueValue').textContent=option.textContent;
+    choices.forEach(choice=>choice.setAttribute('aria-selected',String(choice===option)));closeLeague(true);chart();
+  }));
+  options.addEventListener('keydown',event=>{
+    const index=choices.indexOf(document.activeElement);
+    if(['ArrowDown','ArrowUp','Home','End'].includes(event.key)){
+      event.preventDefault();const next=event.key==='Home'?0:event.key==='End'?choices.length-1:(index+(event.key==='ArrowDown'?1:-1)+choices.length)%choices.length;choices[next]?.focus();
+    }else if(event.key==='Escape'){event.preventDefault();closeLeague(true);}else if(event.key==='Tab')closeLeague(true);
+  });
+  document.addEventListener('pointerdown',event=>{
+    if(activeMenu&&!activeMenu.contains(event.target)&&!menuAnchor?.contains(event.target))closeMenu();
+    if(!options.hidden&&!event.target.closest('.league-select'))closeLeague();
+  });
+  document.addEventListener('keydown',event=>{if(event.key==='Escape'){closeMenu(true);if(!options.hidden)closeLeague(true);}});
+  window.addEventListener('scroll',positionMenu,true);
+  window.addEventListener('resize',()=>{closeMenu();closeLeague();});
+  chart();
 })();

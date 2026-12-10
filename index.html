@@ -207,13 +207,18 @@
                 <span class="chart-hint" id="chartHint"
                   >기록이 등록되면 이곳에 분포가 표시됩니다.</span
                 >
-                <span class="chart-select-label">
-                  리그
-                  <select id="chartLeague" class="w95-select" disabled>
-                    <option>🏆 명예의 전당</option>
-                    <option>🎈 풍선컵</option>
-                  </select>
-                </span>
+                <div class="chart-select-label">
+                  <span id="chartLeagueLabel">리그</span>
+                  <div class="league-select">
+                    <button id="chartLeague" type="button" class="w95-button league-trigger" aria-haspopup="listbox" aria-expanded="false" aria-controls="chartLeagueOptions" aria-labelledby="chartLeagueLabel chartLeagueValue">
+                      <span id="chartLeagueValue">🏆 명예의 전당</span><span class="league-arrow" aria-hidden="true">▾</span>
+                    </button>
+                    <ul id="chartLeagueOptions" class="w95-menu league-options" role="listbox" aria-label="차트 리그" hidden>
+                      <li role="presentation"><button type="button" role="option" data-kind="record" aria-selected="true">🏆 명예의 전당</button></li>
+                      <li role="presentation"><button type="button" role="option" data-kind="shortcut" aria-selected="false">🎈 풍선컵</button></li>
+                    </ul>
+                  </div>
+                </div>
               </div>
               <div class="chart-canvas-wrap">
                 <div class="chart-placeholder" id="chartPlaceholder">

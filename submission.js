@@ -100,7 +100,7 @@
         const {entry:row}=await request(`/submissions/${id}`,{signal:controller.signal});
         if(stopped)return;
         summary.textContent=`접수 #${row.id} · ${row.streamerName} · ${row.kind==='shortcut'?'풍선컵':'명예의 전당'} · ${row.gameTime} · ${row.clearDate}`;
-        const waiting=['queued','processing'].includes(row.status),publishing=row.status==='approved'&&!row.publishedAt;
+        const waiting=['queued','processing'].includes(row.status),publishing=row.status==='approved'&&!['listed','superseded'].includes(row.liveStatus);
         loading.hidden=!waiting&&!publishing;root.setAttribute('aria-busy',String(waiting||publishing));
         if(waiting) {
           heading.textContent=row.status==='processing'?'자동 승인 판독 중입니다':'자동 승인 판독을 기다리고 있습니다';
@@ -109,9 +109,9 @@
           heading.textContent='관리자 승인 대기';
           message.textContent=row.message || (row.evidenceType==='vod'?'다시보기만 제출되어 OCR 없이 관리자 수동 승인을 기다립니다.':'자동 확인이 어려워 관리자 검토로 접수했습니다.');
         }else if(row.status==='approved') {
-          heading.textContent=publishing?'승인 완료 · 리더보드 반영 중':'등재 승인 · Git 배포 요청 완료';
+          heading.textContent=row.liveStatus==='listed'?'등재 완료':row.liveStatus==='superseded'?'승인 완료 · 기존 최고 기록 유지':row.publishedAt?'등재 승인 · 배포 요청 완료':'승인 완료 · 리더보드 반영 중';
           message.textContent=row.message || '기록이 승인되었습니다.';
-          notice.textContent=publishing?'승인된 기록을 Git에 발행하고 있습니다.':'Git 발행이 완료되었습니다. Pages 배포 후 리더보드에 표시됩니다. 관리자 사후 확인 결과에 따라 취소될 수 있습니다.';
+          notice.textContent=row.liveStatus==='listed'?'리더보드에 등재되었습니다. 관리자 사후 확인 결과에 따라 취소될 수 있습니다.':row.liveStatus==='superseded'?'더 빠른 승인 기록이 이미 등재되어 있습니다. 같은 리그에는 가장 빠른 기록이 표시됩니다.':'승인된 기록을 리더보드에 반영하고 있습니다. 반영이 확인되면 등재 완료로 안내합니다.';
         }else {heading.textContent='등재 취소·반려';message.textContent=row.message || '관리자가 처리했습니다.';}
         if(row.status==='review' && row.needsBadgeClip) offerEvidence(row);
         else if(supplement) clearSupplement();
@@ -149,7 +149,28 @@
   let captchaToken='',captchaWidget,busy=false,enabled=false,completed=false;
   const update=()=>{button.disabled=!enabled||!captchaToken||busy||completed;};
   $('clearDate').value=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
-  $('isCasual').addEventListener('change',()=>$('isCasual').setCustomValidity($('isCasual').checked?'캐주얼 모드 기록은 등록할 수 없습니다.':''));
+  const casual=$('isCasual'),modeDialog=$('casualModeDialog');
+  let modeTimer,modeCountdown;
+  const stopModeTimers=()=>{clearTimeout(modeTimer);clearInterval(modeCountdown);};
+  function showModeMessage() {
+    stopModeTimers();const until=Date.now()+5000;
+    const tick=()=>{$('casualModeCountdown').textContent=`${Math.max(1,Math.ceil((until-Date.now())/1000))}초 뒤 자동으로 닫힙니다.`;};
+    tick();modeDialog.showModal();
+    modeCountdown=setInterval(tick,250);modeTimer=setTimeout(()=>modeDialog.close(),5000);
+  }
+  casual.addEventListener('change',()=>{
+    casual.setCustomValidity(casual.checked?'캐주얼 모드 기록은 등록할 수 없습니다. 클래식 모드로 진행해 주세요.':'');
+    if(casual.checked)showModeMessage();
+  });
+  modeDialog.addEventListener('close',stopModeTimers);
+  $('closeCasualMode').addEventListener('click',()=>modeDialog.close());
+  window.addEventListener('pagehide',()=>{stopModeTimers();if(modeDialog.open)modeDialog.close();});
+  for(const id of ['loadingHours','loadingMinutes','loadingSeconds']) {
+    const input=$(id);input.inputMode='numeric';
+    input.addEventListener('focus',()=>{if(input.value==='0')input.value='';else input.select();});
+    input.addEventListener('blur',()=>{if(!input.value&&!input.validity.badInput)input.value='0';});
+    input.addEventListener('input',()=>{if(/^\d+$/.test(input.value))input.value=input.value.replace(/^0+(?=\d)/,'');});
+  }
   async function initialize() {
     try {
       await config();enabled=true;$('recordDetails').disabled=false;$('evidenceFields').disabled=false;

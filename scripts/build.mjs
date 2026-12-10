@@ -32,12 +32,14 @@ for (const file of files) {
   await copyFile(new URL(file, root), new URL(file, output));
 }
 
-// 첫 기록이 등록되면 OCI 발행 서버가 만드는 파일입니다.
-try {
-  await copyFile(new URL("data.js", root), new URL("data.js", output));
-  files.push("data.js");
-} catch (error) {
-  if (error.code !== "ENOENT") throw error;
+// 운영 발행 서버가 생성하는 공개 기록과 반영 확인 파일입니다.
+for (const file of ["data.js", "records.json"]) {
+  try {
+    await copyFile(new URL(file, root), new URL(file, output));
+    files.push(file);
+  } catch (error) {
+    if (error.code !== "ENOENT") throw error;
+  }
 }
 
 console.log(`Cloudflare Pages: ${files.length} public files copied to dist/`);

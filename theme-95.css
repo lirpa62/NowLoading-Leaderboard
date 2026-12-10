@@ -10,6 +10,14 @@
      눌림    : 그 반대
    ========================================================= */
 
+@font-face {
+  font-family: "RoundedFixedsys";
+  src: url("https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_six@1.2/DungGeunMo.woff") format("woff");
+  font-style: normal;
+  font-weight: normal;
+  font-display: swap;
+}
+
 :root {
   --w95-face: #c0c0c0; /* 창·버튼 바탕 */
   --w95-light: #ffffff; /* 베벨 밝은쪽 */
@@ -28,11 +36,9 @@
   --w95-field: #ffffff; /* 입력창 바탕 */
   --w95-select: #000080; /* 선택 항목 */
 
-  /* 95 는 시스템 폰트가 굴림/Tahoma 계열이었습니다.
-     웹폰트를 따로 싣지 않고 사용자 시스템에 있는 것만 씁니다.
-     (외부 의존성을 만들지 않기 위함입니다) */
+  /* 웹폰트가 늦거나 실패하면 기존 시스템 폰트로 표시합니다. */
   --w95-font:
-    "Gulim", "굴림", "Dotum", "돋움", "MS Sans Serif", Tahoma, sans-serif;
+    "RoundedFixedsys", "Gulim", "굴림", "Dotum", "돋움", "MS Sans Serif", Tahoma, sans-serif;
 }
 
 .spoiler {
@@ -97,12 +103,15 @@ body {
   min-width: 375px;
   background: var(--w95-desktop);
   font-family: var(--w95-font);
-  font-size: 12px;
+  font-size: 16px;
+  line-height: 1.5;
   color: var(--w95-text);
   /* 95 는 안티앨리어싱이 없었습니다. 픽셀 느낌을 살립니다. */
   -webkit-font-smoothing: none;
   font-smooth: never;
 }
+
+button, input, select, textarea { font-family: var(--w95-font); }
 
 /* ── 창 ────────────────────────────────────────────────── */
 
@@ -121,7 +130,7 @@ body {
   display: flex;
   align-items: center;
   gap: 4px;
-  height: 20px;
+  height: 26px;
   padding: 0 2px 0 3px;
   /* 98 부터 그라데이션이 들어갔습니다. */
   background: linear-gradient(
@@ -131,13 +140,13 @@ body {
   );
   color: #fff;
   font-weight: bold;
-  font-size: 12px;
+  font-size: 16px;
   user-select: none;
 }
 
 .w95-titlebar-icon {
   flex: 0 0 auto;
-  font-size: 12px;
+  font-size: 16px;
   line-height: 1;
 }
 
@@ -156,8 +165,8 @@ body {
 
 /* 타이틀바 버튼은 16x14 의 작은 정사각형이었습니다. */
 .w95-title-btn {
-  width: 16px;
-  height: 14px;
+  width: 20px;
+  height: 18px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -166,7 +175,7 @@ body {
     var(--w95-light);
   background: var(--w95-face);
   color: var(--w95-text);
-  font-size: 9px;
+  font-size: 12px;
   font-weight: bold;
   line-height: 1;
   cursor: pointer;
@@ -190,10 +199,10 @@ body {
   justify-content: center;
   gap: 5px;
   min-width: 75px;
-  min-height: 23px;
+  min-height: 29px;
   padding: 3px 12px;
   font-family: var(--w95-font);
-  font-size: 12px;
+  font-size: 16px;
   color: var(--w95-text);
   text-decoration: none;
   background: var(--w95-face);
@@ -234,7 +243,7 @@ body {
 .w95-select {
   padding: 3px 4px;
   font-family: var(--w95-font);
-  font-size: 12px;
+  font-size: 16px;
   color: var(--w95-text);
   background: var(--w95-field);
   border: 2px solid;
@@ -278,7 +287,7 @@ body {
   left: 8px;
   padding: 0 4px;
   background: var(--w95-face);
-  font-size: 12px;
+  font-size: 16px;
   z-index: 1;
 }
 
@@ -353,7 +362,7 @@ body {
   display: flex;
   align-items: center;
   gap: 3px;
-  height: 28px;
+  height: 34px;
   padding: 2px 3px;
   background: var(--w95-face);
   border-top: 2px solid var(--w95-light);
@@ -364,10 +373,10 @@ body {
   align-items: center;
   gap: 4px;
   flex: 0 0 auto;
-  height: 22px;
+  height: 28px;
   padding: 0 6px;
   font-weight: bold;
-  font-size: 12px;
+  font-size: 16px;
   /* 좁아져도 '시 / 작' 으로 쪼개지지 않게 합니다. */
   white-space: nowrap;
   background: var(--w95-face);
@@ -392,12 +401,12 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  height: 22px;
+  height: 28px;
   padding: 0 8px;
   max-width: 160px;
   min-width: 0;
   font-family: var(--w95-font);
-  font-size: 12px;
+  font-size: 16px;
   background: var(--w95-face);
   border: 2px solid;
   border-color: var(--w95-light) var(--w95-dark) var(--w95-dark)
@@ -452,10 +461,10 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 22px;
+  height: 28px;
   padding: 0 7px;
   flex: 0 0 auto;
-  font-size: 12px;
+  font-size: 16px;
   border: 1px solid;
   border-color: var(--w95-shadow) var(--w95-light) var(--w95-light)
     var(--w95-shadow);
@@ -488,7 +497,7 @@ body {
   }
 
   .w95-task-icon {
-    font-size: 13px;
+    font-size: 16px;
   }
 
   /* 시작 버튼은 어느 폭에서도 글자를 남깁니다.
@@ -504,7 +513,7 @@ body {
 
   .w95-tray {
     padding: 0 5px;
-    font-size: 11px;
+    font-size: 14px;
   }
 }
 

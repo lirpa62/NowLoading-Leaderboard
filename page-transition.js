@@ -30,8 +30,7 @@
   align-items: center;
   justify-content: center;
   background: rgba(0, 0, 0, 0.15);
-  font-family: "Gulim", "굴림", "Dotum", "돋움", "MS Sans Serif", Tahoma,
-    sans-serif;
+  font-family: var(--w95-font);
 }
 .pt-overlay[hidden] { display: none; }
 
@@ -53,11 +52,11 @@
   display: flex;
   align-items: center;
   gap: 4px;
-  height: 20px;
+  height: 26px;
   padding: 0 3px;
   background: linear-gradient(90deg, #000080 0%, #1084d0 100%);
   color: #fff;
-  font-size: 12px;
+  font-size: 16px;
   font-weight: bold;
 }
 
@@ -67,7 +66,7 @@
 
 .pt-label {
   margin: 0 0 10px;
-  font-size: 12px;
+  font-size: 16px;
   color: #000;
 }
 

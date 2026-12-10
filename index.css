@@ -4,7 +4,7 @@
    ========================================================= */
 
 .desktop {
-  padding: 16px 16px 44px; /* 아래는 작업 표시줄 자리 */
+  padding: 16px 16px 52px; /* 아래는 작업 표시줄 자리 */
   min-height: 100vh;
 }
 
@@ -52,7 +52,7 @@ h1.w95-titlebar-text {
 
 .loading-title {
   margin: 0 0 9px;
-  font-size: 12px;
+  font-size: 16px;
 }
 
 /* 95 의 진행 막대는 파란 블록이 하나씩 채워지는 형태였습니다. */
@@ -83,7 +83,7 @@ h1.w95-titlebar-text {
   display: flex;
   gap: 10px;
   margin: 6px 0 0;
-  font-size: 11px;
+  font-size: 14px;
   color: #333;
 }
 
@@ -95,7 +95,7 @@ h1.w95-titlebar-text {
 
 .loading-note {
   margin: 10px 0 0;
-  font-size: 11px;
+  font-size: 14px;
   line-height: 1.7;
   color: #333;
 }
@@ -104,7 +104,7 @@ h1.w95-titlebar-text {
 
 .notice {
   margin: 0 0 6px;
-  font-size: 12px;
+  font-size: 16px;
   line-height: 1.7;
 }
 
@@ -132,15 +132,15 @@ h1.w95-titlebar-text {
 }
 
 .chart-section {
-  flex: 2.4;
+  flex: 1.1;
   min-width: 0;
   display: flex;
   flex-direction: column;
 }
 
 .rank-section {
-  flex: 1;
-  min-width: 300px;
+  flex: 1.4;
+  min-width: 430px;
   display: flex;
   flex-direction: column;
 }
@@ -154,7 +154,7 @@ h1.w95-titlebar-text {
 }
 
 .chart-hint {
-  font-size: 11px;
+  font-size: 14px;
   color: #333;
 }
 
@@ -164,7 +164,7 @@ h1.w95-titlebar-text {
   gap: 5px;
   margin-left: auto;
   padding-right: 2px;
-  font-size: 12px;
+  font-size: 16px;
 }
 
 .chart-canvas-wrap {
@@ -189,7 +189,7 @@ h1.w95-titlebar-text {
 
 .chart-placeholder p {
   margin: 4px 0;
-  font-size: 12px;
+  font-size: 16px;
 }
 
 .ph-icon {
@@ -205,11 +205,11 @@ h1.w95-titlebar-text {
 .rank-title {
   margin: 0;
   font-weight: bold;
-  font-size: 13px;
+  font-size: 16px;
 }
 
 .rank-subtitle {
-  font-size: 11px;
+  font-size: 14px;
   color: #333;
   margin-top: 2px;
 }
@@ -222,23 +222,62 @@ h1.w95-titlebar-text {
 
 .rank-columns {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-columns: minmax(0, 1fr) 104px 96px;
   gap: 8px;
   padding: 5px 8px;
   border: 1px solid var(--w95-shadow);
-  font-size: 11px;
+  font-size: 14px;
 }
 
 .record-summary {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-columns: minmax(0, 1fr) 104px 96px;
   gap: 8px;
-  font-size: 11px;
+  align-items: center;
+  font-size: 16px;
 }
-.record-name { overflow-wrap: anywhere; }
-.record-name a { color: inherit; }
-.record-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 5px; font-size: 11px; }
-.record-chart { width: 100%; max-height: 500px; }
+.record-identity { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.rank-mark { flex: 0 0 26px; text-align: center; font-family: "Apple Color Emoji", "Segoe UI Emoji", var(--w95-font); }
+.record-name { display: inline-flex; align-items: center; gap: 7px; min-width: 0; max-width: 100%; padding: 2px; border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; text-align: left; }
+.record-name:hover .record-name-text { text-decoration: underline; text-underline-offset: 3px; }
+.record-name:focus-visible { outline: 1px dotted currentColor; outline-offset: 2px; }
+.record-name-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.record-avatar { flex: 0 0 28px; width: 28px; height: 28px; object-fit: cover; border: 2px solid; border-color: var(--w95-shadow) var(--w95-light) var(--w95-light) var(--w95-shadow); background: var(--w95-face); }
+.record-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 5px; font-size: 14px; }
+.record-time, .record-date, .chart-time { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.rank-list .record-row { padding: 9px 7px; border-bottom: 1px solid #dfdfdf; }
+.record-chart { width: 100%; max-height: 520px; overflow-y: auto; margin: 0; padding: 14px; list-style: none; }
+.chart-record { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 7px 12px; margin-bottom: 18px; }
+.chart-record:last-child { margin-bottom: 0; }
+.chart-track { grid-column: 1/-1; height: 18px; background: #eee; border: 1px solid #aaa; }
+.chart-bar { height: 100%; min-width: 2px; background: var(--w95-title-1); box-shadow: inset 1px 1px #ffffff66, inset -1px -1px #0004; }
+.w95-menu { padding: 3px; margin: 0; list-style: none; background: var(--w95-face); border: 2px solid; border-color: var(--w95-light) var(--w95-dark) var(--w95-dark) var(--w95-light); box-shadow: inset 1px 1px var(--w95-hilight), inset -1px -1px var(--w95-shadow), 2px 2px #0006; }
+.w95-menu[hidden] { display: none; }
+.league-select { position: relative; }
+.league-trigger { justify-content: space-between; gap: 10px; min-width: 180px; padding-right: 3px; }
+.league-trigger[aria-expanded=true] { border-color: var(--w95-dark) var(--w95-light) var(--w95-light) var(--w95-dark); }
+.league-arrow { display: grid; place-items: center; width: 23px; align-self: stretch; border: 1px outset white; }
+.league-options { position: absolute; z-index: 50; top: calc(100% + 3px); left: 0; min-width: 100%; }
+.league-options button, .record-menu-item { display: flex; align-items: center; gap: 10px; width: 100%; border: 0; padding: 7px 10px; background: transparent; color: var(--w95-text); font: inherit; text-align: left; text-decoration: none; white-space: nowrap; cursor: pointer; }
+.league-options button[aria-selected=true]::after { content: "✓"; margin-left: auto; }
+.league-options button:hover, .league-options button:focus-visible, .record-menu-item:not(:disabled):hover, .record-menu-item:focus-visible { background: var(--w95-select); color: white; outline: 1px dotted white; outline-offset: -3px; }
+.record-menu { position: fixed; z-index: 600; width: 230px; max-width: calc(100vw - 16px); }
+.record-menu-title { margin: 1px 4px 4px; padding: 5px; border-bottom: 1px solid var(--w95-shadow); overflow-wrap: anywhere; }
+.record-menu-item:disabled { color: var(--w95-gray-text); text-shadow: 1px 1px white; cursor: default; }
+.menu-symbol { flex: 0 0 20px; text-align: center; }
+
+@media (max-width: 1100px) {
+  .content-wrapper { flex-direction: column; }
+  .rank-section { min-width: 0; }
+}
+@media (max-width: 600px) {
+  .record-summary { grid-template-columns: minmax(0,1fr) auto; gap: 5px 8px; }
+  .record-summary .record-identity { grid-column: 1/-1; }
+  .record-date { text-align: right; }
+  .rank-columns { grid-template-columns: 1fr 1fr; }
+  .rank-columns span:first-child { grid-column: 1/-1; }
+  .rank-columns span:last-child { text-align: right; }
+}
 
 .empty-row {
   color: var(--w95-gray-text);
@@ -277,7 +316,7 @@ h1.w95-titlebar-text {
   );
   color: #fff;
   font-weight: bold;
-  font-size: 12px;
+  font-size: 16px;
 }
 
 .section-body {
@@ -300,7 +339,7 @@ h1.w95-titlebar-text {
   align-items: center;
   gap: 6px;
   padding: 4px 9px;
-  font-size: 11px;
+  font-size: 14px;
   background: var(--w95-face);
   border: 1px solid;
   border-color: var(--w95-light) var(--w95-dark) var(--w95-dark)
@@ -311,7 +350,7 @@ h1.w95-titlebar-text {
   padding: 0 4px;
   background: var(--w95-title-1);
   color: #fff;
-  font-size: 10px;
+  font-size: 14px;
 }
 
 /* ── 반응형 ────────────────────────────────────────────── */
@@ -327,7 +366,7 @@ h1.w95-titlebar-text {
 
 @media (max-width: 560px) {
   .desktop {
-    padding: 8px 8px 40px;
+    padding: 8px 8px 48px;
   }
   .loading-panel {
     flex-direction: column;
@@ -387,7 +426,7 @@ h1.w95-titlebar-text {
 }
 
 .desktop-icon-label {
-  font-size: 11px;
+  font-size: 14px;
   line-height: 1.35;
   text-align: center;
   /* 95 의 바탕화면 글자는 검은 그림자가 있었습니다. */
@@ -484,7 +523,7 @@ h1.w95-titlebar-text {
 .w95-dialog-msg {
   margin: 0;
   padding-top: 3px;
-  font-size: 12px;
+  font-size: 16px;
   line-height: 1.75;
   /* 줄바꿈을 코드에서 준 대로 살립니다. */
   white-space: pre-line;
