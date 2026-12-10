@@ -123,8 +123,9 @@ Pages는 `/submit.html`, `/status.html`을 `/submit`, `/status`로 이동시키�
 
 ### 공용 제출 서버의 도메인 허용
 
-Pages 연결 후 OCI의 `agreeee_leaderboard/server/.env`에서 기존 허용 출처에
-실제 Pages 주소를 추가하고 서비스를 재시작합니다. 운영 주소만 허용하며,
+OCI의 `agreeee_leaderboard/server/.env`에 아래 Pages 주소를 허용하도록
+반영했습니다. 서버를 재설치할 때도 기존 허용 출처에 Pages 주소를
+추가하고 서비스를 재시작합니다. 운영 주소만 허용하며,
 해시가 붙는 미리보기 배포 주소는 추가하지 않습니다.
 
 ```ini
@@ -141,11 +142,21 @@ sudo systemctl restart agreeee-server
 
 ### Netlify 주소 전환
 
-`netlify.toml`의 `ignore = "exit 0"`으로 Netlify의 후속 Git 자동 배포를
-건너뛰고, 기존 주소에는 마지막으로 배포된 사이트를 유지합니다.
-Pages에서 메인·등록·상태 페이지, 정적 파일과 API CORS가 정상인지 확인한
-후 기존 Netlify 사이트를 새 주소로 리다이렉트합니다. 이 마지막 Netlify
-배포 때는 `ignore`를 해제하고, 배포 후 대시보드에서 빌드를 중지합니다.
+`https://nowloading-leaderboard.netlify.app`은 Pages 운영 주소로 **301 이동**합니다.
+하위 경로와 쿼리도 유지합니다. 리다이렉트는 `netlify.toml`에 정의하고,
+`legacy-netlify/`의 최소 파일만 한 번 배포했습니다.
+
+Netlify 사이트의 빌드는 중지했습니다. `netlify.toml`의
+`ignore = "exit 0"`도 후속 Git 자동 배포를 건너뛰도록 유지합니다.
+리더보드 변경은 GitHub `main`에 푸시하면 Pages에만 자동 반영됩니다.
+
+기존 주소의 리다이렉트 설정을 변경해야 할 때만 Netlify에 로그인한 뒤
+아래처럼 빌드 없이 수동 배포합니다.
+
+```bash
+npx netlify-cli deploy --site e930ef9b-018d-4778-9f8a-c4c966797c3b --dir legacy-netlify --prod --no-build
+```
+
 Netlify의 리다이렉트 응답도 요청 크레딧을 사용하므로 기존 주소가 필요한
 동안만 유지합니다.
 
