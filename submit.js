@@ -18,6 +18,25 @@
   let selectedUrl = "";
   let selectedChannel = null;
   let retryAt = 0;
+  document.body.append(list);
+  list.classList.add("suggest-floating");
+
+  function positionSuggestions() {
+    if (list.hidden) return;
+    const rect=input.getBoundingClientRect();
+    const area=input.closest(".w95-group-content")?.getBoundingClientRect();
+    if (rect.bottom<0 || rect.top>innerHeight || (area&&(rect.bottom<area.top||rect.top>area.bottom))) {close();return;}
+    const below=innerHeight-rect.bottom-44,above=rect.top-8;
+    const upward=below<120&&above>below;
+    const height=Math.max(60,Math.min(240,upward?above:below));
+    list.style.width=`${Math.min(rect.width,innerWidth-16)}px`;
+    list.style.left=`${Math.max(8,Math.min(rect.left,innerWidth-list.offsetWidth-8))}px`;
+    list.style.maxHeight=`${height}px`;
+    list.style.top=`${upward?Math.max(8,rect.top-Math.min(list.scrollHeight,height)-3):rect.bottom+3}px`;
+  }
+  window.addEventListener("scroll",positionSuggestions,true);
+  window.addEventListener("resize",positionSuggestions);
+  window.addEventListener("w95:resize",positionSuggestions);
 
   function followerMinimum() {
     return 3_000;
@@ -39,6 +58,7 @@
   syncLeagueRequirements();
 
   const help = document.getElementById("loadingTimeHelp"), example = document.getElementById("loadingTimeExample");
+  document.body.append(example);
   function showExample(show) {
     example.hidden = !show;
     help.setAttribute("aria-expanded", String(show));
@@ -56,11 +76,13 @@
   function positionExample() {
     if (!example.hidden) {
       const rect=help.getBoundingClientRect();
-      showExample(rect.bottom>0 && rect.top<innerHeight);
+      const area=help.closest(".w95-group-content")?.getBoundingClientRect();
+      showExample(rect.bottom>0 && rect.top<innerHeight && (!area || (rect.bottom>=area.top && rect.top<=area.bottom)));
     }
   }
-  window.addEventListener("scroll", positionExample, {passive:true});
+  window.addEventListener("scroll", positionExample, {passive:true,capture:true});
   window.addEventListener("resize", positionExample);
+  window.addEventListener("w95:resize", positionExample);
 
   function isEligible(row) {
     return Number.isFinite(row?.followerCount) && row.followerCount >= followerMinimum();
@@ -158,6 +180,7 @@
       list.append(option);
     });
     list.hidden = rows.length === 0;
+    positionSuggestions();
     input.setAttribute("aria-expanded", String(rows.length > 0));
     status.textContent = rows.length
       ? `후보 ${rows.length}개 중 선택 가능한 채널은 ${rows.filter(isEligible).length}개입니다. 현재 기준은 팔로워 ${followerMinimum().toLocaleString("ko-KR")}명 이상입니다.`

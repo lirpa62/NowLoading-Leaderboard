@@ -56,7 +56,7 @@
   padding: 0 3px;
   background: linear-gradient(90deg, #000080 0%, #1084d0 100%);
   color: #fff;
-  font-size: 16px;
+  font-size: 15px;
   font-weight: bold;
 }
 
@@ -66,7 +66,7 @@
 
 .pt-label {
   margin: 0 0 10px;
-  font-size: 16px;
+  font-size: 15px;
   color: #000;
 }
 

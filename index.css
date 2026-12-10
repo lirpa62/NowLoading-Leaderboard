@@ -9,8 +9,12 @@
 }
 
 .main-window {
+  position: relative;
+  z-index: 20;
   max-width: 1200px;
+  min-width: min(420px, calc(100vw - 16px));
   margin: 0 auto;
+  container: app-window / inline-size;
 }
 
 h1.w95-titlebar-text {
@@ -52,7 +56,7 @@ h1.w95-titlebar-text {
 
 .loading-title {
   margin: 0 0 9px;
-  font-size: 16px;
+  font-size: 15px;
 }
 
 /* 95 의 진행 막대는 파란 블록이 하나씩 채워지는 형태였습니다. */
@@ -83,7 +87,7 @@ h1.w95-titlebar-text {
   display: flex;
   gap: 10px;
   margin: 6px 0 0;
-  font-size: 14px;
+  font-size: 13px;
   color: #333;
 }
 
@@ -95,7 +99,7 @@ h1.w95-titlebar-text {
 
 .loading-note {
   margin: 10px 0 0;
-  font-size: 14px;
+  font-size: 13px;
   line-height: 1.7;
   color: #333;
 }
@@ -104,7 +108,7 @@ h1.w95-titlebar-text {
 
 .notice {
   margin: 0 0 6px;
-  font-size: 16px;
+  font-size: 15px;
   line-height: 1.7;
 }
 
@@ -126,21 +130,25 @@ h1.w95-titlebar-text {
 /* ── 차트 + 명예의 전당 ────────────────────────────────── */
 
 .content-wrapper {
-  display: flex;
-  gap: 10px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(380px, 1fr);
+  grid-template-rows: minmax(330px, auto) minmax(280px, auto);
+  grid-template-areas: "chart hall" "cup hall";
+  gap: 14px;
   margin-top: 12px;
 }
 
 .chart-section {
-  flex: 1.1;
+  grid-area: chart;
   min-width: 0;
   display: flex;
   flex-direction: column;
 }
 
 .rank-section {
-  flex: 1.4;
-  min-width: 430px;
+  grid-area: hall;
+  min-width: 0;
+  min-height: 0;
   display: flex;
   flex-direction: column;
 }
@@ -154,7 +162,7 @@ h1.w95-titlebar-text {
 }
 
 .chart-hint {
-  font-size: 14px;
+  font-size: 13px;
   color: #333;
 }
 
@@ -164,7 +172,7 @@ h1.w95-titlebar-text {
   gap: 5px;
   margin-left: auto;
   padding-right: 2px;
-  font-size: 16px;
+  font-size: 15px;
 }
 
 .chart-canvas-wrap {
@@ -189,7 +197,7 @@ h1.w95-titlebar-text {
 
 .chart-placeholder p {
   margin: 4px 0;
-  font-size: 16px;
+  font-size: 15px;
 }
 
 .ph-icon {
@@ -205,11 +213,11 @@ h1.w95-titlebar-text {
 .rank-title {
   margin: 0;
   font-weight: bold;
-  font-size: 16px;
+  font-size: 15px;
 }
 
 .rank-subtitle {
-  font-size: 14px;
+  font-size: 13px;
   color: #333;
   margin-top: 2px;
 }
@@ -222,31 +230,36 @@ h1.w95-titlebar-text {
 
 .rank-columns {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 104px 96px;
+  grid-template-columns: minmax(0, 1fr) 104px 84px;
   gap: 8px;
   padding: 5px 8px;
   border: 1px solid var(--w95-shadow);
-  font-size: 14px;
+  font-size: 13px;
 }
 
 .record-summary {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 104px 96px;
+  grid-template-columns: minmax(0, 1fr) 104px 84px;
   gap: 8px;
   align-items: center;
-  font-size: 16px;
+  font-size: 15px;
 }
 .record-identity { display: flex; align-items: center; gap: 6px; min-width: 0; }
-.rank-mark { flex: 0 0 26px; text-align: center; font-family: "Apple Color Emoji", "Segoe UI Emoji", var(--w95-font); }
+.rank-mark { flex: 0 0 32px; text-align: center; font-family: var(--w95-font); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .record-name { display: inline-flex; align-items: center; gap: 7px; min-width: 0; max-width: 100%; padding: 2px; border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; text-align: left; }
 .record-name:hover .record-name-text { text-decoration: underline; text-underline-offset: 3px; }
 .record-name:focus-visible { outline: 1px dotted currentColor; outline-offset: 2px; }
 .record-name-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 .record-avatar { flex: 0 0 28px; width: 28px; height: 28px; object-fit: cover; border: 2px solid; border-color: var(--w95-shadow) var(--w95-light) var(--w95-light) var(--w95-shadow); background: var(--w95-face); }
-.record-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 5px; font-size: 14px; }
+.record-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 5px; font-size: 13px; }
+.record-meta:empty { display: none; }
+.record-achievements { display: inline-flex; align-items: center; gap: 4px; flex: 0 0 auto; }
+.achievement-badge { display: block; width: 22px; height: 22px; image-rendering: pixelated; }
+.ending-badge { line-height: 1; text-decoration: none; }
+.record-balloon { line-height: 1; font-family: "Apple Color Emoji", "Segoe UI Emoji", sans-serif; }
 .record-time, .record-date, .chart-time { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .rank-list .record-row { padding: 9px 7px; border-bottom: 1px solid #dfdfdf; }
-.record-chart { width: 100%; max-height: 520px; overflow-y: auto; margin: 0; padding: 14px; list-style: none; }
+.record-chart { width: 100%; max-height: 360px; overflow-y: auto; margin: 0; padding: 14px; list-style: none; }
 .chart-record { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 7px 12px; margin-bottom: 18px; }
 .chart-record:last-child { margin-bottom: 0; }
 .chart-track { grid-column: 1/-1; height: 18px; background: #eee; border: 1px solid #aaa; }
@@ -266,11 +279,10 @@ h1.w95-titlebar-text {
 .record-menu-item:disabled { color: var(--w95-gray-text); text-shadow: 1px 1px white; cursor: default; }
 .menu-symbol { flex: 0 0 20px; text-align: center; }
 
-@media (max-width: 1100px) {
-  .content-wrapper { flex-direction: column; }
-  .rank-section { min-width: 0; }
+@container app-window (max-width: 920px) {
+  .content-wrapper { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; grid-template-areas: "chart" "hall" "cup"; }
 }
-@media (max-width: 600px) {
+@container app-window (max-width: 600px) {
   .record-summary { grid-template-columns: minmax(0,1fr) auto; gap: 5px 8px; }
   .record-summary .record-identity { grid-column: 1/-1; }
   .record-date { text-align: right; }
@@ -302,6 +314,14 @@ h1.w95-titlebar-text {
   display: none;
 }
 
+#sectionShortcut { grid-area: cup; margin-top: 0; min-width: 0; }
+#shortcutList { min-height: 160px; max-height: 240px; }
+.rank-section .rank-list { min-height: 200px; height: 0; max-height: none; flex: 1 1 0; }
+
+@container app-window (max-width: 920px) {
+  .rank-section .rank-list { height: auto; min-height: 260px; max-height: 480px; flex: 1 1 auto; }
+}
+
 /* 섹션 제목을 작은 타이틀바처럼 */
 .section-title {
   display: flex;
@@ -316,7 +336,7 @@ h1.w95-titlebar-text {
   );
   color: #fff;
   font-weight: bold;
-  font-size: 16px;
+  font-size: 15px;
 }
 
 .section-body {
@@ -339,7 +359,7 @@ h1.w95-titlebar-text {
   align-items: center;
   gap: 6px;
   padding: 4px 9px;
-  font-size: 14px;
+  font-size: 13px;
   background: var(--w95-face);
   border: 1px solid;
   border-color: var(--w95-light) var(--w95-dark) var(--w95-dark)
@@ -350,14 +370,16 @@ h1.w95-titlebar-text {
   padding: 0 4px;
   background: var(--w95-title-1);
   color: #fff;
-  font-size: 14px;
+  font-size: 13px;
 }
 
 /* ── 반응형 ────────────────────────────────────────────── */
 
 @media (max-width: 900px) {
   .content-wrapper {
-    flex-direction: column;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    grid-template-areas: "chart" "hall" "cup";
   }
   .rank-section {
     min-width: 0;
@@ -426,7 +448,7 @@ h1.w95-titlebar-text {
 }
 
 .desktop-icon-label {
-  font-size: 14px;
+  font-size: 13px;
   line-height: 1.35;
   text-align: center;
   /* 95 의 바탕화면 글자는 검은 그림자가 있었습니다. */
@@ -523,7 +545,7 @@ h1.w95-titlebar-text {
 .w95-dialog-msg {
   margin: 0;
   padding-top: 3px;
-  font-size: 16px;
+  font-size: 15px;
   line-height: 1.75;
   /* 줄바꿈을 코드에서 준 대로 살립니다. */
   white-space: pre-line;

@@ -33,7 +33,7 @@
 .closed-title {
   margin: 0 0 6px;
   font-weight: bold;
-  font-size: 16px;
+  font-size: 15px;
 }
 
 /* 잠긴 폼은 흐리게 — 눌리지 않는다는 걸 눈으로 알 수 있게 */
@@ -59,7 +59,7 @@ fieldset {
 .field label {
   display: block;
   margin-bottom: 3px;
-  font-size: 16px;
+  font-size: 15px;
 }
 
 .field .w95-input {
@@ -127,13 +127,14 @@ fieldset {
 .suggest-list[hidden] {
   display: none;
 }
+.suggest-list.suggest-floating { position: fixed; right: auto; margin-top: 0; z-index: 700; }
 
 .suggest-item {
   display: flex;
   align-items: flex-start;
   gap: 7px;
   padding: 6px;
-  font-size: 16px;
+  font-size: 15px;
   cursor: pointer;
   overflow-wrap: anywhere;
 }
@@ -172,7 +173,7 @@ fieldset {
 }
 
 .suggest-verification {
-  font-size: 14px;
+  font-size: 13px;
 }
 
 .suggest-item:not([aria-disabled="true"]):hover,
@@ -193,7 +194,7 @@ fieldset {
 .suggest-detail {
   display: block;
   margin-top: 3px;
-  font-size: 14px;
+  font-size: 13px;
 }
 
 .color-row {
@@ -224,7 +225,7 @@ fieldset {
 }
 
 .time-row .time {
-  width: 72px;
+  width: 66px;
 }
 
 .record-time-date {
@@ -245,23 +246,26 @@ fieldset {
     gap: 9px;
   }
 }
+@container app-window (max-width: 620px) {
+  .record-time-date { grid-template-columns: 1fr; gap: 9px; }
+}
 
 .radio,
 .check {
   display: block;
   margin-bottom: 5px;
-  font-size: 16px;
+  font-size: 15px;
   cursor: default;
 }
 
 .check-note {
   color: #800000;
-  font-size: 14px;
+  font-size: 13px;
 }
 
 .hint {
   margin: 4px 0 0;
-  font-size: 14px;
+  font-size: 13px;
   color: #333;
 }
 
@@ -279,10 +283,10 @@ fieldset {
   pointer-events: none;
 }
 .time-example img { display: block; width: 100%; height: auto; }
-.time-example p { margin: 5px 0 0; font-size: 14px; }
+.time-example p { margin: 5px 0 0; font-size: 13px; }
 .check.league-unavailable { color: var(--w95-gray-text); }
 .submission-panel { padding: 14px; border: 2px inset var(--w95-light); }
-.submission-panel h2 { margin: 0 0 10px; font-size: 18px; }
+.submission-panel h2 { margin: 0 0 10px; font-size: 17px; }
 .submission-panel p { line-height: 1.7; overflow-wrap: anywhere; }
 .submission-progress { max-width: 420px; margin: 10px 0; }
 .evidence-supplement { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--w95-shadow); }

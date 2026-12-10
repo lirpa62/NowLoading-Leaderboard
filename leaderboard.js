@@ -66,12 +66,20 @@
     if(/^#[a-f0-9]{3}(?:[a-f0-9]{3})?$/i.test(row.color))text.style.color=row.color;
     name.append(image,text);name.addEventListener('click',()=>openMenu(name,row));
     name.addEventListener('keydown',event=>{if(event.key==='ArrowDown'){event.preventDefault();openMenu(name,row,true);}else if(event.key==='Escape')closeMenu(true);});
-    wrap.append(marker,name);return wrap;
+    const badges=document.createElement('span');badges.className='record-achievements';
+    if(row.kind==='shortcut') {
+      const balloon=document.createElement('span');balloon.className='record-balloon';balloon.textContent='🎈';balloon.setAttribute('role','img');balloon.setAttribute('aria-label','풍선 숏컷 사용');balloon.title='풍선 숏컷 사용';badges.append(balloon);
+    }else{
+      if(row.hasClearBadge){const badge=document.createElement('img');badge.className='achievement-badge';badge.src='badge-clear.svg';badge.alt='본편 클리어';badge.title='본편 클리어 배지';badge.width=22;badge.height=22;badges.append(badge);}
+      if(row.hasTrueEndingBadge)badges.append(spoiler());
+    }
+    wrap.append(marker,name,badges);return wrap;
   }
   function spoiler() {
     const button=document.createElement('span');button.className='spoiler';button.setAttribute('role','button');button.tabIndex=0;
     button.setAttribute('aria-label','스포일러 보기');button.setAttribute('aria-expanded','false');button.title='클릭하여 스포일러 보기';
-    const text=document.createElement('span');text.className='spoiler-text';text.setAttribute('aria-hidden','true');text.textContent='진엔딩';button.append(text);return button;
+    button.classList.add('ending-badge');button.dataset.revealLabel='진엔딩 배지';
+    const image=document.createElement('img');image.className='spoiler-text achievement-badge';image.setAttribute('aria-hidden','true');image.src='badge-ending.svg';image.alt='진엔딩 배지';image.width=22;image.height=22;button.append(image);return button;
   }
   function renderList(id,kind) {
     const list=$(id),records=league(kind);if(!records.length)return;
@@ -83,9 +91,6 @@
       const date=document.createElement('time');date.className='record-date';date.dateTime=row.clearDate;date.textContent=row.clearDate;
       summary.append(identity(row,rank),time,date);
       const meta=document.createElement('div');meta.className='record-meta';
-      if(row.hasClearBadge){const badge=document.createElement('span');badge.textContent='🏅 본편 클리어';meta.append(badge);}
-      else if(row.kind==='shortcut'){const badge=document.createElement('span');badge.textContent='🏅 Loading 클리어';meta.append(badge);}
-      if(row.hasTrueEndingBadge)meta.append(spoiler());
       if(row.isRetry){const retry=document.createElement('span');retry.textContent='노풍선 재도전';meta.append(retry);}
       if(row.automatic){const automatic=document.createElement('span');automatic.textContent='자동 등재';meta.append(automatic);}
       li.append(summary,meta);list.append(li);
@@ -130,5 +135,6 @@
   document.addEventListener('keydown',event=>{if(event.key==='Escape'){closeMenu(true);if(!options.hidden)closeLeague(true);}});
   window.addEventListener('scroll',positionMenu,true);
   window.addEventListener('resize',()=>{closeMenu();closeLeague();});
+  window.addEventListener('w95:resize',()=>{closeMenu();closeLeague();});
   chart();
 })();

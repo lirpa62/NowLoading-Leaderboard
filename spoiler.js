@@ -9,7 +9,7 @@
     event.stopPropagation();
     spoiler.dataset.revealed = "true";
     spoiler.setAttribute("aria-expanded", "true");
-    spoiler.setAttribute("aria-label", spoiler.textContent);
+    spoiler.setAttribute("aria-label", spoiler.dataset.revealLabel || spoiler.textContent);
     spoiler.removeAttribute("title");
   }
   document.addEventListener("click", reveal);

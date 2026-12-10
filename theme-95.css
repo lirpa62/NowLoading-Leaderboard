@@ -103,7 +103,7 @@ body {
   min-width: 375px;
   background: var(--w95-desktop);
   font-family: var(--w95-font);
-  font-size: 16px;
+  font-size: 15px;
   line-height: 1.5;
   color: var(--w95-text);
   /* 95 는 안티앨리어싱이 없었습니다. 픽셀 느낌을 살립니다. */
@@ -140,13 +140,13 @@ button, input, select, textarea { font-family: var(--w95-font); }
   );
   color: #fff;
   font-weight: bold;
-  font-size: 16px;
+  font-size: 15px;
   user-select: none;
 }
 
 .w95-titlebar-icon {
   flex: 0 0 auto;
-  font-size: 16px;
+  font-size: 15px;
   line-height: 1;
 }
 
@@ -202,7 +202,7 @@ button, input, select, textarea { font-family: var(--w95-font); }
   min-height: 29px;
   padding: 3px 12px;
   font-family: var(--w95-font);
-  font-size: 16px;
+  font-size: 15px;
   color: var(--w95-text);
   text-decoration: none;
   background: var(--w95-face);
@@ -243,7 +243,7 @@ button, input, select, textarea { font-family: var(--w95-font); }
 .w95-select {
   padding: 3px 4px;
   font-family: var(--w95-font);
-  font-size: 16px;
+  font-size: 15px;
   color: var(--w95-text);
   background: var(--w95-field);
   border: 2px solid;
@@ -287,9 +287,32 @@ button, input, select, textarea { font-family: var(--w95-font); }
   left: 8px;
   padding: 0 4px;
   background: var(--w95-face);
-  font-size: 16px;
+  font-size: 15px;
   z-index: 1;
 }
+
+.w95-group-content {
+  min-width: 0;
+  max-height: min(300px, 42dvh);
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  padding: 2px 4px 2px 0;
+  scrollbar-gutter: stable;
+}
+
+/* 창 테두리는 조절 손잡이, 본문은 최대화했을 때만 별도 스크롤 영역입니다. */
+.main-window > .w95-titlebar { position: sticky; top: 0; z-index: 5; flex-shrink: 0; }
+.window-resize-handle { position: absolute; top: 29px; bottom: 2px; width: 7px; z-index: 8; cursor: ew-resize; touch-action: none; }
+.resize-left { left: -2px; }
+.resize-right { right: -2px; }
+.window-resize-handle:focus-visible { outline: 1px dotted var(--w95-title-1); outline-offset: -2px; }
+.window-resize-grip { position: absolute; right: 3px; bottom: 3px; width: 14px; height: 14px; pointer-events: none; background: repeating-linear-gradient(135deg,transparent 0 3px,#808080 3px 4px,#fff 4px 5px); clip-path: polygon(100% 0,100% 100%,0 100%); }
+.w95-resizing, .w95-resizing * { cursor: ew-resize !important; user-select: none !important; }
+body.w95-maximized { overflow: hidden; }
+.main-window.is-maximized { position: fixed; inset: 0 0 34px; width: 100% !important; height: calc(100dvh - 34px); max-width: none !important; min-width: 0; margin: 0 !important; z-index: 100; display: flex; flex-direction: column; }
+.main-window.is-maximized > .w95-window-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+.main-window.is-maximized .window-resize-handle, .main-window.is-maximized .window-resize-grip { display: none; }
 
 /* ── 목록 ──────────────────────────────────────────────── */
 
@@ -376,7 +399,7 @@ button, input, select, textarea { font-family: var(--w95-font); }
   height: 28px;
   padding: 0 6px;
   font-weight: bold;
-  font-size: 16px;
+  font-size: 15px;
   /* 좁아져도 '시 / 작' 으로 쪼개지지 않게 합니다. */
   white-space: nowrap;
   background: var(--w95-face);
@@ -406,7 +429,7 @@ button, input, select, textarea { font-family: var(--w95-font); }
   max-width: 160px;
   min-width: 0;
   font-family: var(--w95-font);
-  font-size: 16px;
+  font-size: 15px;
   background: var(--w95-face);
   border: 2px solid;
   border-color: var(--w95-light) var(--w95-dark) var(--w95-dark)
@@ -464,7 +487,7 @@ button, input, select, textarea { font-family: var(--w95-font); }
   height: 28px;
   padding: 0 7px;
   flex: 0 0 auto;
-  font-size: 16px;
+  font-size: 15px;
   border: 1px solid;
   border-color: var(--w95-shadow) var(--w95-light) var(--w95-light)
     var(--w95-shadow);
@@ -497,7 +520,7 @@ button, input, select, textarea { font-family: var(--w95-font); }
   }
 
   .w95-task-icon {
-    font-size: 16px;
+    font-size: 15px;
   }
 
   /* 시작 버튼은 어느 폭에서도 글자를 남깁니다.
@@ -513,7 +536,7 @@ button, input, select, textarea { font-family: var(--w95-font); }
 
   .w95-tray {
     padding: 0 5px;
-    font-size: 14px;
+    font-size: 13px;
   }
 }
 
