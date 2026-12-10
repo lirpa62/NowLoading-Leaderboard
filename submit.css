@@ -1,4 +1,4 @@
-/* 기록 등록 요청 — 접수 준비 중 잠금 상태 */
+/* 기록 등록 요청 */
 
 .main-window.narrow {
   max-width: 720px;
@@ -16,7 +16,11 @@
 }
 
 .closed-panel[hidden],
-#recordForm[hidden] {
+#recordForm[hidden],
+.submission-panel[hidden],
+.time-example[hidden],
+.submission-progress[hidden],
+.evidence-supplement[hidden] {
   display: none;
 }
 
@@ -260,6 +264,30 @@ fieldset {
   font-size: 11px;
   color: #333;
 }
+
+.time-label { display: flex; align-items: center; gap: 6px; margin-bottom: 3px; }
+.time-label label { margin: 0; }
+.time-help { min-width: 22px; padding: 0 5px; height: 21px; font-weight: bold; }
+.time-example {
+  position: fixed;
+  z-index: 100;
+  width: min(420px, calc(100vw - 24px));
+  padding: 5px;
+  border: 2px outset var(--w95-light);
+  background: #ffffe1;
+  box-shadow: 3px 3px 0 #0008;
+  pointer-events: none;
+}
+.time-example img { display: block; width: 100%; height: auto; }
+.time-example p { margin: 5px 0 0; font-size: 11px; }
+.check.league-unavailable { color: var(--w95-gray-text); }
+.submission-panel { padding: 14px; border: 2px inset var(--w95-light); }
+.submission-panel h2 { margin: 0 0 10px; font-size: 15px; }
+.submission-panel p { line-height: 1.7; overflow-wrap: anywhere; }
+.submission-progress { max-width: 420px; margin: 10px 0; }
+.evidence-supplement { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--w95-shadow); }
+.evidence-supplement input[type=url] { width: 100%; margin: 5px 0 10px; }
+.evidence-supplement .w95-button { margin-top: 8px; }
 
 /* 접수 번호 조회 줄 */
 .lookup-row {

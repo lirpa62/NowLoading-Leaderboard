@@ -1,96 +1,182 @@
-/* 제출과 상태 조회. OCR은 서버에서 실행하며 브라우저의 판독 결과를 신뢰하지 않습니다. */
+/* 접수 후 판독·수동 검토·Git 발행 상태를 같은 화면에서 안내합니다. */
 (() => {
-  const base = document.querySelector('meta[name="api-base"]')?.content.replace(/\/$/, '') || '';
-  const endpoint = `${base}/api/nowloading`;
-  const $ = id => document.getElementById(id);
-  const labels = {queued:'자동 판독 대기',processing:'클립 자동 판독 중',review:'관리자 검토 대기',approved:'등재 승인',rejected:'등재 취소·반려'};
-  const form = $('recordForm');
-  if (!form) {
-    const input=$('idInput'),button=$('lookupButton'),output=$('lookupResult');
-    if (!input || !button) return;
-    let timer;
-    async function lookup() {
-      clearTimeout(timer);
-      const id=Number(input.value);
-      if (!Number.isSafeInteger(id) || id<=0) {output.textContent='접수 번호를 확인해 주세요.';return;}
-      button.disabled=true;
-      output.textContent='처리 상태를 조회하고 있습니다…';
+  const base=document.querySelector('meta[name="api-base"]')?.content.replace(/\/$/,'') || '';
+  const endpoint=`${base}/api/nowloading`;
+  const $=id=>document.getElementById(id);
+  let configPromise,scriptPromise,tracker,trackingContext;
+  async function request(path,{body,signal}={}) {
+    const response=await fetch(endpoint+path,{method:body?'POST':'GET',credentials:'omit',cache:'no-store',signal,
+      ...(body?{headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{})});
+    const data=await response.json();
+    if(!response.ok || !data.ok) {
+      const error=new Error((data.errors || [data.error || '서버에 연결하지 못했습니다.']).join(' '));error.status=response.status;throw error;
+    }
+    return data;
+  }
+  function config() {
+    return configPromise ||= request('/config').then(value=>{
+      if(!value.enabled || !value.siteKey) throw new Error('현재 기록 접수를 준비 중입니다. 잠시 후 다시 확인해 주세요.');
+      return value;
+    });
+  }
+  async function widget(container,changed,failed) {
+    const settings=await config();
+    if(!window.turnstile) {
+      scriptPromise ||= new Promise((resolve,reject)=>{
+        const script=document.createElement('script');
+        script.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+        script.onload=resolve;script.onerror=()=>reject(new Error('인증을 불러오지 못했습니다. 새로고침해 주세요.'));
+        document.head.append(script);
+      });
+      await scriptPromise;
+    }
+    const id=window.turnstile.render(container,{sitekey:settings.siteKey,action:'record_submission',language:'ko',
+      size:container.clientWidth<300?'compact':'normal',callback:changed,
+      'expired-callback':()=>changed(''),
+      'error-callback':()=>{changed('');failed('인증을 불러오지 못했습니다. 잠시 후 새로고침해 주세요.');},
+    });
+    return {reset(){window.turnstile.reset(id);},remove(){window.turnstile.remove(id);}};
+  }
+  function remembered(id,value) {
+    try {
+      const key=`nowloading-submission-${id}`;
+      if(value) sessionStorage.setItem(key,value);
+      return value || sessionStorage.getItem(key) || '';
+    }catch{return value || '';}
+  }
+  function paragraph(text='') {const p=document.createElement('p');p.textContent=text;return p;}
+  function progress() {
+    const box=document.createElement('div');box.className='submission-progress';
+    box.setAttribute('role','progressbar');box.setAttribute('aria-label','제출 처리 중');
+    const bar=document.createElement('div');bar.className='w95-progress search-progress';
+    const blocks=document.createElement('div');blocks.className='search-progress-blocks';bar.append(blocks);box.append(bar);return box;
+  }
+  function track(id,root,{evidenceType='clip',ownerToken=''}={}) {
+    trackingContext={id,root,evidenceType,ownerToken};
+    tracker?.stop();root.hidden=false;root.replaceChildren();root.classList.add('submission-panel');
+    const heading=document.createElement('h2'),summary=paragraph(`접수 번호 #${id}`),loading=progress(),message=paragraph(),notice=paragraph();
+    const link=document.createElement('a');link.className='w95-button';link.href=`status.html?id=${id}`;link.textContent='접수 번호로 상태 확인';
+    heading.textContent=evidenceType==='vod'?'관리자 수동 승인 대기':'자동 승인 판독 중입니다';
+    message.textContent=evidenceType==='vod'?'다시보기만 제출되어 OCR 없이 관리자 수동 승인을 기다립니다.':'클립의 로딩 시간과 배지를 확인하고 있습니다. 판독에는 몇 분이 걸릴 수 있습니다.';
+    loading.hidden=evidenceType==='vod';root.append(heading,summary,loading,message,notice,link);
+    let timer,controller,stopped=false,supplement,supplementWidget,supplementVersion=0;
+    ownerToken=remembered(id,ownerToken);
+    function clearSupplement() {
+      supplementVersion++;
+      supplementWidget?.remove();supplementWidget=null;supplement?.remove();supplement=null;
+    }
+    async function offerEvidence(row) {
+      if(supplement || !row.needsBadgeClip) return;
+      if(!ownerToken) {notice.textContent='배지가 보이는 클립 추가는 이 기록을 제출한 브라우저 탭에서 할 수 있습니다. 관리자 수동 승인을 기다릴 수도 있습니다.';return;}
+      const version=++supplementVersion;
+      supplement=document.createElement('form');supplement.className='evidence-supplement';
+      const label=document.createElement('label');label.textContent=row.kind==='shortcut'?'Loading 배지가 보이는 클립 추가':'본편 클리어 배지가 보이는 클립 추가';
+      const input=document.createElement('input');input.type='url';input.required=true;input.className='w95-input';input.setAttribute('aria-label',label.textContent);input.placeholder='https://chzzk.naver.com/clips/...';
+      const captcha=document.createElement('div'),feedback=paragraph(),submit=document.createElement('button');
+      submit.type='submit';submit.className='w95-button';submit.textContent='클립 추가하고 다시 판독';submit.disabled=true;
+      feedback.setAttribute('role','status');
+      label.append(input);supplement.append(label,paragraph('같은 스트리머 채널의 클립이어야 합니다. 추가하지 않아도 관리자 검토는 유지됩니다.'),captcha,feedback,submit);root.append(supplement);
+      let captchaToken='',sending=false;
+      const update=()=>{submit.disabled=!captchaToken || sending;};
+      supplement.addEventListener('submit',async event=>{
+        event.preventDefault();if(sending || !captchaToken || !input.reportValidity())return;
+        sending=true;update();feedback.textContent='추가 클립을 접수하고 있습니다…';
+        try {
+          await request(`/submissions/${id}/evidence`,{body:{token:ownerToken,badgeClipUrl:input.value.trim(),captchaToken}});
+          clearSupplement();heading.textContent='추가 클립 자동 승인 판독 중입니다';loading.hidden=false;message.textContent='추가된 배지 클립과 기존 증빙을 다시 확인하고 있습니다.';
+          refresh();
+        }catch(error){feedback.textContent=error.message;captchaToken='';supplementWidget?.reset();}
+        finally{sending=false;update();}
+      });
       try {
-        const response=await fetch(`${endpoint}/submissions/${id}`,{cache:'no-store',credentials:'omit'});
-        const data=await response.json();
-        if (!response.ok || !data.ok) throw new Error(data.error || '조회하지 못했습니다.');
-        const row=data.entry;
-        output.replaceChildren();
-        for (const text of [`접수 #${row.id} · ${row.streamerName}`,`${row.kind==='shortcut'?'풍선컵':'명예의 전당'} · ${row.gameTime} · ${row.clearDate}`,
-          `${labels[row.status] || row.status}${row.status==='approved'?(row.publishedAt?' · Git 배포 요청 완료':' · 배포 대기'):''}`,row.message]) {
-          const p=document.createElement('p');p.textContent=text;output.append(p);
-        }
-        if (['queued','processing','review'].includes(row.status) || (row.status==='approved'&&!row.publishedAt)) timer=setTimeout(lookup,6000);
-      } catch(error) {output.textContent=error.message;}
-      finally {button.disabled=false;}
+        const rendered=await widget(captcha,value=>{captchaToken=value;update();},text=>{feedback.textContent=text;});
+        if(version!==supplementVersion || stopped) rendered.remove();else supplementWidget=rendered;
+      }catch(error){feedback.textContent=error.message;}
+    }
+    async function refresh() {
+      if(stopped)return;
+      clearTimeout(timer);controller?.abort();controller=new AbortController();
+      try {
+        const {entry:row}=await request(`/submissions/${id}`,{signal:controller.signal});
+        if(stopped)return;
+        summary.textContent=`접수 #${row.id} · ${row.streamerName} · ${row.kind==='shortcut'?'풍선컵':'명예의 전당'} · ${row.gameTime} · ${row.clearDate}`;
+        const waiting=['queued','processing'].includes(row.status),publishing=row.status==='approved'&&!row.publishedAt;
+        loading.hidden=!waiting&&!publishing;root.setAttribute('aria-busy',String(waiting||publishing));
+        if(waiting) {
+          heading.textContent=row.status==='processing'?'자동 승인 판독 중입니다':'자동 승인 판독을 기다리고 있습니다';
+          message.textContent='클립의 로딩 시간과 배지를 확인하고 있습니다. 판독에는 몇 분이 걸릴 수 있습니다.';
+        }else if(row.status==='review') {
+          heading.textContent='관리자 승인 대기';
+          message.textContent=row.message || (row.evidenceType==='vod'?'다시보기만 제출되어 OCR 없이 관리자 수동 승인을 기다립니다.':'자동 확인이 어려워 관리자 검토로 접수했습니다.');
+        }else if(row.status==='approved') {
+          heading.textContent=publishing?'승인 완료 · 리더보드 반영 중':'등재 승인 · Git 배포 요청 완료';
+          message.textContent=row.message || '기록이 승인되었습니다.';
+          notice.textContent=publishing?'승인된 기록을 Git에 발행하고 있습니다.':'Git 발행이 완료되었습니다. Pages 배포 후 리더보드에 표시됩니다. 관리자 사후 확인 결과에 따라 취소될 수 있습니다.';
+        }else {heading.textContent='등재 취소·반려';message.textContent=row.message || '관리자가 처리했습니다.';}
+        if(row.status==='review' && row.needsBadgeClip) offerEvidence(row);
+        else if(supplement) clearSupplement();
+        if(waiting || publishing || row.status==='review') timer=setTimeout(refresh,row.status==='review'?15000:4000);
+      }catch(error){
+        if(stopped || error.name==='AbortError')return;
+        if(error.status===404){loading.hidden=true;heading.textContent='접수 번호를 확인해 주세요';message.textContent=error.message;return;}
+        notice.textContent=`접수는 완료되었습니다. 상태 조회 연결이 원활하지 않아 다시 확인합니다. ${error.message}`;
+        timer=setTimeout(refresh,10000);
+      }
+    }
+    tracker={refresh,stop(){stopped=true;clearTimeout(timer);controller?.abort();clearSupplement();}};
+    refresh();return tracker;
+  }
+  window.addEventListener('pagehide',()=>tracker?.stop());
+  window.addEventListener('pageshow',event=>{
+    if(event.persisted && trackingContext){const {id,root,...options}=trackingContext;track(id,root,options);}
+  });
+  const form=$('recordForm');
+  if(!form) {
+    const input=$('idInput'),button=$('lookupButton'),output=$('lookupResult');
+    if(!input || !button)return;
+    function lookup() {
+      const id=Number(input.value);
+      if(!Number.isSafeInteger(id)||id<=0){tracker?.stop();output.textContent='접수 번호를 확인해 주세요.';return;}
+      track(id,output);
     }
     button.addEventListener('click',lookup);
     input.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();lookup();}});
-    input.addEventListener('input',()=>clearTimeout(timer));
-    const id=new URLSearchParams(location.search).get('id');
-    if (id && /^\d+$/.test(id)) {input.value=id;lookup();}
-    window.addEventListener('pagehide',()=>clearTimeout(timer));
+    input.addEventListener('input',()=>{tracker?.stop();trackingContext=null;});
+    const id=new URLSearchParams(location.search).get('id');if(id&&/^\d+$/.test(id)){input.value=id;lookup();}
     return;
   }
   const button=$('submitButton'),status=$('formStatus');
-  let token='',widget=null,busy=false,enabled=false,completed=false;
-  const update=()=>{button.disabled=!enabled||!token||busy||completed;};
+  let captchaToken='',captchaWidget,busy=false,enabled=false,completed=false;
+  const update=()=>{button.disabled=!enabled||!captchaToken||busy||completed;};
   $('clearDate').value=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
-  $('isCasual').addEventListener('change',()=>{
-    $('isCasual').setCustomValidity($('isCasual').checked?'캐주얼 모드 기록은 등록할 수 없습니다.':'');
-  });
+  $('isCasual').addEventListener('change',()=>$('isCasual').setCustomValidity($('isCasual').checked?'캐주얼 모드 기록은 등록할 수 없습니다.':''));
   async function initialize() {
     try {
-      const response=await fetch(`${endpoint}/config`,{cache:'no-store',credentials:'omit'});
-      const config=await response.json();
-      if (!config.enabled || !config.siteKey) throw new Error('현재 기록 접수를 준비 중입니다. 잠시 후 다시 확인해 주세요.');
-      enabled=true;
-      $('recordDetails').disabled=false;
-      $('evidenceFields').disabled=false;
-      status.textContent='증빙을 입력하고 아래 인증을 완료해 주세요. 자동 판독에는 몇 분이 걸릴 수 있습니다.';
-      const script=document.createElement('script');
-      script.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
-      script.onload=()=>{
-        widget=window.turnstile.render('#captchaBox',{sitekey:config.siteKey,action:'record_submission',language:'ko',
-          callback:value=>{token=value;update();},
-          'expired-callback':()=>{token='';update();},
-          'error-callback':()=>{token='';status.textContent='인증을 불러오지 못했습니다. 페이지를 새로고침해 주세요.';update();},
-        });
-      };
-      script.onerror=()=>{status.textContent='인증을 불러오지 못했습니다. 잠시 후 새로고침해 주세요.';};
-      document.head.append(script);
-    } catch(error) {status.textContent=error.message || '접수 서버에 연결하지 못했습니다. 잠시 후 다시 시도해 주세요.';}
+      await config();enabled=true;$('recordDetails').disabled=false;$('evidenceFields').disabled=false;
+      status.textContent='증빙을 입력하고 아래 인증을 완료해 주세요. 클립은 자동 판독하고, 다시보기만 있으면 관리자가 확인합니다.';
+      captchaWidget=await widget($('captchaBox'),value=>{captchaToken=value;update();},text=>{status.textContent=text;});
+    }catch(error){status.textContent=error.message;}
     update();
   }
   form.addEventListener('submit',async event=>{
-    event.preventDefault();
-    if (busy || completed || !enabled || !token || !form.reportValidity()) return;
+    event.preventDefault();if(busy || completed || !enabled || !captchaToken || !form.reportValidity())return;
     const kind=document.querySelector('[name=kind]:checked').value;
     const payload={kind,streamerName:$('streamerName').value.trim(),channelUrl:$('channelUrl').value.trim(),color:$('color').value.trim(),
       gameTime:{hours:Number($('loadingHours').value),minutes:Number($('loadingMinutes').value),seconds:Number($('loadingSeconds').value)},
-      clearDate:$('clearDate').value,hasClearBadge:$('hasClearBadge').checked,hasTrueEndingBadge:$('hasTrueEndingBadge').checked,
-      isShortcut:kind==='shortcut',isRetry:$('isRetry').checked,isCasual:$('isCasual').checked,
-      clipUrl:$('clipUrl').value.trim(),badgeClipUrl:$('badgeClipUrl').value.trim(),vodUrl:$('vodUrl').value.trim(),captchaToken:token};
-    busy=true;update();status.textContent='기록을 접수하고 있습니다…';
+      clearDate:$('clearDate').value,hasClearBadge:kind==='record'&&$('hasClearBadge').checked,hasTrueEndingBadge:kind==='record'&&$('hasTrueEndingBadge').checked,
+      isShortcut:kind==='shortcut',isRetry:kind==='record'&&$('isRetry').checked,isCasual:$('isCasual').checked,
+      clipUrl:$('clipUrl').value.trim(),badgeClipUrl:$('badgeClipUrl').value.trim(),vodUrl:$('vodUrl').value.trim(),captchaToken};
+    busy=true;update();button.textContent='접수 중…';status.textContent='기록을 접수하고 있습니다…';
     try {
-      const response=await fetch(`${endpoint}/submissions`,{method:'POST',headers:{'Content-Type':'application/json'},credentials:'omit',body:JSON.stringify(payload)});
-      const data=await response.json();
-      if (!response.ok || !data.ok) throw new Error((data.errors || [data.error || '접수하지 못했습니다.']).join(' '));
+      const data=await request('/submissions',{body:payload});
       completed=true;form.hidden=true;
-      const done=$('submissionDone');done.hidden=false;
-      const text=document.createElement('p');text.textContent=`접수 번호는 ${data.id}입니다. 자동 판독 후 등재하거나 관리자 검토로 넘깁니다.`;
-      const link=document.createElement('a');link.className='w95-button';link.href=`status.html?id=${data.id}`;link.textContent='처리 상태 확인';
-      done.append(text,link);
-    } catch(error) {status.textContent=error.message;}
+      remembered(data.id,data.token);
+      track(data.id,$('submissionDone'),{ownerToken:data.token,evidenceType:payload.clipUrl||payload.badgeClipUrl?'clip':'vod'});
+    }catch(error){status.textContent=error.message;}
     finally {
-      busy=false;token='';
-      if(widget!==null) window.turnstile?.reset(widget);
-      update();
+      busy=false;captchaToken='';
+      if(completed)captchaWidget?.remove();else captchaWidget?.reset();
+      button.textContent='제출하기';update();
     }
   });
   initialize();

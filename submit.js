@@ -1,4 +1,4 @@
-/* 스트리머 검색은 사용할 수 있으며 기록 접수는 준비 중입니다. */
+/* 스트리머 검색과 리그별 폼 조건 */
 
 (() => {
   const input = document.getElementById("streamerName");
@@ -27,10 +27,40 @@
     const hall = document.querySelector('input[name="kind"]:checked')?.value === "record";
     document.getElementById("hasClearBadge").required = hall;
     document.getElementById("hasTrueEndingBadge").required = false;
+    for (const id of ["hasClearBadge", "hasTrueEndingBadge", "isRetry"]) {
+      const checkbox = document.getElementById(id);
+      checkbox.disabled = !hall;
+      if (!hall) checkbox.checked = false;
+      checkbox.closest("label").classList.toggle("league-unavailable", !hall);
+    }
     document.getElementById("hallBadgeHint").hidden = !hall;
     document.getElementById("cupBadgeHint").hidden = hall;
   }
   syncLeagueRequirements();
+
+  const help = document.getElementById("loadingTimeHelp"), example = document.getElementById("loadingTimeExample");
+  function showExample(show) {
+    example.hidden = !show;
+    help.setAttribute("aria-expanded", String(show));
+    if (!show) return;
+    const rect = help.getBoundingClientRect();
+    example.style.left = `${Math.max(12, Math.min(rect.left - 110, innerWidth - example.offsetWidth - 12))}px`;
+    example.style.top = `${Math.max(8, rect.top - example.offsetHeight - 8)}px`;
+  }
+  help.addEventListener("mouseenter", () => showExample(true));
+  help.addEventListener("mouseleave", () => showExample(false));
+  help.addEventListener("focus", () => showExample(true));
+  help.addEventListener("blur", () => showExample(false));
+  help.addEventListener("click", () => showExample(true));
+  help.addEventListener("keydown", event => { if (event.key === "Escape") showExample(false); });
+  function positionExample() {
+    if (!example.hidden) {
+      const rect=help.getBoundingClientRect();
+      showExample(rect.bottom>0 && rect.top<innerHeight);
+    }
+  }
+  window.addEventListener("scroll", positionExample, {passive:true});
+  window.addEventListener("resize", positionExample);
 
   function isEligible(row) {
     return Number.isFinite(row?.followerCount) && row.followerCount >= followerMinimum();

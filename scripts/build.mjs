@@ -20,6 +20,7 @@ const files = [
   "profile-placeholder.svg",
   "badge-partner.svg",
   "badge-challenger.svg",
+  "loading-time-example.png",
   "_headers",
   "robots.txt",
   "sitemap.xml",

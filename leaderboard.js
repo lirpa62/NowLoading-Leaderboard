@@ -30,6 +30,7 @@
       summary.append(name,time,date);
       const meta=document.createElement('div');meta.className='record-meta';
       if(row.hasClearBadge){const badge=document.createElement('span');badge.textContent='🏅 본편 클리어';meta.append(badge);}
+      else if(row.kind==='shortcut'){const badge=document.createElement('span');badge.textContent='🏅 Loading 클리어';meta.append(badge);}
       if(row.hasTrueEndingBadge)meta.append(spoiler());
       if(row.isRetry){const retry=document.createElement('span');retry.textContent='노풍선 재도전';meta.append(retry);}
       if(row.automatic){const automatic=document.createElement('span');automatic.textContent='자동 등재';meta.append(automatic);}

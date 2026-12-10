@@ -38,7 +38,7 @@
               <p class="notice">
                 <strong>끝나지않는NowLoading</strong> 이 출시되었습니다.
                 치지직 클립은 시간과 배지를 자동 확인하며, 확인하기 어려운 기록은
-                관리자 검토로 접수합니다. 다시보기와 풍선 사용 여부는 관리자가 확인합니다.
+                관리자 검토로 접수합니다. 다시보기만 있으면 OCR 없이 관리자 수동 승인을 기다립니다.
               </p>
             </div>
           </div>
@@ -135,7 +135,14 @@
             <span class="w95-group-title">3. 기록</span>
             <div class="record-time-date">
               <div class="field">
-                <label>로딩에 쓴 시간</label>
+                <div class="time-label">
+                  <label>로딩에 쓴 시간</label>
+                  <button type="button" id="loadingTimeHelp" class="w95-button time-help" aria-label="로딩에 쓴 시간 예시 보기" aria-describedby="loadingTimeExample" aria-expanded="false">?</button>
+                  <div id="loadingTimeExample" class="time-example" role="tooltip" hidden>
+                    <img src="loading-time-example.png" width="588" height="330" alt="게임 결과 화면의 Loading에 쓴 시간 예시: 2:00:27" />
+                    <p>결과 화면의 ‘Loading에 쓴 시간’을 입력해 주세요.</p>
+                  </div>
+                </div>
                 <div class="time-row">
                   <input type="number" id="loadingHours" aria-label="로딩 시간: 시간" class="w95-input time" min="0" max="999" step="1" value="0" required />
                   <span>시간</span>
@@ -161,7 +168,7 @@
             <div class="field" id="completionBadges">
               <p class="hint" id="badgeRequirementHint">
                 <span id="hallBadgeHint">명예의 전당은 본편 클리어 배지가 필수이며, <span class="spoiler" role="button" tabindex="0" aria-label="스포일러 보기" aria-expanded="false" title="클릭하여 스포일러 보기"><span class="spoiler-text" aria-hidden="true">진엔딩</span></span> 배지는 선택입니다.</span>
-                <span id="cupBadgeHint" hidden>획득한 배지를 표시해 주세요. 풍선컵의 등록 조건은 풍선 숏컷 사용입니다.</span>
+                <span id="cupBadgeHint" hidden>풍선컵은 풍선 숏컷 사용 기록입니다. 결과 시간과 Loading 배지 한 개가 확인되면 등록할 수 있습니다. 아래 세 항목은 명예의 전당용으로 선택할 수 없습니다.</span>
               </p>
               <label class="check">
                 <input type="checkbox" id="hasClearBadge" aria-describedby="badgeRequirementHint" required />
@@ -194,7 +201,7 @@
             <div class="field">
               <label for="clipUrl">클립 주소</label>
               <input type="url" id="clipUrl" class="w95-input" />
-              <p class="hint">자동 확인에는 결과 시간과 본편 클리어 배지가 필요합니다. 배지 설명이 보이도록 마우스를 올린 장면을 포함하면 확인이 수월합니다.</p>
+              <p class="hint">클립이 있으면 시간과 배지를 자동 판독합니다. 명예의 전당은 본편 클리어 배지, 풍선컵은 Loading 배지를 확인합니다. 배지 설명을 띄우지 않아도 선명한 배지 이미지로 확인할 수 있습니다. 불확실하면 관리자 검토로 넘깁니다.</p>
             </div>
             <div class="field">
               <label for="badgeClipUrl">배지 확인용 추가 클립 주소 (선택)</label>
@@ -204,6 +211,7 @@
             <div class="field">
               <label for="vodUrl">다시보기 주소</label>
               <input type="url" id="vodUrl" class="w95-input" />
+              <p class="hint">다시보기만 제출하면 OCR 없이 관리자 수동 승인을 기다립니다.</p>
             </div>
           </fieldset>
 
@@ -220,7 +228,7 @@
             <a class="w95-button" href="index.html">돌아가기</a>
           </div>
           </form>
-          <div id="submissionDone" class="closed-panel" hidden></div>
+          <div id="submissionDone" class="submission-panel" hidden aria-live="polite"></div>
         </div>
       </div>
     </div>
