@@ -37,5 +37,24 @@ globalThis.NOWLOADING_RECORDS = [
     "badgeClipUrl": "",
     "vodUrl": "",
     "automatic": false
+  },
+  {
+    "id": 3,
+    "name": "풍월량",
+    "channelId": "7ce8032370ac5121dcabce7bad375ced",
+    "channelUrl": "https://chzzk.naver.com/7ce8032370ac5121dcabce7bad375ced",
+    "kind": "record",
+    "seconds": 20914,
+    "gameTime": "5:48:34",
+    "clearDate": "2026-12-11",
+    "color": "#fdd375",
+    "hasClearBadge": true,
+    "hasTrueEndingBadge": false,
+    "channelImageUrl": "https://nng-phinf.pstatic.net/MjAyMzEyMjBfNzgg/MDAxNzAyOTk5MDU4NTQ1.q74UANafs4egu_GflqIXrKZvqweabjdsqb3q7F-vEPEg.0DlZf3Myopu6ITUmTkOYLU-GKcBLotgKn61A0o9ZAN4g.PNG/7d354ef2-b2a8-4276-8c12-5be7f6301ae0-profile_image-600x600.png",
+    "isRetry": false,
+    "clipUrl": "https://chzzk.naver.com/clips/TDLHqXZXCY",
+    "badgeClipUrl": "",
+    "vodUrl": "",
+    "automatic": false
   }
 ];
