@@ -17,5 +17,23 @@ globalThis.NOWLOADING_RECORDS = [
     "badgeClipUrl": "",
     "vodUrl": "",
     "automatic": false
+  },
+  {
+    "id": 2,
+    "name": "송엘",
+    "channelId": "79bdf61586c4058789e4c3308b0d6a0c",
+    "channelUrl": "https://chzzk.naver.com/79bdf61586c4058789e4c3308b0d6a0c",
+    "kind": "record",
+    "seconds": 9135,
+    "gameTime": "2:32:15",
+    "clearDate": "2026-12-11",
+    "color": "#feb239",
+    "hasClearBadge": true,
+    "hasTrueEndingBadge": false,
+    "isRetry": false,
+    "clipUrl": "https://chzzk.naver.com/clips/edFg3CEJpz",
+    "badgeClipUrl": "",
+    "vodUrl": "",
+    "automatic": false
   }
 ];
