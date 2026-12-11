@@ -289,7 +289,7 @@ h1.w95-titlebar-text {
   .chart-time { justify-self: end; }
 }
 .rank-list .record-row { padding: 9px 7px; border-bottom: 1px solid #dfdfdf; }
-.record-chart { width: 100%; max-height: 360px; overflow-y: auto; margin: 0; padding: 14px; list-style: none; }
+.record-chart { width: 100%; max-height: 380px; overflow-y: auto; margin: 0; padding: 14px; list-style: none; }
 .chart-record { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 7px 12px; margin-bottom: 18px; }
 .chart-record:last-child { margin-bottom: 0; }
 .chart-track { grid-column: 1/-1; height: 18px; background: #eee; border: 1px solid #aaa; }
@@ -350,7 +350,7 @@ h1.w95-titlebar-text {
 #sectionShortcut { position: relative; grid-area: cup; margin-top: 0; min-width: 0; min-height: 240px; display: flex; flex-direction: column; }
 #sectionShortcut[hidden], .w95-task[hidden] { display: none; }
 #sectionShortcut > .section-body { min-height: 0; overflow-y: auto; flex: 1 1 auto; padding-bottom: 16px; }
-#shortcutList { min-height: 140px; max-height: 240px; }
+#shortcutList { min-height: 110px; max-height: 240px; }
 .cup-titlebar { justify-content: space-between; flex: 0 0 auto; }
 .cup-titlebar h2 { margin: 0; font: inherit; }
 .content-wrapper.cup-minimized { grid-template-areas: "chart hall"; grid-template-rows: auto; }
