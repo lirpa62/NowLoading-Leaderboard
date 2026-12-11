@@ -18,7 +18,11 @@ globalThis.NOWLOADING_RECORDS = [
     "clipUrl": "https://chzzk.naver.com/clips/mgG6f9OLpd",
     "badgeClipUrl": "",
     "vodUrl": "https://chzzk.naver.com/video/16610483?currentTime=13276",
-    "automatic": true
+    "automatic": true,
+    "firstClear": false,
+    "firstEnding": false,
+    "hasSpeedrun": false,
+    "firstSpeedrun": false
   },
   {
     "id": 7,
@@ -38,7 +42,11 @@ globalThis.NOWLOADING_RECORDS = [
     "clipUrl": "https://chzzk.naver.com/clips/bsCqnpt7gI",
     "badgeClipUrl": "",
     "vodUrl": "",
-    "automatic": false
+    "automatic": false,
+    "firstClear": false,
+    "firstEnding": false,
+    "hasSpeedrun": false,
+    "firstSpeedrun": false
   },
   {
     "id": 6,
@@ -58,7 +66,11 @@ globalThis.NOWLOADING_RECORDS = [
     "clipUrl": "https://chzzk.naver.com/clips/hGUrev8zkt",
     "badgeClipUrl": "",
     "vodUrl": "https://chzzk.naver.com/video/16614436?currentTime=13557",
-    "automatic": false
+    "automatic": false,
+    "firstClear": false,
+    "firstEnding": false,
+    "hasSpeedrun": false,
+    "firstSpeedrun": false
   },
   {
     "id": 11,
@@ -78,7 +90,11 @@ globalThis.NOWLOADING_RECORDS = [
     "clipUrl": "https://chzzk.naver.com/clips/ugROdyRImq",
     "badgeClipUrl": "",
     "vodUrl": "",
-    "automatic": false
+    "automatic": false,
+    "firstClear": false,
+    "firstEnding": false,
+    "hasSpeedrun": false,
+    "firstSpeedrun": false
   },
   {
     "id": 1,
@@ -98,7 +114,11 @@ globalThis.NOWLOADING_RECORDS = [
     "clipUrl": "https://chzzk.naver.com/clips/kmywllNsxH",
     "badgeClipUrl": "",
     "vodUrl": "https://chzzk.naver.com/video/16610483?currentTime=19452",
-    "automatic": false
+    "automatic": false,
+    "firstClear": false,
+    "firstEnding": false,
+    "hasSpeedrun": false,
+    "firstSpeedrun": false
   },
   {
     "id": 14,
@@ -118,7 +138,11 @@ globalThis.NOWLOADING_RECORDS = [
     "clipUrl": "https://chzzk.naver.com/clips/MqQqqc1ji8",
     "badgeClipUrl": "",
     "vodUrl": "",
-    "automatic": false
+    "automatic": false,
+    "firstClear": false,
+    "firstEnding": false,
+    "hasSpeedrun": false,
+    "firstSpeedrun": false
   },
   {
     "id": 2,
@@ -138,7 +162,11 @@ globalThis.NOWLOADING_RECORDS = [
     "clipUrl": "https://chzzk.naver.com/clips/edFg3CEJpz",
     "badgeClipUrl": "",
     "vodUrl": "",
-    "automatic": false
+    "automatic": false,
+    "firstClear": false,
+    "firstEnding": false,
+    "hasSpeedrun": false,
+    "firstSpeedrun": false
   },
   {
     "id": 13,
@@ -158,7 +186,11 @@ globalThis.NOWLOADING_RECORDS = [
     "clipUrl": "https://chzzk.naver.com/clips/KWys6g0Jec",
     "badgeClipUrl": "",
     "vodUrl": "",
-    "automatic": false
+    "automatic": false,
+    "firstClear": false,
+    "firstEnding": false,
+    "hasSpeedrun": false,
+    "firstSpeedrun": false
   },
   {
     "id": 15,
@@ -178,7 +210,11 @@ globalThis.NOWLOADING_RECORDS = [
     "clipUrl": "https://chzzk.naver.com/clips/qs8Q8zjp8V",
     "badgeClipUrl": "",
     "vodUrl": "",
-    "automatic": false
+    "automatic": false,
+    "firstClear": false,
+    "firstEnding": false,
+    "hasSpeedrun": false,
+    "firstSpeedrun": false
   },
   {
     "id": 9,
@@ -198,7 +234,11 @@ globalThis.NOWLOADING_RECORDS = [
     "clipUrl": "https://chzzk.naver.com/clips/sCozwo2Ill",
     "badgeClipUrl": "",
     "vodUrl": "https://chzzk.naver.com/video/16616219?currentTime=26528",
-    "automatic": false
+    "automatic": false,
+    "firstClear": false,
+    "firstEnding": false,
+    "hasSpeedrun": false,
+    "firstSpeedrun": false
   },
   {
     "id": 3,
@@ -218,7 +258,11 @@ globalThis.NOWLOADING_RECORDS = [
     "clipUrl": "https://chzzk.naver.com/clips/TDLHqXZXCY",
     "badgeClipUrl": "",
     "vodUrl": "https://chzzk.naver.com/video/16612027?currentTime=32508",
-    "automatic": false
+    "automatic": false,
+    "firstClear": false,
+    "firstEnding": false,
+    "hasSpeedrun": false,
+    "firstSpeedrun": false
   },
   {
     "id": 19,
@@ -238,7 +282,11 @@ globalThis.NOWLOADING_RECORDS = [
     "clipUrl": "https://chzzk.naver.com/clips/ArtOwYa2WD",
     "badgeClipUrl": "",
     "vodUrl": "",
-    "automatic": true
+    "automatic": true,
+    "firstClear": false,
+    "firstEnding": false,
+    "hasSpeedrun": false,
+    "firstSpeedrun": false
   },
   {
     "id": 8,
@@ -258,7 +306,11 @@ globalThis.NOWLOADING_RECORDS = [
     "clipUrl": "https://chzzk.naver.com/clips/7nfnSC19Nq",
     "badgeClipUrl": "",
     "vodUrl": "",
-    "automatic": false
+    "automatic": false,
+    "firstClear": false,
+    "firstEnding": false,
+    "hasSpeedrun": false,
+    "firstSpeedrun": false
   },
   {
     "id": 10,
@@ -278,7 +330,11 @@ globalThis.NOWLOADING_RECORDS = [
     "clipUrl": "https://chzzk.naver.com/clips/St1zjlQ13f",
     "badgeClipUrl": "",
     "vodUrl": "https://chzzk.naver.com/video/16616568?currentTime=32096",
-    "automatic": false
+    "automatic": false,
+    "firstClear": false,
+    "firstEnding": false,
+    "hasSpeedrun": false,
+    "firstSpeedrun": false
   },
   {
     "id": 12,
@@ -298,7 +354,11 @@ globalThis.NOWLOADING_RECORDS = [
     "clipUrl": "https://chzzk.naver.com/clips/ZpyfE207yH",
     "badgeClipUrl": "",
     "vodUrl": "https://chzzk.naver.com/video/16623402?currentTime=41819",
-    "automatic": false
+    "automatic": false,
+    "firstClear": false,
+    "firstEnding": false,
+    "hasSpeedrun": false,
+    "firstSpeedrun": false
   },
   {
     "id": 17,
@@ -318,7 +378,11 @@ globalThis.NOWLOADING_RECORDS = [
     "clipUrl": "https://chzzk.naver.com/clips/9ltK6Rq6eE",
     "badgeClipUrl": "",
     "vodUrl": "https://chzzk.naver.com/video/16622681?currentTime=36634",
-    "automatic": false
+    "automatic": false,
+    "firstClear": false,
+    "firstEnding": false,
+    "hasSpeedrun": false,
+    "firstSpeedrun": false
   },
   {
     "id": 4,
@@ -338,6 +402,10 @@ globalThis.NOWLOADING_RECORDS = [
     "clipUrl": "https://chzzk.naver.com/clips/pIFXNvZNBC",
     "badgeClipUrl": "",
     "vodUrl": "https://chzzk.naver.com/video/16612242?currentTime=5310",
-    "automatic": false
+    "automatic": false,
+    "firstClear": false,
+    "firstEnding": false,
+    "hasSpeedrun": false,
+    "firstSpeedrun": false
   }
 ];
