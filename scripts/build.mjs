@@ -21,6 +21,7 @@ const files = [
   "page-transition.js",
   "window-ui.js",
   "favicon.svg",
+  "og-image.png",
   "profile-placeholder.svg",
   "badge-partner.svg",
   "badge-challenger.svg",

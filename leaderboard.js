@@ -138,7 +138,7 @@
   }
   function identity(row,rank) {
     const wrap=document.createElement('div');wrap.className='record-identity';
-    const marker=document.createElement('span');marker.className='rank-mark';marker.setAttribute('aria-label',`${rank}위`);if(rank<=3){const medal=document.createElement('img');medal.src=`medal-${rank}.svg`;medal.alt='';medal.width=24;medal.height=28;marker.append(medal);}else marker.textContent=`${rank}.`;
+    const marker=document.createElement('span');marker.className='rank-mark';marker.setAttribute('aria-label',`${rank}위`);if(rank<=3){const medal=document.createElement('img');medal.src=`medal-${rank}.svg`;medal.alt='';medal.width=24;medal.height=28;marker.append(medal);}else{marker.classList.add('is-number');marker.textContent=`${rank}.`;}
     const name=document.createElement('button');name.type='button';name.className='record-name';name.setAttribute('aria-haspopup','menu');name.setAttribute('aria-expanded','false');name.setAttribute('aria-controls','recordMenu');name.title=`${row.name} 기록 메뉴`;
     const image=avatar(row);
     const text=document.createElement('span');text.className='record-name-text';text.textContent=row.name;

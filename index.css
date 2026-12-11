@@ -261,6 +261,7 @@ h1.w95-titlebar-text {
 }
 .record-identity { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .rank-mark { flex: 0 0 32px; text-align: center; font-family: var(--w95-font); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.rank-mark.is-number { font-size: 19px; line-height: 1.2; }
 .record-name { display: inline-flex; align-items: center; gap: 7px; min-width: 0; max-width: 100%; padding: 2px; border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; text-align: left; }
 .record-name:hover .record-name-text { text-decoration: underline; text-underline-offset: 3px; }
 .record-name:focus-visible { outline: 1px dotted currentColor; outline-offset: 2px; }

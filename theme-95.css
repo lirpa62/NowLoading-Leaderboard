@@ -10,14 +10,6 @@
      눌림    : 그 반대
    ========================================================= */
 
-@font-face {
-  font-family: "RoundedFixedsys";
-  src: url("https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_six@1.2/DungGeunMo.woff") format("woff");
-  font-style: normal;
-  font-weight: normal;
-  font-display: swap;
-}
-
 :root {
   --w95-face: #c0c0c0; /* 창·버튼 바탕 */
   --w95-light: #ffffff; /* 베벨 밝은쪽 */
@@ -36,9 +28,9 @@
   --w95-field: #ffffff; /* 입력창 바탕 */
   --w95-select: #000080; /* 선택 항목 */
 
-  /* 웹폰트가 늦거나 실패하면 기존 시스템 폰트로 표시합니다. */
+  /* Windows의 굴림과 macOS의 한글 시스템 글꼴을 사용합니다. */
   --w95-font:
-    "RoundedFixedsys", "Gulim", "굴림", "Dotum", "돋움", "MS Sans Serif", Tahoma, sans-serif;
+    "Gulim", "굴림", "Apple SD Gothic Neo", "Malgun Gothic", "맑은 고딕", sans-serif;
 }
 
 .spoiler {
@@ -106,9 +98,7 @@ body {
   font-size: 15px;
   line-height: 1.5;
   color: var(--w95-text);
-  /* 95 는 안티앨리어싱이 없었습니다. 픽셀 느낌을 살립니다. */
-  -webkit-font-smoothing: none;
-  font-smooth: never;
+  /* 글자 다듬기는 브라우저와 운영체제의 기본 설정을 따릅니다. */
 }
 
 button, input, select, textarea { font-family: var(--w95-font); }
