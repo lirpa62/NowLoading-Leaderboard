@@ -161,6 +161,26 @@ globalThis.NOWLOADING_RECORDS = [
     "automatic": false
   },
   {
+    "id": 15,
+    "name": "박시초",
+    "channelId": "d75e06d8625a0c83b3b5f8d32f48732d",
+    "channelUrl": "https://chzzk.naver.com/d75e06d8625a0c83b3b5f8d32f48732d",
+    "kind": "shortcut",
+    "seconds": 12272,
+    "gameTime": "3:24:32",
+    "clearDate": "2026-12-12",
+    "listedAt": "2026-12-11T16:10:38.452Z",
+    "color": "#000080",
+    "hasClearBadge": false,
+    "hasTrueEndingBadge": false,
+    "channelImageUrl": "https://nng-phinf.pstatic.net/MjAyMzEyMTlfNCAg/MDAxNzAyOTY1NTcxMzY3.r5b29PuvrMokDUXvzpXS9FrbrghAZ6tU_wZG5iIdRw8g.x3Jbda9U1hajyVUk1vEiCslvW-AtSf1VgxcRjqqE0ikg.PNG/%EB%B0%95%EC%8B%9C%EC%B4%88_%ED%94%84%EB%A1%9C%ED%95%84.png",
+    "isRetry": false,
+    "clipUrl": "https://chzzk.naver.com/clips/qs8Q8zjp8V",
+    "badgeClipUrl": "",
+    "vodUrl": "",
+    "automatic": false
+  },
+  {
     "id": 9,
     "name": "큐베 CuVee",
     "channelId": "26ae7850ad5b6b09ca864d482dc7fa50",
