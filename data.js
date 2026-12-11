@@ -221,6 +221,26 @@ globalThis.NOWLOADING_RECORDS = [
     "automatic": false
   },
   {
+    "id": 19,
+    "name": "눈꽃",
+    "channelId": "343fc0e877aa8ca0cad5106b33d6fa95",
+    "channelUrl": "https://chzzk.naver.com/343fc0e877aa8ca0cad5106b33d6fa95",
+    "kind": "record",
+    "seconds": 20986,
+    "gameTime": "5:49:46",
+    "clearDate": "2026-12-12",
+    "listedAt": "2026-12-11T17:40:34.019Z",
+    "color": "#C5C2C2",
+    "hasClearBadge": true,
+    "hasTrueEndingBadge": false,
+    "channelImageUrl": "https://nng-phinf.pstatic.net/MjAyNDAyMDhfMjQx/MDAxNzA3MzQyMjM3Mzgy.3bjg2WU5OhQgn6LclnDY99PtcHJKs4Uip5ZnwpKk9Akg.e3lG8RxAihRVY4UTSSD4UvAzzuIyWAyhcm0SjOQGM_Eg.PNG/a041cbbe2c736a35.png",
+    "isRetry": false,
+    "clipUrl": "https://chzzk.naver.com/clips/ArtOwYa2WD",
+    "badgeClipUrl": "",
+    "vodUrl": "",
+    "automatic": true
+  },
+  {
     "id": 8,
     "name": "이 늘",
     "channelId": "1482d68b3478d2962e9d000ed6a33167",
