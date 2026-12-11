@@ -276,6 +276,7 @@ h1.w95-titlebar-text {
 .record-time, .record-date, .chart-time { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .rank-section { --record-time-column: max-content; --record-time-align: right; }
 .record-time, .rank-columns > span:nth-child(2) { text-align: var(--record-time-align, left); }
+.rank-section .record-time, .rank-section .rank-columns > span:nth-child(2) { margin-right: 16px; }
 #rankList .record-identity { flex-wrap: nowrap; }
 #rankList .record-achievements { max-width: max(48px, calc(100% - 90px)); }
 .rank-section, #sectionShortcut > .section-body { container: records-panel / inline-size; }
