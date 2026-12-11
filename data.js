@@ -32,10 +32,10 @@ globalThis.NOWLOADING_RECORDS = [
     "hasClearBadge": true,
     "hasTrueEndingBadge": false,
     "channelImageUrl": "https://nng-phinf.pstatic.net/MjAyNTExMDZfOTQg/MDAxNzYyNDA4OTMzNDAw.o_9bQeXxhowq-LmoLSwhPOA2PD5gCzvqwpZ-8cBsWPwg.y-GNE1Ay451QFWy2CzSNz6zToKgzaZV_JdGcBcg5z0wg.PNG/image.png",
-    "isRetry": false,
+    "isRetry": true,
     "clipUrl": "https://chzzk.naver.com/clips/kmywllNsxH",
     "badgeClipUrl": "",
-    "vodUrl": "",
+    "vodUrl": "https://chzzk.naver.com/video/16610483?currentTime=19452",
     "automatic": false
   },
   {
