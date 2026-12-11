@@ -196,6 +196,7 @@
     selectedUrl = `https://chzzk.naver.com/${row.channelId}`;
     selectedChannel = row;
     channelUrl.value = selectedUrl;
+    document.dispatchEvent(new CustomEvent("streamer:selected", { detail: { channelId: row.channelId, channelName: row.channelName } }));
     status.textContent = `${row.channelName} 채널 주소를 채웠습니다. 본인의 채널인지 확인해 주세요.`;
     input.focus();
   }

@@ -160,31 +160,16 @@
 
           <div class="w95-group main-notice">
             <span class="w95-group-title">안내</span>
-            <p class="notice">
-              로딩게임 <strong>끝나지않는NowLoading</strong> 은
-              <strong>이용약관에 동의하고 싶어</strong> 의 후속작입니다.
-              (개발: べすとまん)
-            </p>
-            <p class="notice">
-              이곳은 스트리머의 클리어 기록을 모으는 비공식 리더보드입니다.
-            </p>
-            <p class="notice">
-              명예의 전당과 풍선컵은 <strong>로딩에 쓴 시간이 짧은 순</strong>으로
-              순위를 매깁니다. 클리어 날짜는 함께 표시하며 순위에는 반영하지 않습니다.
-              결과 화면과 획득 배지를 확인할 수 있는 클립·다시보기를 증빙으로 받습니다.
-            </p>
-            <p class="notice">
-              클립이 있으면 시간과 배지를 자동 판독합니다. 명예의 전당은 본편 클리어 배지,
-              풍선컵은 Loading 배지를 확인합니다. 다시보기만 있거나 확인이 어려운 기록은
-              관리자 검토로 넘기며, 접수 후 같은 화면에서 처리 상태를 안내합니다.
-            </p>
-            <p class="notice dim">
-              ※ 캐주얼 모드 기록은 전작과 마찬가지로 등재할 수 없습니다.
-            </p>
-            <p class="notice dim">
-              ※ 자동 등재된 기록도 추후 관리자 확인 결과 제출 내용이 사실과 다르거나
-              등록 기준에 맞지 않으면 등재가 취소될 수 있습니다.
-            </p>
+            <p class="notice"><a class="w95-link" href="https://store.steampowered.com/app/4731230/%EB%81%9D%EB%82%98%EC%A7%80%EC%95%8A%EB%8A%94NowLoading/" target="_blank" rel="noopener noreferrer"><strong>끝나지않는NowLoading</strong> ↗</a> 스트리머 비공식 리더보드입니다. <em>이용약관에 동의하고 싶어</em>의 후속작입니다. (개발: べすとまん)</p>
+            <ul class="notice-rules">
+              <li><strong>로딩에 쓴 시간이 짧은 순</strong>으로 순위를 매깁니다. 클리어 날짜는 참고용입니다.</li>
+              <li><strong>두 리그 모두 팔로워 3,000명 이상 · 클래식 모드</strong>가 대상입니다.</li>
+              <li>명예의 전당은 <strong>본편 클리어 배지</strong>, 풍선컵은 <strong>풍선 숏컷 사용 · 로딩 클리어 배지</strong>가 필요합니다.</li>
+            </ul>
+            <details class="notice-details"><summary>증빙 확인·등재 안내</summary>
+              <p class="notice">결과 시간과 배지가 보이는 <strong>클립은 자동 판독</strong>합니다. 다시보기만 있거나 판독이 어려우면 관리자가 확인합니다.</p>
+              <p class="notice">자동 등재 후에도 제출 내용이 사실과 다르거나 기준을 충족하지 않으면 <strong>등재가 취소될 수 있습니다.</strong></p>
+            </details>
           </div>
 
           <div class="btn-row">
@@ -231,6 +216,7 @@
               </div>
             </div>
 
+            <div id="layoutSplitter" class="layout-splitter" role="separator" tabindex="0" aria-label="차트와 명예의 전당 너비 조절" aria-orientation="vertical" aria-valuemin="30" aria-valuemax="70" aria-valuenow="60" data-tooltip="드래그 또는 좌우 방향키로 너비 조절"></div>
             <div class="rank-section">
               <div class="rank-title-wrapper">
                 <h2 class="rank-title">🏆 명예의 전당</h2>
@@ -252,12 +238,10 @@
             </div>
             <!-- ── 풍선컵 ─────────────────────────────────── -->
             <div class="bottom-section" id="sectionShortcut">
-              <div class="section-title cup-titlebar"><h2>🎈 풍선컵</h2><span class="w95-title-btns"><button type="button" id="minimizeCup" class="w95-title-btn" title="풍선컵 최소화" aria-label="풍선컵 최소화">_</button></span></div>
+              <div class="section-title cup-titlebar"><h2>🎈 풍선컵</h2><span class="w95-title-btns"><button type="button" id="expandCup" class="w95-title-btn" aria-label="풍선컵 크게 보기" data-tooltip="풍선컵 크게 보기">□</button><button type="button" id="minimizeCup" class="w95-title-btn" title="풍선컵 최소화" aria-label="풍선컵 최소화">_</button></span></div>
               <div class="section-body">
                 <p class="notice">
-                  풍선 숏컷을 사용한 기록만 등록할 수 있습니다.
-                  치지직 팔로워 3,000명 이상이 대상이며, 로딩에 쓴 시간이 짧은 순으로
-                  순위를 매깁니다. 클리어 날짜는 순위에 반영하지 않습니다.
+                  <strong>풍선 숏컷 사용 · 팔로워 3,000명 이상</strong><br />로딩에 쓴 시간이 짧은 순입니다.
                 </p>
                 <label class="rank-search"><span>스트리머 검색</span><input type="search" id="cupSearch" class="w95-input" placeholder="풍선컵 닉네임 검색" aria-controls="shortcutList" /></label>
                 <p id="cupSearchResult" class="rank-subtitle" role="status" aria-live="polite"></p>
@@ -268,9 +252,7 @@
                   <li class="empty-row">등록된 기록이 없습니다.</li>
                 </ul>
               </div>
-              <div class="cup-resize-handle cup-resize-width" role="separator" tabindex="0" aria-orientation="vertical" aria-label="풍선컵 창 너비 조절" data-cup-edge="width"></div>
-              <div class="cup-resize-handle cup-resize-height" role="separator" tabindex="0" aria-orientation="horizontal" aria-label="풍선컵 창 높이 조절" data-cup-edge="height"></div>
-              <div class="cup-resize-handle cup-resize-corner" aria-hidden="true" data-cup-edge="both"></div>
+
             </div>
 
           </div>
@@ -302,6 +284,7 @@
     </div>
 
     <dialog id="chartDialog" class="w95-window chart-dialog" aria-labelledby="chartDialogTitle"><div class="w95-titlebar"><span id="chartDialogTitle" class="w95-titlebar-text">차트 크게 보기</span><button type="button" id="closeChartDialog" class="w95-title-btn" aria-label="확대 차트 닫기">✕</button></div><div id="chartDialogBody" class="chart-dialog-body"></div></dialog>
+    <dialog id="cupDialog" class="w95-window cup-dialog" aria-labelledby="cupDialogTitle"><div class="w95-titlebar"><span id="cupDialogTitle" class="w95-titlebar-text">풍선컵 크게 보기</span><button type="button" id="closeCupDialog" class="w95-title-btn" aria-label="풍선컵 확대 닫기" data-tooltip="닫기">✕</button></div><div id="cupDialogBody" class="cup-dialog-body"></div></dialog>
     <dialog id="legacyDialog" class="w95-window legacy-dialog" aria-labelledby="legacyDialogTitle"><div class="w95-titlebar"><span id="legacyDialogTitle" class="w95-titlebar-text">동의게임 기록</span><button type="button" id="closeLegacyDialog" class="w95-title-btn" aria-label="동의게임 기록 닫기">✕</button></div><div id="legacyDialogBody" class="w95-window-body" aria-live="polite"></div></dialog>
     <script src="data.js"></script>
     <script src="index.js"></script>
@@ -310,6 +293,7 @@
     <!-- 페이지 전환 시 95 스타일 로딩 표시 -->
     <script src="page-transition.js" defer></script>
     <script src="window-ui.js" defer></script>
+    <script src="common-ui.js" defer></script>
     <script src="leaderboard-panels.js" defer></script>
   </body>
 </html>

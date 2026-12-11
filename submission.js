@@ -70,7 +70,7 @@
       if(!ownerToken) {notice.textContent='배지가 보이는 클립 추가는 이 기록을 제출한 브라우저 탭에서 할 수 있습니다. 관리자 수동 승인을 기다릴 수도 있습니다.';return;}
       const version=++supplementVersion;
       supplement=document.createElement('form');supplement.className='evidence-supplement';
-      const label=document.createElement('label');label.textContent=row.kind==='shortcut'?'Loading 배지가 보이는 클립 추가':'본편 클리어 배지가 보이는 클립 추가';
+      const label=document.createElement('label');label.textContent=row.kind==='shortcut'?'로딩 클리어 배지가 보이는 클립 추가':'본편 클리어 배지가 보이는 클립 추가';
       const input=document.createElement('input');input.type='url';input.required=true;input.className='w95-input';input.setAttribute('aria-label',label.textContent);input.placeholder='https://chzzk.naver.com/clips/...';
       const captcha=document.createElement('div'),feedback=paragraph(),submit=document.createElement('button');
       submit.type='submit';submit.className='w95-button';submit.textContent='클립 추가하고 다시 판독';submit.disabled=true;
@@ -174,9 +174,9 @@
   async function initialize() {
     try {
       await config();enabled=true;$('recordDetails').disabled=false;$('evidenceFields').disabled=false;
-      status.textContent='증빙을 입력하고 아래 인증을 완료해 주세요. 클립은 자동 판독하고, 다시보기만 있으면 관리자가 확인합니다.';
+      status.textContent='입력을 마치고 인증을 완료하면 제출할 수 있습니다.';
       captchaWidget=await widget($('captchaBox'),value=>{captchaToken=value;update();},text=>{status.textContent=text;});
-    }catch(error){status.textContent=error.message;}
+    }catch(error){status.textContent=error.message;status.classList.add('is-error');window.FormFeedback?.serverError(error.message);}
     update();
   }
   form.addEventListener('submit',async event=>{
@@ -187,13 +187,13 @@
       clearDate:$('clearDate').value,hasClearBadge:kind==='record'&&$('hasClearBadge').checked,hasTrueEndingBadge:kind==='record'&&$('hasTrueEndingBadge').checked,
       isShortcut:kind==='shortcut',isRetry:kind==='record'&&$('isRetry').checked,isCasual:$('isCasual').checked,
       clipUrl:$('clipUrl').value.trim(),badgeClipUrl:$('badgeClipUrl').value.trim(),vodUrl:$('vodUrl').value.trim(),captchaToken};
-    busy=true;update();button.textContent='접수 중…';status.textContent='기록을 접수하고 있습니다…';
+    status.classList.remove('is-error');busy=true;update();button.textContent='접수 중…';status.textContent='기록을 접수하고 있습니다…';
     try {
       const data=await request('/submissions',{body:payload});
       completed=true;form.hidden=true;
       remembered(data.id,data.token);
       track(data.id,$('submissionDone'),{ownerToken:data.token,evidenceType:payload.clipUrl||payload.badgeClipUrl?'clip':'vod'});
-    }catch(error){status.textContent=error.message;}
+    }catch(error){status.textContent=error.message;status.classList.add('is-error');window.FormFeedback?.serverError(error.message);}
     finally {
       busy=false;captchaToken='';
       if(completed)captchaWidget?.remove();else captchaWidget?.reset();

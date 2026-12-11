@@ -132,7 +132,8 @@ h1.w95-titlebar-text {
 
 .content-wrapper {
   display: grid;
-  grid-template-columns: var(--chart-column-size, minmax(0, 1.55fr)) minmax(380px, 1fr);
+  position: relative;
+  grid-template-columns: var(--chart-column-size, minmax(0, 1.55fr)) minmax(320px, 1fr);
   grid-template-rows: minmax(330px, auto) auto;
   grid-template-areas: "chart hall" "cup hall";
   gap: 14px;
@@ -177,7 +178,7 @@ h1.w95-titlebar-text {
 }
 .chart-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 0 0 8px; }
 .chart-stats { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 6px; margin: 0 0 8px; }
-.chart-stats div { padding: 5px 8px; border: 1px inset #fff; background: #dfdfdf; }
+.chart-stats > div { padding: 5px 8px; border: 1px inset #fff; background: #dfdfdf; }
 .chart-stats dt { font-size: 13px; }
 .chart-stats dd { margin: 0; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .rank-search { display: grid; gap: 3px; font-size: 13px; margin: 7px 0 3px; }
@@ -331,12 +332,6 @@ h1.w95-titlebar-text {
 #shortcutList { min-height: 140px; max-height: 240px; }
 .cup-titlebar { justify-content: space-between; flex: 0 0 auto; }
 .cup-titlebar h2 { margin: 0; font: inherit; }
-.cup-resize-handle { position: absolute; z-index: 3; touch-action: none; }
-.cup-resize-width { right: -2px; top: 30px; bottom: 12px; width: 7px; cursor: ew-resize; }
-.cup-resize-height { bottom: 0; left: 8px; right: 8px; height: 9px; cursor: ns-resize; }
-.cup-resize-corner { bottom: 1px; right: 1px; width: 16px; height: 16px; cursor: nwse-resize; background: repeating-linear-gradient(135deg,transparent 0 3px,#808080 3px 4px,#fff 4px 5px); clip-path: polygon(100% 0,100% 100%,0 100%); }
-.cup-resize-handle:focus-visible { outline: 1px dotted navy; }
-.cup-resizing, .cup-resizing * { user-select: none !important; cursor: var(--cup-resize-cursor) !important; }
 .content-wrapper.cup-minimized { grid-template-areas: "chart hall"; grid-template-rows: auto; }
 .cup-minimized .chart-section { height: var(--expanded-chart-height); min-height: 0; }
 .cup-minimized .chart-canvas-wrap { min-height: 0; }
@@ -596,3 +591,27 @@ h1.w95-titlebar-text {
   gap: 8px;
   padding: 0 16px 16px;
 }
+
+/* 기록을 숨기지 않고 검색 위치를 표시합니다. */
+.record-row.is-search-match { background: #fff6c4; outline: 2px dotted #806000; outline-offset: -3px; }
+.rank-mark img { display: block; image-rendering: pixelated; }
+.chart-stats dd { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 3px 5px; }
+.stat-avatars { display: inline-flex; gap: 2px; margin-left: auto; }
+.stat-person { display: inline-flex; padding: 0; border: 0; background: transparent; cursor: pointer; }
+.stat-person .record-avatar { width: 24px; height: 24px; }
+.stat-person:focus-visible { outline: 2px dotted navy; outline-offset: 1px; }
+.layout-splitter { position: absolute; top: 0; bottom: 0; left: 60%; width: 8px; z-index: 4; cursor: ew-resize; touch-action: none; background: #b2b2b2; border: 1px solid; border-color: #fff #808080 #808080 #fff; }
+.layout-splitter::after { content: ''; position: absolute; top: 45%; left: 2px; width: 2px; height: 32px; border-left: 1px dotted #444; border-right: 1px dotted #fff; }
+.layout-splitter:focus-visible { outline: 2px dotted navy; }
+.layout-resizing, .layout-resizing * { user-select: none !important; cursor: ew-resize !important; }
+.chart-expanded .layout-splitter, .cup-expanded .layout-splitter { display: none; }
+.cup-dialog { width: min(1200px,calc(100vw - 24px)); height: calc(100dvh - 70px); max-width: none; max-height: none; color: var(--w95-text); }
+.cup-dialog[open] { display: flex; flex-direction: column; }
+.cup-dialog::backdrop { background: #0004; }
+.cup-dialog-body { flex: 1; min-height: 0; padding: 8px; display: flex; }
+.cup-dialog-body #sectionShortcut { width: 100%; height: 100%; max-height: none; min-height: 0; margin: 0; display: flex; flex-direction: column; }
+.cup-dialog-body .section-body { flex: 1; min-height: 0; }
+.cup-dialog-body .rank-list { flex: 1; max-height: none; min-height: 100px; }
+@container app-window (max-width: 920px) { .layout-splitter { display: none; } }
+.cup-dialog-body #sectionShortcut > .section-body { display: flex; flex-direction: column; }
+.cup-dialog-body #shortcutList { flex: 1; max-height: none; min-height: 100px; }

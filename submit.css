@@ -312,3 +312,20 @@ fieldset {
 .lookup-row .w95-button {
   flex: 0 0 auto;
 }
+
+/* 제목과 실제 입력에 먼저 시선이 가도록 보조 설명의 밀도를 낮춥니다. */
+.field > label, .time-label > label { font-weight: bold; }
+.hint { line-height: 1.45; color: #555; }
+.hint strong { color: #222; }
+.w95-input.is-valid { background: #eff9ec; border-color: #60835a #d4e6cf #d4e6cf #60835a; }
+.w95-input.is-invalid { background: #fff0f0; border-color: #a52a2a #e6b7b7 #e6b7b7 #a52a2a; }
+.w95-input:focus { background: #fff; }
+.field-error { color: #a01919; font-size: 13px; line-height: 1.4; margin: 4px 0; }
+.field-error:empty { display: none; }
+.clip-preview { margin: 7px 0; padding: 7px; border: 2px inset #fff; background: #e5e5e5; display: flex; gap: 9px; align-items: flex-start; }
+.clip-preview[hidden] { display: none; }
+.clip-preview img { width: 128px; aspect-ratio: 16/9; object-fit: cover; border: 1px solid #808080; }
+.clip-preview .preview-text { min-width: 0; flex: 1; }
+.clip-preview p { font-size: 13px; line-height: 1.45; margin: 3px 0; overflow-wrap: anywhere; }
+.clip-preview strong { display: block; font-size: 14px; }
+@media(max-width: 480px) { .clip-preview { flex-wrap: wrap; } .clip-preview img { width: 112px; } }
