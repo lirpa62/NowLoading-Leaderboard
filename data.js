@@ -121,6 +121,26 @@ globalThis.NOWLOADING_RECORDS = [
     "automatic": false
   },
   {
+    "id": 8,
+    "name": "이 늘",
+    "channelId": "1482d68b3478d2962e9d000ed6a33167",
+    "channelUrl": "https://chzzk.naver.com/1482d68b3478d2962e9d000ed6a33167",
+    "kind": "shortcut",
+    "seconds": 23994,
+    "gameTime": "6:39:54",
+    "clearDate": "2026-12-11",
+    "listedAt": "2026-12-11T11:50:50.124Z",
+    "color": "#eb6ea6",
+    "hasClearBadge": false,
+    "hasTrueEndingBadge": false,
+    "channelImageUrl": "https://nng-phinf.pstatic.net/MjAyNjA0MjdfMjkx/MDAxNzc3MjI3NjI4ODI4.XT4CIbiA6tclYViIQi0xB0hXwIRKPt6luRi3inzAOAog.GJtJEq-HQkCqw4wDFflbbl-xLL_4gwXmJEBjrLZhjfUg.PNG/image.png",
+    "isRetry": false,
+    "clipUrl": "https://chzzk.naver.com/clips/7nfnSC19Nq",
+    "badgeClipUrl": "",
+    "vodUrl": "",
+    "automatic": false
+  },
+  {
     "id": 4,
     "name": "아리사",
     "channelId": "4de764d9dad3b25602284be6db3ac647",
