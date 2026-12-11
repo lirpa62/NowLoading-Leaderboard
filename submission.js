@@ -99,7 +99,7 @@
       try {
         const {entry:row}=await request(`/submissions/${id}`,{signal:controller.signal});
         if(stopped)return;
-        summary.textContent=`접수 #${row.id} · ${row.streamerName} · ${row.kind==='shortcut'?'풍선컵':'명예의 전당'} · ${row.gameTime} · ${row.clearDate}`;
+        summary.textContent=`접수 #${row.id} · ${row.streamerName} · ${row.kind==='speedrun'?'스피드런':row.kind==='shortcut'?'풍선컵':'명예의 전당'} · ${row.gameTime} · ${row.clearDate}`;
         const waiting=['queued','processing'].includes(row.status),publishing=row.status==='approved'&&!['listed','superseded'].includes(row.liveStatus);
         loading.hidden=!waiting&&!publishing;root.setAttribute('aria-busy',String(waiting||publishing));
         if(waiting) {
@@ -149,11 +149,15 @@
   let captchaToken='',captchaWidget,busy=false,enabled=false,completed=false;
   const channelInput=$('channelUrl'),channelPanel=$('channelEligibility');
   let channelState='empty',checkedChannelId='',channelBlocked=false,channelVersion=0,channelTimer,channelController;
+  let previousRun=null,runState='idle',runVersion=0,runController;
+  const isSpeedrun=()=>document.querySelector('[name=kind]:checked')?.value==='speedrun';
+  const runTicks=()=>(Number($('loadingHours').value)*3600+Number($('loadingMinutes').value)*60+Number($('loadingSeconds').value))*100+Number($('runHundredths').value);
+  const runAllowed=()=>!isSpeedrun()||(runState==='ready'&&runTicks()>0&&(!previousRun||runTicks()<previousRun.centiseconds));
   const channelId=()=>/^https:\/\/chzzk\.naver\.com\/([a-f0-9]{32})\/?(?:[?#].*)?$/i.exec(channelInput.value.trim())?.[1].toLowerCase();
   const channelLocked=()=>!['empty','eligible'].includes(channelState);
   const update=()=>{
     const locked=channelLocked();
-    button.disabled=!enabled||!captchaToken||busy||completed||channelState!=='eligible';
+    button.disabled=!enabled||!captchaToken||busy||completed||channelState!=='eligible'||!runAllowed();
     $('recordKind').disabled=locked;$('recordKind').inert=locked;
     for(const id of ['streamerName','color','colorPicker'])$(id).disabled=locked;
     for(const id of ['recordDetails','evidenceFields']){$(id).disabled=!enabled||locked;$(id).inert=!enabled||locked;}
@@ -169,6 +173,7 @@
     channelInput.setCustomValidity(['blocked','error','invalid'].includes(state)?message:'');
     channelInput.setAttribute('aria-busy',String(state==='pending'));
     update();
+    queueRunLookup();
     document.dispatchEvent(new CustomEvent('channel:eligibility',{detail:{locked:channelLocked()}}));
   }
   function cancelChannelCheck() {
@@ -186,7 +191,7 @@
       if(!response.ok||!data.ok||channel?.channelId?.toLowerCase()!==id||!Number.isFinite(channel.followerCount))throw new Error('channel_unavailable');
       if(channel.followerCount<3000) {
         channelBlocked=true;
-        channelFeedback('blocked','팔로워 조건을 충족하지 않습니다',`${channel.channelName} · 팔로워 ${channel.followerCount.toLocaleString('ko-KR')}명. 두 리그 모두 3,000명 이상이어야 합니다. 치지직 채널 주소를 모두 지운 뒤 다른 스트리머를 선택해 주세요.`);
+        channelFeedback('blocked','팔로워 조건을 충족하지 않습니다',`${channel.channelName} · 팔로워 ${channel.followerCount.toLocaleString('ko-KR')}명. 세 리그 모두 3,000명 이상이어야 합니다. 치지직 채널 주소를 모두 지운 뒤 다른 스트리머를 선택해 주세요.`);
       }else {
         checkedChannelId=id;
         channelFeedback('eligible','팔로워 조건 확인 완료',`${channel.channelName} · 팔로워 ${channel.followerCount.toLocaleString('ko-KR')}명. 기록을 입력할 수 있습니다.`);
@@ -210,6 +215,37 @@
   $('retryChannelEligibility').addEventListener('click',queueChannelCheck);
   window.addEventListener('pagehide',cancelChannelCheck);
   window.addEventListener('pageshow',()=>{if(!completed)queueChannelCheck();});
+  function validateRunTime() {
+    const notFaster=isSpeedrun()&&runState==='ready'&&previousRun&&runTicks()>=previousRun.centiseconds;
+    $('loadingSeconds').setCustomValidity(notFaster?`이전 스피드런 ${previousRun.gameTime}보다 짧은 기록만 등록할 수 있습니다.`:'');
+    $('previousSpeedrun').classList.toggle('is-error',Boolean(notFaster)||runState==='error');
+    if(isSpeedrun()&&runState==='ready')$('previousSpeedrun').textContent=previousRun
+      ?`이전 승인 스피드런: ${previousRun.gameTime} · ${previousRun.clearDate}\n${notFaster?'이전보다 시간이 줄어야 등록할 수 있습니다.':'이전보다 짧은 기록만 등록할 수 있습니다.'}`
+      :'첫 스피드런 등록입니다. 관리자가 전체 다시보기를 확인합니다.';
+    update();
+  }
+  async function queueRunLookup() {
+    const version=++runVersion;runController?.abort();runController=null;previousRun=null;runState='idle';
+    $('loadingSeconds').setCustomValidity('');$('previousSpeedrun').hidden=!isSpeedrun();$('retrySpeedrunCheck').hidden=true;
+    if(!isSpeedrun()){update();return;}
+    $('previousSpeedrun').classList.remove('is-error');
+    if(channelState!=='eligible'){$('previousSpeedrun').textContent='스트리머를 선택하면 이전 스피드런 기록을 확인합니다.';update();return;}
+    runState='pending';$('previousSpeedrun').textContent='이전 스피드런 기록을 확인하고 있습니다…';update();
+    const controller=new AbortController();runController=controller;const timeout=setTimeout(()=>controller.abort(),10000);
+    try {
+      const data=await request('/speedrun/'+checkedChannelId,{signal:controller.signal});
+      if(version!==runVersion)return;
+      if(data.best&&(!Number.isSafeInteger(data.best.centiseconds)||data.best.centiseconds<=0))throw new Error('이전 기록을 확인하지 못했습니다.');
+      previousRun=data.best || null;runState='ready';validateRunTime();
+    }catch(error){
+      if(version!==runVersion)return;
+      runState='error';$('previousSpeedrun').textContent='이전 스피드런을 확인하지 못했습니다. 다시 확인한 뒤 제출해 주세요.';$('previousSpeedrun').classList.add('is-error');$('retrySpeedrunCheck').hidden=false;update();
+    }finally{clearTimeout(timeout);if(runController===controller)runController=null;}
+  }
+  document.querySelectorAll('[name=kind]').forEach(radio=>radio.addEventListener('change',queueRunLookup));
+  for(const id of ['loadingHours','loadingMinutes','loadingSeconds','runHundredths'])$(id).addEventListener('input',validateRunTime);
+  $('retrySpeedrunCheck').addEventListener('click',queueRunLookup);
+  window.addEventListener('pagehide',()=>{runVersion++;runController?.abort();});
   $('clearDate').value=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
   const casual=$('isCasual'),modeDialog=$('casualModeDialog');
   let modeTimer,modeCountdown;
@@ -227,7 +263,7 @@
   modeDialog.addEventListener('close',()=>{stopModeTimers();casual.checked=false;casual.setCustomValidity('');});
   $('closeCasualMode').addEventListener('click',()=>modeDialog.close());
   window.addEventListener('pagehide',()=>{stopModeTimers();if(modeDialog.open)modeDialog.close();});
-  for(const id of ['loadingHours','loadingMinutes','loadingSeconds']) {
+  for(const id of ['loadingHours','loadingMinutes','loadingSeconds','runHundredths']) {
     const input=$(id);input.inputMode='numeric';
     input.addEventListener('focus',()=>{if(input.value==='0')input.value='';else input.select();});
     input.addEventListener('blur',()=>{if(!input.value&&!input.validity.badInput)input.value='0';});
@@ -244,20 +280,20 @@
   form.addEventListener('submit',async event=>{
     event.preventDefault();
     if(channelState!=='eligible'||checkedChannelId!==channelId()){if(!channelLocked())queueChannelCheck();return;}
-    if(busy || completed || !enabled || !captchaToken || !form.reportValidity())return;
+    if(busy || completed || !enabled || !captchaToken || !runAllowed() || !form.reportValidity())return;
     const kind=document.querySelector('[name=kind]:checked').value;
     const payload={kind,streamerName:$('streamerName').value.trim(),channelUrl:$('channelUrl').value.trim(),color:$('color').value.trim(),
-      gameTime:{hours:Number($('loadingHours').value),minutes:Number($('loadingMinutes').value),seconds:Number($('loadingSeconds').value)},
-      clearDate:$('clearDate').value,hasClearBadge:kind==='record'&&$('hasClearBadge').checked,hasTrueEndingBadge:kind==='record'&&$('hasTrueEndingBadge').checked,
-      isShortcut:kind==='shortcut',isRetry:kind==='record'&&$('isRetry').checked,isCasual:$('isCasual').checked,
-      clipUrl:$('clipUrl').value.trim(),badgeClipUrl:$('badgeClipUrl').value.trim(),vodUrl:$('vodUrl').value.trim(),captchaToken};
+      gameTime:{hours:Number($('loadingHours').value),minutes:Number($('loadingMinutes').value),seconds:Number($('loadingSeconds').value),...(isSpeedrun()?{hundredths:Number($('runHundredths').value)}:{})},
+      clearDate:$('clearDate').value,hasClearBadge:kind==='speedrun'||kind==='record'&&$('hasClearBadge').checked,hasTrueEndingBadge:kind==='record'&&$('hasTrueEndingBadge').checked,
+      isShortcut:kind==='shortcut',isRetry:kind==='record'&&$('isRetry').checked,isCasual:kind!=='speedrun'&&$('isCasual').checked,
+      clipUrl:isSpeedrun()?'':$('clipUrl').value.trim(),badgeClipUrl:isSpeedrun()?'':$('badgeClipUrl').value.trim(),vodUrl:$('vodUrl').value.trim(),...(isSpeedrun()?{vodStart:$('vodStart').value.trim(),vodEnd:$('vodEnd').value.trim()}:{}),captchaToken};
     status.classList.remove('is-error');busy=true;update();button.textContent='접수 중…';status.textContent='기록을 접수하고 있습니다…';
     try {
       const data=await request('/submissions',{body:payload});
       completed=true;form.hidden=true;
       remembered(data.id,data.token);
       track(data.id,$('submissionDone'),{ownerToken:data.token,evidenceType:payload.clipUrl||payload.badgeClipUrl?'clip':'vod'});
-    }catch(error){status.textContent=error.message;status.classList.add('is-error');window.FormFeedback?.serverError(error.message);}
+    }catch(error){status.textContent=error.message;status.classList.add('is-error');window.FormFeedback?.serverError(error.message);if(isSpeedrun()&&error.status===409)queueRunLookup();}
     finally {
       busy=false;captchaToken='';
       if(completed)captchaWidget?.remove();else captchaWidget?.reset();

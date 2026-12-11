@@ -64,8 +64,10 @@
             <p class="hint" id="shortcutHint">
               <strong>팔로워 3,000명 이상 · 풍선 숏컷 사용</strong>
             </p>
+            <label class="radio"><input type="radio" name="kind" value="speedrun" aria-describedby="speedrunHint" /> 스피드런 — 로딩 미니게임 + 본편 클리어 시간</label>
+            <p class="hint" id="speedrunHint"><strong>팔로워 3,000명 이상 · 타이머 기록 · 관리자 수동 승인</strong></p>
             <p class="hint">
-              두 리그 모두 <strong>로딩에 쓴 시간이 짧은 순</strong>입니다. 날짜는 참고용입니다.
+              각 리그는 <strong>기록 시간이 짧은 순</strong>입니다. 날짜는 참고용입니다.
             </p>
           </fieldset>
 
@@ -136,7 +138,7 @@
             <div class="record-time-date">
               <div class="field">
                 <div class="time-label">
-                  <label>로딩에 쓴 시간</label>
+                  <label id="recordTimeLabel" for="loadingHours">로딩에 쓴 시간</label>
                   <button type="button" id="loadingTimeHelp" class="w95-button time-help" aria-label="로딩에 쓴 시간 예시 보기" aria-describedby="loadingTimeExample" aria-expanded="false">?</button>
                   <div id="loadingTimeExample" class="time-example" role="tooltip" hidden>
                     <img src="loading-time-example.png" width="588" height="330" alt="게임 결과 화면의 Loading에 쓴 시간 예시: 2:00:27" />
@@ -155,9 +157,10 @@
                     class="w95-input time"
                     min="0" max="59" step="1" value="0" required
                   />
+                  <span id="runHundredthsField" hidden>.<input type="number" id="runHundredths" class="w95-input time" aria-label="클리어 시간: 소수점 둘째 자리" min="0" max="99" step="1" value="0" disabled /></span>
                   <span>초</span>
                 </div>
-                <p class="hint">게임 결과 화면의 ‘Loading에 쓴 시간’을 입력합니다.</p>
+                <p class="hint" id="recordTimeHint">게임 결과 화면의 ‘Loading에 쓴 시간’을 입력합니다.</p>
               </div>
               <div class="field">
                 <label for="clearDate">클리어 날짜</label>
@@ -165,6 +168,8 @@
                 <p class="hint">기록과 함께 표시하며 순위에는 반영하지 않습니다.</p>
               </div>
             </div>
+            <div id="previousSpeedrun" class="previous-speedrun" role="status" aria-live="polite" hidden></div>
+            <button type="button" id="retrySpeedrunCheck" class="w95-button" hidden>이전 스피드런 다시 확인</button>
             <div class="field" id="completionBadges">
               <p class="hint" id="badgeRequirementHint">
                 <span id="hallBadgeHint">명예의 전당은 본편 클리어 배지가 필수이며, <span class="spoiler" role="button" tabindex="0" aria-label="스포일러 보기" aria-expanded="false" title="클릭하여 스포일러 보기"><span class="spoiler-text" aria-hidden="true">진엔딩</span></span> 배지는 선택입니다.</span>
@@ -179,11 +184,11 @@
                 <span class="spoiler" role="button" tabindex="0" aria-label="스포일러 보기" aria-expanded="false" title="클릭하여 스포일러 보기"><span class="spoiler-text" aria-hidden="true">진엔딩</span></span> 배지를 획득했습니다 (선택)
               </label>
             </div>
-            <label class="check">
+            <label class="check" id="retryFlag">
               <input type="checkbox" id="isRetry" /> 숏컷 사용 후 노풍선으로
               재도전한 기록입니다
             </label>
-            <label class="check">
+            <label class="check" id="casualFlag">
               <input type="checkbox" id="isCasual" /> 캐주얼 모드로 진행했습니다<span
                 class="check-note"
                 >(등록 불가)</span
@@ -193,23 +198,38 @@
 
           <fieldset class="w95-group" id="evidenceFields" disabled>
             <span class="w95-group-title">4. 증빙 자료</span>
-            <p class="hint">
+            <p class="hint" id="normalEvidenceHint">
               <strong>결과 시간 + 해당 배지</strong>가 보이는 증빙을 하나 이상 입력해 주세요.
             </p>
-            <div class="field">
+            <div class="field" id="timeClipField">
               <label for="clipUrl">클립 주소</label>
               <input type="url" id="clipUrl" class="w95-input" placeholder="https://chzzk.naver.com/clips/..." />
               <p class="hint"><strong>클립은 자동 판독</strong>합니다. 명예의 전당은 본편 클리어 배지, 풍선컵은 로딩 클리어 배지를 확인합니다.</p>
             </div>
-            <div class="field">
+            <div class="field" id="badgeClipField">
               <label for="badgeClipUrl">배지 확인용 추가 클립 주소 (선택)</label>
               <input type="url" id="badgeClipUrl" class="w95-input" placeholder="https://chzzk.naver.com/clips/..." />
               <p class="hint">배지가 다른 클립에 보이면 추가해 주세요. <em>같은 채널의 클립</em>이어야 합니다.</p>
+            </div>
+            <div id="speedrunRules" class="speedrun-rules" hidden>
+              <strong>스피드런 측정 규칙</strong>
+              <ol>
+                <li><b>옵션 → 기타 → 세이브 데이터 관리 → 세이브 데이터 삭제</b>로 모든 데이터를 삭제한 뒤 클래식 모드로 진행합니다.</li>
+                <li>게임 화면 <b>오른쪽 위</b>에 소수점 둘째 자리까지 표시되는 외부 타이머를 배치합니다.</li>
+                <li><b>새 게임 시작과 동시에</b> 타이머를 시작합니다.</li>
+                <li>본편 클리어 후 엔딩 화면에 <b>FINAL TALES QUEST</b> 문구가 나타나는 순간 타이머를 멈춥니다.</li>
+                <li>세이브 삭제부터 종료까지 확인할 수 있는 <b>치지직·유튜브 전체 다시보기와 시작·종료 위치</b>를 제출합니다. 관리자가 직접 확인합니다.</li>
+              </ol>
+              <div class="timer-placement-example" aria-label="오른쪽 위 타이머 배치 예시"><span>FINAL TALES QUEST</span><strong>00:00:00.00</strong><p>새 게임 시작 → 타이머 시작<br />본편 엔딩의 FINAL TALES QUEST → 타이머 종료</p></div>
             </div>
             <div class="field">
               <label for="vodUrl">다시보기 주소</label>
               <input type="url" id="vodUrl" class="w95-input" placeholder="https://chzzk.naver.com/video/... 또는 https://youtu.be/..." />
               <p class="hint">다시보기만 있으면 <strong>관리자 수동 승인</strong>으로 접수합니다.</p>
+            </div>
+            <div id="runEvidenceTimes" class="record-time-date" hidden>
+              <div class="field"><label for="vodStart">다시보기 시작 시간</label><input type="text" id="vodStart" class="w95-input" placeholder="0:10:00" disabled /><p class="hint">새 게임 시작 위치 · 시:분:초</p></div>
+              <div class="field"><label for="vodEnd">다시보기 종료 시간</label><input type="text" id="vodEnd" class="w95-input" placeholder="0:29:56" disabled /><p class="hint">본편 엔딩 문구가 나타나는 위치 · 시:분:초</p></div>
             </div>
           </fieldset>
 

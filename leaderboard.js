@@ -1,6 +1,7 @@
 /* 공개 기록: 시간 기준 공동 순위, 프로필과 Windows 95 기록 메뉴. */
 (() => {
-  const rows=(globalThis.NOWLOADING_RECORDS || []).filter(row=>['record','shortcut'].includes(row.kind)&&Number.isFinite(row.seconds));
+  const allRows=(globalThis.NOWLOADING_RECORDS || []).filter(row=>['record','shortcut','speedrun'].includes(row.kind)&&Number.isFinite(row.seconds));
+  const rows=allRows.filter(row=>row.kind!=='speedrun');
   const $=id=>document.getElementById(id);
   const NEW_RECORD_MS=24*60*60*1000,newRecordBadges=new Map();
   let newRecordTimer;
@@ -111,7 +112,7 @@
     return href && /(^|\.)pstatic\.net$/i.test(new URL(href).hostname)?href:'profile-placeholder.svg';
   }
   function league(kind) {
-    const records=rows.filter(row=>row.kind===kind).sort((a,b)=>a.seconds-b.seconds||a.id-b.id);
+    const records=allRows.filter(row=>row.kind===kind).sort((a,b)=>a.seconds-b.seconds||a.id-b.id);
     let previous=-1,rank=0;
     return records.map((row,index)=>{if(row.seconds!==previous)rank=index+1;previous=row.seconds;return {row,rank};});
   }
@@ -174,16 +175,26 @@
       badges.append(achievement('badge-balloon.svg','풍선 숏컷 사용 배지'));
     }else{
       if(row.isRetry)badges.append(achievement('badge-balloon.svg','풍선 숏컷 사용 배지 · 노풍선 재도전'));
-      if(row.hasClearBadge)badges.append(achievement('badge-clear.svg','본편 클리어 배지'));
-      if(row.hasTrueEndingBadge)badges.append(spoiler());
+      if(row.hasClearBadge){
+        if(row.firstClear)badges.append(achievement('badge-first-clear.svg','본편 엔딩 최초 클리어'));
+        badges.append(achievement('badge-clear.svg','본편 클리어 배지'));
+        if(row.hasSpeedrun){
+          if(row.firstSpeedrun)badges.append(achievement('badge-first-speedrun.svg','스피드런 최초 달성'));
+          badges.append(achievement('badge-speedrun.svg',`스피드런 달성${row.speedrunTime?' · '+row.speedrunTime:''}`));
+        }
+      }
+      if(row.hasTrueEndingBadge){
+        if(row.firstEnding)badges.append(spoiler('badge-first-ending.svg','진엔딩 최초 클리어'));
+        badges.append(spoiler());
+      }
     }
     wrap.append(marker,name,badges);return wrap;
   }
-  function spoiler() {
+  function spoiler(file='badge-ending.svg',label='진엔딩 배지') {
     const button=document.createElement('span');button.className='spoiler';button.setAttribute('role','button');button.tabIndex=0;
     button.setAttribute('aria-label','스포일러 보기');button.setAttribute('aria-expanded','false');button.title='클릭하여 스포일러 보기';
-    button.classList.add('ending-badge');button.dataset.revealLabel='진엔딩 배지';
-    const image=document.createElement('img');image.className='spoiler-text achievement-badge';image.setAttribute('aria-hidden','true');image.src='badge-ending.svg';image.alt='진엔딩 배지';image.width=22;image.height=22;button.append(image);return button;
+    button.classList.add('ending-badge');button.dataset.revealLabel=label;
+    const image=document.createElement('img');image.className='spoiler-text achievement-badge';image.setAttribute('aria-hidden','true');image.src=file;image.alt=label;image.width=22;image.height=22;button.append(image);return button;
   }
   function renderList(id,kind) {
     const list=$(id),records=league(kind);
@@ -191,9 +202,9 @@
     if(!records.length){const empty=document.createElement('li');empty.className='empty-row';empty.textContent='등록된 기록이 없습니다.';list.append(empty);return;}
     for(const {row,rank} of records) {
       const li=document.createElement('li');li.className='record-row';
-      li.dataset.recordId=String(row.id);li.dataset.name=row.name;li.tabIndex=0;li.title='이 기록의 차트로 이동';
-      li.addEventListener('click',event=>{if(!event.target.closest('button,a,[role=button]'))focusChart(row);});
-      li.addEventListener('keydown',event=>{if(event.target===li&&['Enter',' '].includes(event.key)){event.preventDefault();focusChart(row);}});
+      li.dataset.recordId=String(row.id);li.dataset.name=row.name;if(kind!=='speedrun'){li.tabIndex=0;li.title='이 기록의 차트로 이동';}
+      li.addEventListener('click',event=>{if(kind!=='speedrun'&&!event.target.closest('button,a,[role=button]'))focusChart(row);});
+      li.addEventListener('keydown',event=>{if(kind!=='speedrun'&&event.target===li&&['Enter',' '].includes(event.key)){event.preventDefault();focusChart(row);}});
       const summary=document.createElement('div');summary.className='record-summary';
       const time=document.createElement('span');time.className='record-time';time.textContent=row.gameTime;
       const date=document.createElement('time');date.className='record-date';date.dateTime=row.clearDate;date.textContent=row.clearDate;
@@ -201,7 +212,7 @@
       li.append(summary);list.append(li);
     }
   }
-  renderList('rankList','record');renderList('shortcutList','shortcut');
+  renderList('rankList','record');renderList('shortcutList','shortcut');renderList('speedrunList','speedrun');
   refreshNewRecordBadges();
   const normalized=value=>value.normalize('NFKC').toLocaleLowerCase('ko-KR').replace(/\s+/g,'');
   function searchList(inputId,listId,resultId) {
@@ -215,7 +226,7 @@
     });
     input.addEventListener('keydown',event=>{if(event.key==='Enter'&&matches.length){event.preventDefault();index=(index+1)%matches.length;go();}});
   }
-  searchList('hallSearch','rankList','hallSearchResult');searchList('cupSearch','shortcutList','cupSearchResult');
+  searchList('hallSearch','rankList','hallSearchResult');searchList('cupSearch','shortcutList','cupSearchResult');searchList('runSearch','speedrunList','runSearchResult');
   const trigger=$('chartLeague'),options=$('chartLeagueOptions'),choices=[...options.querySelectorAll('[role=option]')];
   let selectedKind='record';
   function closeLeague(restore=false){options.hidden=true;trigger.setAttribute('aria-expanded','false');if(restore)trigger.focus();}

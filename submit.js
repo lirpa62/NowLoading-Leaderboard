@@ -43,7 +43,7 @@
   }
 
   function syncLeagueRequirements() {
-    const hall = document.querySelector('input[name="kind"]:checked')?.value === "record";
+    const kind=document.querySelector('input[name="kind"]:checked')?.value,hall=kind==='record',speedrun=kind==='speedrun';
     document.getElementById("hasClearBadge").required = hall;
     document.getElementById("hasTrueEndingBadge").required = false;
     for (const id of ["hasClearBadge", "hasTrueEndingBadge", "isRetry"]) {
@@ -55,7 +55,20 @@
     if (hall) document.getElementById("hasClearBadge").checked = true;
     document.getElementById("hallBadgeHint").hidden = !hall;
     document.getElementById("cupBadgeHint").hidden = hall;
+    for(const id of ['completionBadges','retryFlag','casualFlag','timeClipField','badgeClipField','normalEvidenceHint'])document.getElementById(id).hidden=speedrun;
+    for(const id of ['speedrunRules','runEvidenceTimes','runHundredthsField'])document.getElementById(id).hidden=!speedrun;
+    for(const id of ['clipUrl','badgeClipUrl','isCasual'])document.getElementById(id).disabled=speedrun;
+    for(const id of ['runHundredths','vodStart','vodEnd']){const field=document.getElementById(id);field.disabled=!speedrun;field.required=speedrun;}
+    document.getElementById('vodUrl').required=speedrun;
+    document.getElementById('recordTimeLabel').textContent=speedrun?'클리어 시간':'로딩에 쓴 시간';
+    document.getElementById('recordTimeHint').textContent=speedrun?'외부 타이머의 로딩 미니게임 + 본편 전체 시간을 0.01초 단위로 입력합니다.':'게임 결과 화면의 ‘Loading에 쓴 시간’을 입력합니다.';
+    document.getElementById('loadingTimeHelp').hidden=speedrun;
+    document.querySelector('.time-row').classList.toggle('is-speedrun',speedrun);
+    for(const [id,unit] of [['loadingHours','시간'],['loadingMinutes','분'],['loadingSeconds','초']])document.getElementById(id).setAttribute('aria-label',`${speedrun?'클리어 시간':'로딩 시간'}: ${unit}`);
+    if(speedrun){document.getElementById('isCasual').checked=false;document.getElementById('isCasual').setCustomValidity('');}
   }
+  const initialKind=new URLSearchParams(location.search).get('kind');
+  if(['record','shortcut','speedrun'].includes(initialKind))document.querySelector(`input[name=kind][value="${initialKind}"]`).checked=true;
   syncLeagueRequirements();
 
   const help = document.getElementById("loadingTimeHelp"), example = document.getElementById("loadingTimeExample");

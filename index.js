@@ -195,6 +195,7 @@ const CONFIRM_TEXT = {
 
   /** 아이콘 실행. 확인 문구가 정해진 아이콘은 먼저 물어봅니다. */
   async function open(icon) {
+    if(icon.dataset.window==='speedrun'){window.dispatchEvent(new Event('speedrun:open'));return;}
     const href = icon.getAttribute("href");
     if (!href) return;
 

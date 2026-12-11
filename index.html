@@ -101,6 +101,7 @@
         <span class="desktop-icon-img" aria-hidden="true">🔎</span>
         <span class="desktop-icon-label">제출 상태<br />조회</span>
       </a>
+      <a class="desktop-icon" id="iconSpeedrun" href="#speedrun" data-window="speedrun" data-tooltip="스피드런 순위 (더블클릭)"><span class="desktop-icon-img" aria-hidden="true">⏱️</span><span class="desktop-icon-label">스피드런</span></a>
     </div>
 
     <!-- Win95 스타일 대화상자 (전작의 '이용약관 동의' 오마주) -->
@@ -182,9 +183,10 @@
             <span class="w95-group-title">안내</span>
             <p class="notice"><a class="w95-link" href="https://store.steampowered.com/app/4731230/%EB%81%9D%EB%82%98%EC%A7%80%EC%95%8A%EB%8A%94NowLoading/" target="_blank" rel="noopener noreferrer"><strong>끝나지않는NowLoading</strong> ↗</a> 치지직 스트리머 비공식 리더보드입니다. <em>이용약관에 동의하고 싶어</em>의 후속작입니다. (개발: べすとまん)</p>
             <ul class="notice-rules">
-              <li><strong>로딩에 쓴 시간이 짧은 순</strong>으로 순위를 매깁니다. 클리어 날짜는 참고용입니다.</li>
-              <li><strong>두 리그 모두 팔로워 3,000명 이상 · 클래식 모드</strong>가 대상입니다.</li>
+              <li>명예의 전당·풍선컵은 <strong>로딩에 쓴 시간이 짧은 순</strong>으로 순위를 매깁니다. 클리어 날짜는 참고용입니다.</li>
+              <li><strong>세 리그 모두 팔로워 3,000명 이상 · 클래식 모드</strong>가 대상입니다.</li>
               <li>명예의 전당은 <strong>본편 클리어 배지</strong>, 풍선컵은 <strong>풍선 숏컷 사용 · 로딩 클리어 배지</strong>가 필요합니다.</li>
+              <li><strong>스피드런</strong>은 세이브 삭제 후 로딩 미니게임과 본편을 합친 외부 타이머 기록이며, 전체 다시보기를 관리자가 확인합니다.</li>
             </ul>
             <details class="notice-details"><summary>증빙 확인·등재 안내</summary>
               <p class="notice">결과 시간과 배지가 보이는 <strong>클립은 자동 판독</strong>합니다. 다시보기만 있거나 판독이 어려우면 관리자가 확인합니다.</p>
@@ -239,7 +241,7 @@
             <div id="layoutSplitter" class="layout-splitter" role="separator" tabindex="0" aria-label="차트와 명예의 전당 너비 조절" aria-orientation="vertical" aria-valuemin="30" aria-valuemax="70" aria-valuenow="60" data-tooltip="드래그 또는 좌우 방향키로 너비 조절"></div>
             <div class="rank-section">
               <div class="rank-title-wrapper">
-                <h2 class="rank-title">🏆 명예의 전당</h2>
+                <div class="rank-heading"><h2 class="rank-title">🏆 명예의 전당</h2><button type="button" id="openSpeedrun" class="w95-button" data-tooltip="스피드런 순위 창 열기">⏱ 스피드런</button></div>
                 <div class="rank-subtitle">
                   치지직 팔로워 3,000명 이상 · 로딩에 쓴 시간순
                 </div>
@@ -306,6 +308,19 @@
     <dialog id="chartDialog" class="w95-window chart-dialog" aria-labelledby="chartDialogTitle"><div class="w95-titlebar"><span id="chartDialogTitle" class="w95-titlebar-text">차트 크게 보기</span><button type="button" id="closeChartDialog" class="w95-title-btn" aria-label="확대 차트 닫기">✕</button></div><div id="chartDialogBody" class="chart-dialog-body"></div></dialog>
     <dialog id="cupDialog" class="w95-window cup-dialog" aria-labelledby="cupDialogTitle"><div class="w95-titlebar"><span id="cupDialogTitle" class="w95-titlebar-text">풍선컵 크게 보기</span><button type="button" id="closeCupDialog" class="w95-title-btn" aria-label="풍선컵 확대 닫기" data-tooltip="닫기">✕</button></div><div id="cupDialogBody" class="cup-dialog-body"></div></dialog>
     <dialog id="legacyDialog" class="w95-window legacy-dialog" aria-labelledby="legacyDialogTitle"><div class="w95-titlebar"><span id="legacyDialogTitle" class="w95-titlebar-text">동의게임 기록</span><button type="button" id="closeLegacyDialog" class="w95-title-btn" aria-label="동의게임 기록 닫기">✕</button></div><div id="legacyDialogBody" class="w95-window-body" aria-live="polite"></div></dialog>
+    <section id="speedrunWindow" class="w95-window speedrun-window" role="dialog" aria-modal="false" aria-labelledby="speedrunWindowTitle" hidden>
+      <div class="w95-titlebar" id="speedrunDrag" tabindex="0" aria-label="스피드런 창 이동: 드래그 또는 방향키">
+        <span id="speedrunWindowTitle" class="w95-titlebar-text">⏱ 스피드런</span><button type="button" id="closeSpeedrun" class="w95-title-btn" aria-label="스피드런 창 닫기" data-tooltip="닫기">✕</button>
+      </div>
+      <div class="w95-window-body speedrun-window-body">
+        <p class="notice"><strong>로딩 미니게임 + 본편 클리어 시간</strong> · 0.01초 단위 · 치지직 팔로워 3,000명 이상<br />전체 다시보기를 관리자가 확인한 기록입니다. 제목 표시줄로 이동하고 오른쪽 아래를 끌어 크기를 조절할 수 있습니다.</p>
+        <label class="rank-search"><span>스트리머 검색</span><input type="search" id="runSearch" class="w95-input" placeholder="스피드런 닉네임 검색" aria-controls="speedrunList" /></label>
+        <p id="runSearchResult" class="rank-subtitle" role="status" aria-live="polite"></p>
+        <div class="rank-columns"><span>스트리머</span><span>클리어 시간</span><span>클리어 날짜</span></div>
+        <ul id="speedrunList" class="w95-list rank-list"></ul>
+        <a href="submit.html?kind=speedrun" class="w95-button">스피드런 기록 등록</a>
+      </div>
+    </section>
     <script src="data.js"></script>
     <script src="index.js"></script>
     <script src="leaderboard.js"></script>
@@ -315,5 +330,6 @@
     <script src="window-ui.js" defer></script>
     <script src="common-ui.js" defer></script>
     <script src="leaderboard-panels.js" defer></script>
+    <script src="speedrun-window.js" defer></script>
   </body>
 </html>

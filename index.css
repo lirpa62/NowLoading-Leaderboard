@@ -664,3 +664,17 @@ h1.w95-titlebar-text {
 @container app-window (max-width: 920px) { .layout-splitter { display: none; } }
 .cup-dialog-body #sectionShortcut > .section-body { display: flex; flex-direction: column; }
 .cup-dialog-body #shortcutList { flex: 1; max-height: none; min-height: 100px; }
+
+.rank-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.rank-heading .w95-button { font-size: 13px; padding: 4px 8px; }
+.speedrun-window { position: fixed; z-index: 800; left: 10px; top: 70px; width: min(740px,calc(100vw - 16px)); height: min(540px,calc(100dvh - 110px)); min-width: min(360px,calc(100vw - 16px)); min-height: 260px; max-width: calc(100vw - 16px); max-height: calc(100dvh - 60px); resize: both; overflow: hidden; display: flex; flex-direction: column; color: var(--w95-text); }
+.speedrun-window[hidden] { display: none; }
+#speedrunDrag { cursor: move; touch-action: none; user-select: none; flex: 0 0 auto; }
+#speedrunDrag:focus-visible { outline: 1px dotted #fff; outline-offset: -4px; }
+.speedrun-window-body { display: flex; flex-direction: column; flex: 1; min-height: 0; padding: 10px; gap: 6px; }
+.speedrun-window .notice { font-size: 13px; line-height: 1.45; margin: 0; }
+.speedrun-window .rank-list { flex: 1; max-height: none; min-height: 65px; }
+.speedrun-window .record-row { cursor: default; }
+.record-menu { z-index: 1200; }
+.record-identity { flex-wrap: wrap; }
+.record-achievements { flex-wrap: wrap; max-width: 100%; }
