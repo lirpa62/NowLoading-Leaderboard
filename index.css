@@ -393,6 +393,8 @@ h1.w95-titlebar-text {
 .legacy-neighbor-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .legacy-neighbor-rank { font-weight: bold; }
 .legacy-neighbor-time { grid-column: 1/-1; font-size: 13px; }
+.legacy-neighbor-clip { grid-column: 1/-1; justify-self: start; margin-top: 3px; min-width: 0; min-height: 24px; padding: 2px 6px; font-size: 12px; line-height: 1.2; }
+.legacy-neighbor-clip:active:not(:disabled) { padding: 3px 5px 1px 7px; }
 .legacy-neighbor-empty { color: #555; font-size: 13px; }
 @container legacy-window (max-width: 780px) { .legacy-record { grid-template-columns: minmax(0,1fr); } }
 @container legacy-standing (max-width: 420px) {
@@ -400,6 +402,7 @@ h1.w95-titlebar-text {
   .legacy-neighbor { display: grid; grid-template-columns: 50px minmax(0,1fr); align-items: center; gap: 6px; }
   .legacy-neighbor-label { margin: 0; }
   .legacy-neighbor-time { grid-column: 2; }
+  .legacy-neighbor-clip { grid-column: 2; }
 }
 
 /* 섹션 제목을 작은 타이틀바처럼 */

@@ -69,7 +69,11 @@
       if(href){name.classList.add('w95-link');name.href=href;name.target='_blank';name.rel='noopener noreferrer';}
       const color=readableColor(person.color);if(color)name.style.color=color;
       const time=document.createElement('span');time.className='legacy-neighbor-time';time.textContent=person.time;
-      line.append(position,name,time);item.append(line);list.append(item);
+      const clipHref=safeLink(person.clipUrl),clip=document.createElement(clipHref?'a':'button');clip.className='w95-button legacy-neighbor-clip';clip.textContent='클립 보기';
+      clip.setAttribute('aria-label',`${person.name} · 이 기록의 클립 보기`);
+      if(clipHref){clip.href=clipHref;clip.target='_blank';clip.rel='noopener noreferrer';}
+      else{clip.type='button';clip.disabled=true;clip.dataset.tooltip='이 기록에 등록된 클립이 없습니다.';}
+      line.append(position,name,time,clip);item.append(line);list.append(item);
     }
     aside.append(list);return aside;
   }
