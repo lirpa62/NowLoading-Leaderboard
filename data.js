@@ -101,6 +101,26 @@ globalThis.NOWLOADING_RECORDS = [
     "automatic": false
   },
   {
+    "id": 9,
+    "name": "큐베 CuVee",
+    "channelId": "26ae7850ad5b6b09ca864d482dc7fa50",
+    "channelUrl": "https://chzzk.naver.com/26ae7850ad5b6b09ca864d482dc7fa50",
+    "kind": "record",
+    "seconds": 14525,
+    "gameTime": "4:02:05",
+    "clearDate": "2026-12-11",
+    "listedAt": "2026-12-11T11:56:20.216Z",
+    "color": "#CFB887",
+    "hasClearBadge": true,
+    "hasTrueEndingBadge": false,
+    "channelImageUrl": "https://nng-phinf.pstatic.net/MjAyMzEyMTlfMTQ1/MDAxNzAyOTg5NDExMjI3.ZtBTqxhtGpbSlhO3yb_fybC7D4rd5uf5Ia2Yu5R3Gmgg.4HOcxkk47iqx6DhNHhPStudkjMpc6Vv13g-kBkE3eEEg.PNG/1.png",
+    "isRetry": false,
+    "clipUrl": "https://chzzk.naver.com/clips/sCozwo2Ill",
+    "badgeClipUrl": "",
+    "vodUrl": "",
+    "automatic": false
+  },
+  {
     "id": 3,
     "name": "풍월량",
     "channelId": "7ce8032370ac5121dcabce7bad375ced",
