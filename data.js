@@ -281,6 +281,26 @@ globalThis.NOWLOADING_RECORDS = [
     "automatic": false
   },
   {
+    "id": 17,
+    "name": "김도의 취미방송",
+    "channelId": "17aa057a8248b53affe30512a91481f5",
+    "channelUrl": "https://chzzk.naver.com/17aa057a8248b53affe30512a91481f5",
+    "kind": "record",
+    "seconds": 28597,
+    "gameTime": "7:56:37",
+    "clearDate": "2026-12-12",
+    "listedAt": "2026-12-11T16:56:33.885Z",
+    "color": "#000000",
+    "hasClearBadge": true,
+    "hasTrueEndingBadge": false,
+    "channelImageUrl": "https://nng-phinf.pstatic.net/MjAyNTA4MjBfODQg/MDAxNzU1NjE3MjU4NjU2.6ILkpvNLMCDCvcv7tZbKhSxvxMZtNQIBC5M7cVcn_3wg.YZyznLwQ3GDUh73TSEtyvAeNnxeMCEy2vdu8uZAcH7Ag.PNG/profile1.png",
+    "isRetry": false,
+    "clipUrl": "https://chzzk.naver.com/clips/9ltK6Rq6eE",
+    "badgeClipUrl": "",
+    "vodUrl": "https://chzzk.naver.com/video/16622681?currentTime=36634",
+    "automatic": false
+  },
+  {
     "id": 4,
     "name": "아리사",
     "channelId": "4de764d9dad3b25602284be6db3ac647",
