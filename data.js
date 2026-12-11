@@ -21,6 +21,26 @@ globalThis.NOWLOADING_RECORDS = [
     "automatic": true
   },
   {
+    "id": 7,
+    "name": "유 식혜",
+    "channelId": "6083cd428f4fe0a2c3c806917827e310",
+    "channelUrl": "https://chzzk.naver.com/6083cd428f4fe0a2c3c806917827e310",
+    "kind": "shortcut",
+    "seconds": 3546,
+    "gameTime": "0:59:06",
+    "clearDate": "2026-12-11",
+    "listedAt": "2026-12-11T11:27:20.039Z",
+    "color": "#ffedb5",
+    "hasClearBadge": false,
+    "hasTrueEndingBadge": false,
+    "channelImageUrl": "https://nng-phinf.pstatic.net/MjAyNjEwMDVfMTQ5/MDAxNzkxMTYzOTk5NDAx.Q45ohldmjbnfONN2T-0Flr0aS48Vfm9QvezpveJ25mYg.8HspbBSSjELcbxhrpfPb1HywsLqGzYgugLbzbs-8ZDMg.JPEG/image.jpg",
+    "isRetry": false,
+    "clipUrl": "https://chzzk.naver.com/clips/bsCqnpt7gI",
+    "badgeClipUrl": "",
+    "vodUrl": "",
+    "automatic": false
+  },
+  {
     "id": 6,
     "name": "한동그라미1",
     "channelId": "130c9aaddbe784b39df85925ca384797",
