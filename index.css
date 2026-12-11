@@ -366,11 +366,27 @@ h1.w95-titlebar-text {
 .chart-dialog-body .chart-section { flex: 1; height: 100%; min-height: 0; }
 .chart-dialog-body .chart-canvas-wrap { min-height: 0; }
 .chart-dialog-body .record-chart { height: 100%; max-height: none; }
-.legacy-dialog { width: min(640px,calc(100vw - 24px)); max-height: calc(100dvh - 70px); color: var(--w95-text); }
+.legacy-dialog { width: min(940px,calc(100vw - 24px)); max-height: calc(100dvh - 70px); color: var(--w95-text); container: legacy-window / inline-size; }
 .legacy-dialog > .w95-window-body { max-height: calc(100dvh - 120px); overflow-y: auto; }
-.legacy-record { padding: 10px; margin: 8px 0; border: 2px inset white; background: #dfdfdf; }
+.legacy-record { display: grid; grid-template-columns: minmax(0,1fr) minmax(270px,1fr); gap: 14px; align-items: start; padding: 10px; margin: 8px 0; border: 2px inset white; background: #dfdfdf; }
 .legacy-record h3 { margin: 0 0 8px; font-size: 15px; }
 .legacy-record p { margin: 4px 0; }
+.legacy-record-details { min-width: 0; overflow-wrap: anywhere; }
+.legacy-ranking { min-width: 0; padding: 9px; border: 2px inset #fff; background: var(--w95-face); }
+.legacy-ranking h4 { margin: 0; font-size: 15px; }
+.legacy-place strong { font-size: 22px; color: var(--w95-title-1); }
+.legacy-place-total, .legacy-record-note { font-size: 13px; color: #444; }
+.legacy-neighbors { display: grid; gap: 6px; list-style: none; margin: 9px 0 0; padding: 0; }
+.legacy-neighbor { min-width: 0; padding: 6px; border: 1px solid #aaa; background: #eee; }
+.legacy-neighbor.is-self { border-color: var(--w95-title-1); background: #e5ecff; }
+.legacy-neighbor-label { display: block; color: #444; font-size: 13px; margin-bottom: 2px; }
+.legacy-neighbor.is-self .legacy-neighbor-label { color: var(--w95-title-1); font-weight: bold; }
+.legacy-neighbor-main { display: grid; grid-template-columns: 44px minmax(0,1fr); gap: 2px 6px; align-items: baseline; }
+.legacy-neighbor-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.legacy-neighbor-rank { font-weight: bold; }
+.legacy-neighbor-time { grid-column: 2; font-size: 13px; }
+.legacy-neighbor-empty { color: #555; font-size: 13px; }
+@container legacy-window (max-width: 680px) { .legacy-record { grid-template-columns: minmax(0,1fr); } }
 
 /* 섹션 제목을 작은 타이틀바처럼 */
 .section-title {

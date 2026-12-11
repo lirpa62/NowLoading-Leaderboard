@@ -29,6 +29,31 @@
     if(!legacyIndexPromise||Date.now()-legacyIndexAt>60000){legacyIndexAt=Date.now();legacyIndexPromise=legacyRequest('').catch(()=>{legacyIndexPromise=null;return {channels:[]};});}
     return legacyIndexPromise;
   }
+  function legacyStanding(record) {
+    const aside=document.createElement('aside');aside.className='legacy-ranking';
+    const heading=document.createElement('h4'),ranking=record.ranking;heading.textContent=`${ranking?.league || record.label} 순위`;aside.append(heading);
+    if(!ranking||!Number.isInteger(ranking.rank)||!ranking.current){const p=document.createElement('p');p.className='hint';p.textContent='이 기록의 순위 정보를 확인할 수 없습니다.';aside.append(p);return aside;}
+    const summary=document.createElement('p');summary.className='legacy-place';
+    const rank=document.createElement('strong');rank.textContent=`${ranking.rank}위`;
+    const total=document.createElement('span');total.className='legacy-place-total';total.textContent=` / 전체 ${ranking.total}명`;summary.append(rank,total);aside.append(summary);
+    const metric=document.createElement('p');metric.className='hint';metric.textContent=ranking.metric==='game'?'클리어 회차 시간 기준':'본게임 + 약관 합산 시간 기준';aside.append(metric);
+    if(ranking.currentRecord===false){const note=document.createElement('p');note.className='legacy-record-note';note.textContent='현재 최고 기록의 순위입니다.';aside.append(note);}
+    const list=document.createElement('ol');list.className='legacy-neighbors';list.setAttribute('aria-label',`${ranking.league} 앞뒤 스트리머`);
+    for(const [key,label] of [['previous','바로 앞'],['current','본인'],['next','바로 뒤']]) {
+      const person=ranking[key],item=document.createElement('li');item.className='legacy-neighbor';item.dataset.position=key;
+      const caption=document.createElement('span');caption.className='legacy-neighbor-label';caption.textContent=label;item.append(caption);
+      if(!person){item.classList.add('legacy-neighbor-empty');const text=document.createElement('span');text.textContent=key==='previous'?'첫 번째 기록입니다.':'마지막 기록입니다.';item.append(text);list.append(item);continue;}
+      if(key==='current'){item.classList.add('is-self');item.setAttribute('aria-current','true');}
+      const line=document.createElement('div');line.className='legacy-neighbor-main';
+      const position=document.createElement('span');position.className='legacy-neighbor-rank';position.textContent=`${person.rank}위`;
+      const href=safeLink(person.channelUrl),name=document.createElement(href?'a':'span');name.className='legacy-neighbor-name';name.textContent=person.name;name.dataset.tooltip=href?`${person.name} · 채널로 가기`:person.name;
+      if(href){name.classList.add('w95-link');name.href=href;name.target='_blank';name.rel='noopener noreferrer';}
+      const color=readableColor(person.color);if(color)name.style.color=color;
+      const time=document.createElement('span');time.className='legacy-neighbor-time';time.textContent=person.time;
+      line.append(position,name,time);item.append(line);list.append(item);
+    }
+    aside.append(list);return aside;
+  }
   async function showLegacy(row) {
     closeMenu(true);const version=++legacyVersion,dialog=$('legacyDialog'),body=$('legacyDialogBody'),id=channelId(row);
     $('legacyDialogTitle').textContent=`${row.name} · 동의게임 기록`;body.textContent='이용약관에 동의하고 싶어 기록을 불러오고 있습니다…';dialog.showModal();
@@ -39,15 +64,17 @@
       if(!records.length){body.textContent='이 채널의 동의게임 기록이 없습니다.';return;}
       for(const record of records) {
         const card=document.createElement('article');card.className='legacy-record';
+        const details=document.createElement('div');details.className='legacy-record-details';
         const heading=document.createElement('h3');heading.textContent=record.label;
         const name=document.createElement('p');name.textContent=`등록 이름: ${record.name}`;
-        const time=document.createElement('p');time.textContent=`클리어 회차 시간: ${record.gameTime}`;card.append(heading,name,time);
-        if(record.tosTime){const p=document.createElement('p');p.textContent=`약관과 마주한 시간: ${record.tosTime}`;card.append(p);}
+        const time=document.createElement('p');time.textContent=`클리어 회차 시간: ${record.gameTime}`;details.append(heading,name,time);
+        if(record.tosTime){const p=document.createElement('p');p.textContent=`약관과 마주한 시간: ${record.tosTime}`;details.append(p);}
+        if(record.ranking?.currentRecord===false){const note=document.createElement('p');note.className='legacy-record-note';note.textContent='이전 스피드런 기록';details.append(note);}
         const links=document.createElement('div');links.className='btn-row';
         for(const [key,label] of [['channelUrl','채널'],['clipUrl','클립 보기'],['vodUrl','다시보기']]){
           const href=safeLink(record[key]);if(!href)continue;const a=document.createElement('a');a.className='w95-button';a.href=href;a.target='_blank';a.rel='noopener noreferrer';a.textContent=label;links.append(a);
         }
-        card.append(links);body.append(card);
+        details.append(links);card.append(details,legacyStanding(record));body.append(card);
       }
     }catch(error){if(version===legacyVersion&&dialog.open)body.textContent=error.message;}
   }
