@@ -245,7 +245,7 @@ h1.w95-titlebar-text {
 
 .rank-columns {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 104px 84px;
+  grid-template-columns: minmax(0, 1fr) var(--record-time-column, 104px) 84px;
   gap: 8px;
   padding: 5px 8px;
   border: 1px solid var(--w95-shadow);
@@ -255,7 +255,7 @@ h1.w95-titlebar-text {
 
 .record-summary {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 104px 84px;
+  grid-template-columns: minmax(0, 1fr) var(--record-time-column, 104px) 84px;
   gap: 8px;
   align-items: center;
   font-size: 15px;
@@ -274,6 +274,10 @@ h1.w95-titlebar-text {
 .achievement-badge { display: block; width: 22px; height: 22px; image-rendering: pixelated; }
 .ending-badge { line-height: 1; text-decoration: none; }
 .record-time, .record-date, .chart-time { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.rank-section { --record-time-column: max-content; --record-time-align: right; }
+.record-time, .rank-columns > span:nth-child(2) { text-align: var(--record-time-align, left); }
+#rankList .record-identity { flex-wrap: nowrap; }
+#rankList .record-achievements { max-width: max(48px, calc(100% - 90px)); }
 .rank-section, #sectionShortcut > .section-body { container: records-panel / inline-size; }
 .chart-section { container: chart-panel / inline-size; }
 @container records-panel (max-width: 400px) {
@@ -283,6 +287,7 @@ h1.w95-titlebar-text {
   .rank-columns { grid-template-columns: 1fr 1fr; }
   .rank-columns span:first-child { grid-column: 1/-1; }
   .rank-columns span:last-child { text-align: right; }
+  .record-time, .rank-columns > span:nth-child(2) { text-align: left; }
 }
 @container chart-panel (max-width: 400px) {
   .chart-record { grid-template-columns: minmax(0,1fr); }
@@ -322,6 +327,7 @@ h1.w95-titlebar-text {
   .rank-columns { grid-template-columns: 1fr 1fr; }
   .rank-columns span:first-child { grid-column: 1/-1; }
   .rank-columns span:last-child { text-align: right; }
+  .record-time, .rank-columns > span:nth-child(2) { text-align: left; }
 }
 
 .empty-row {
