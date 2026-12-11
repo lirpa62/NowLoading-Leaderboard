@@ -240,6 +240,11 @@
       const time=document.createElement('span');time.className='chart-time';time.textContent=row.gameTime;
       const track=document.createElement('div');track.className='chart-track';track.setAttribute('aria-hidden','true');
       const bar=document.createElement('div');bar.className='chart-bar';bar.style.width=`${100*row.seconds/maximum}%`;if(/^#[a-f0-9]{3}(?:[a-f0-9]{3})?$/i.test(row.color))bar.style.backgroundColor=row.color;
+      if(!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        bar.classList.add('is-filling');
+        const finish=()=>bar.classList.remove('is-filling');
+        bar.addEventListener('animationend',finish,{once:true});bar.addEventListener('animationcancel',finish,{once:true});
+      }
       track.append(bar);item.append(identity(row,rank),time,track);list.append(item);
     }
     wrap.replaceChildren(list);
@@ -257,8 +262,9 @@
   trigger.addEventListener('click',()=>options.hidden?openLeague():closeLeague(true));
   trigger.addEventListener('keydown',event=>{if(['ArrowDown','ArrowUp'].includes(event.key)){event.preventDefault();openLeague();}});
   choices.forEach(option=>option.addEventListener('click',()=>{
+    const changed=selectedKind!==option.dataset.kind;
     selectedKind=option.dataset.kind;$('chartLeagueValue').textContent=option.textContent;
-    choices.forEach(choice=>choice.setAttribute('aria-selected',String(choice===option)));closeLeague(true);chart();
+    choices.forEach(choice=>choice.setAttribute('aria-selected',String(choice===option)));closeLeague(true);if(changed)chart();
   }));
   options.addEventListener('keydown',event=>{
     const index=choices.indexOf(document.activeElement);

@@ -291,7 +291,10 @@ h1.w95-titlebar-text {
 .chart-record { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 7px 12px; margin-bottom: 18px; }
 .chart-record:last-child { margin-bottom: 0; }
 .chart-track { grid-column: 1/-1; height: 18px; background: #eee; border: 1px solid #aaa; }
-.chart-bar { height: 100%; min-width: 2px; background: var(--w95-title-1); box-shadow: inset 1px 1px #ffffff66, inset -1px -1px #0004; }
+.chart-bar { height: 100%; min-width: 2px; background: var(--w95-title-1); box-shadow: inset 1px 1px #ffffff66, inset -1px -1px #0004; transform-origin: left center; }
+.chart-bar.is-filling { animation: chart-bar-fill 0.6s steps(12, end) both; }
+@keyframes chart-bar-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@media (prefers-reduced-motion: reduce) { .chart-bar.is-filling { animation: none; } }
 .w95-menu { padding: 3px; margin: 0; list-style: none; background: var(--w95-face); border: 2px solid; border-color: var(--w95-light) var(--w95-dark) var(--w95-dark) var(--w95-light); box-shadow: inset 1px 1px var(--w95-hilight), inset -1px -1px var(--w95-shadow), 2px 2px #0006; }
 .w95-menu[hidden] { display: none; }
 .league-select { position: relative; }
@@ -368,15 +371,18 @@ h1.w95-titlebar-text {
 .chart-dialog-body .record-chart { height: 100%; max-height: none; }
 .legacy-dialog { width: min(940px,calc(100vw - 24px)); max-height: calc(100dvh - 70px); color: var(--w95-text); container: legacy-window / inline-size; }
 .legacy-dialog > .w95-window-body { max-height: calc(100dvh - 120px); overflow-y: auto; }
-.legacy-record { display: grid; grid-template-columns: minmax(0,1fr) minmax(270px,1fr); gap: 14px; align-items: start; padding: 10px; margin: 8px 0; border: 2px inset white; background: #dfdfdf; }
+.legacy-record { display: grid; grid-template-columns: fit-content(290px) minmax(0,1fr); gap: 12px; align-items: start; padding: 10px; margin: 8px 0; border: 2px inset white; background: #dfdfdf; }
 .legacy-record h3 { margin: 0 0 8px; font-size: 15px; }
 .legacy-record p { margin: 4px 0; }
 .legacy-record-details { min-width: 0; overflow-wrap: anywhere; }
-.legacy-ranking { min-width: 0; padding: 9px; border: 2px inset #fff; background: var(--w95-face); }
-.legacy-ranking h4 { margin: 0; font-size: 15px; }
+.legacy-record-details > .btn-row { margin-bottom: 0; }
+.legacy-ranking { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 4px 8px; min-width: 0; padding: 8px; border: 2px inset #fff; background: var(--w95-face); container: legacy-standing / inline-size; }
+.legacy-ranking h4 { margin: 0; font-size: 15px; align-self: center; }
+.legacy-ranking .legacy-place { margin: 0; text-align: right; }
+.legacy-ranking > .hint, .legacy-ranking > .legacy-record-note { grid-column: 1/-1; margin: 0; }
 .legacy-place strong { font-size: 22px; color: var(--w95-title-1); }
 .legacy-place-total, .legacy-record-note { font-size: 13px; color: #444; }
-.legacy-neighbors { display: grid; gap: 6px; list-style: none; margin: 9px 0 0; padding: 0; }
+.legacy-neighbors { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); grid-column: 1/-1; gap: 6px; list-style: none; margin: 4px 0 0; padding: 0; }
 .legacy-neighbor { min-width: 0; padding: 6px; border: 1px solid #aaa; background: #eee; }
 .legacy-neighbor.is-self { border-color: var(--w95-title-1); background: #e5ecff; }
 .legacy-neighbor-label { display: block; color: #444; font-size: 13px; margin-bottom: 2px; }
@@ -384,9 +390,15 @@ h1.w95-titlebar-text {
 .legacy-neighbor-main { display: grid; grid-template-columns: 44px minmax(0,1fr); gap: 2px 6px; align-items: baseline; }
 .legacy-neighbor-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .legacy-neighbor-rank { font-weight: bold; }
-.legacy-neighbor-time { grid-column: 2; font-size: 13px; }
+.legacy-neighbor-time { grid-column: 1/-1; font-size: 13px; }
 .legacy-neighbor-empty { color: #555; font-size: 13px; }
-@container legacy-window (max-width: 680px) { .legacy-record { grid-template-columns: minmax(0,1fr); } }
+@container legacy-window (max-width: 780px) { .legacy-record { grid-template-columns: minmax(0,1fr); } }
+@container legacy-standing (max-width: 420px) {
+  .legacy-neighbors { grid-template-columns: minmax(0,1fr); }
+  .legacy-neighbor { display: grid; grid-template-columns: 50px minmax(0,1fr); align-items: center; gap: 6px; }
+  .legacy-neighbor-label { margin: 0; }
+  .legacy-neighbor-time { grid-column: 2; }
+}
 
 /* 섹션 제목을 작은 타이틀바처럼 */
 .section-title {
