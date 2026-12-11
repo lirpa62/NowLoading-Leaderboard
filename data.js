@@ -101,6 +101,26 @@ globalThis.NOWLOADING_RECORDS = [
     "automatic": false
   },
   {
+    "id": 14,
+    "name": "마인애플 MinedApple",
+    "channelId": "00cbd24a8442854ac0b0e2d1ef884776",
+    "channelUrl": "https://chzzk.naver.com/00cbd24a8442854ac0b0e2d1ef884776",
+    "kind": "record",
+    "seconds": 8857,
+    "gameTime": "2:27:37",
+    "clearDate": "2026-12-11",
+    "listedAt": "2026-12-11T14:48:12.429Z",
+    "color": "#E62C41",
+    "hasClearBadge": true,
+    "hasTrueEndingBadge": false,
+    "channelImageUrl": "https://nng-phinf.pstatic.net/MjAyMzEyMDZfMjM4/MDAxNzAxODczNTQ4OTQ3.AoO0x97h3fKGEH1Aku83RuuLbv2Om80NUaBlh86GkFwg.0Efu1pzrlAockwjIoZUtqkZCwGAXE1qgEB-XNbdsuQYg.PNG/discord_0001_.png",
+    "isRetry": false,
+    "clipUrl": "https://chzzk.naver.com/clips/MqQqqc1ji8",
+    "badgeClipUrl": "",
+    "vodUrl": "",
+    "automatic": false
+  },
+  {
     "id": 2,
     "name": "송엘",
     "channelId": "79bdf61586c4058789e4c3308b0d6a0c",
