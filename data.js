@@ -61,6 +61,26 @@ globalThis.NOWLOADING_RECORDS = [
     "automatic": false
   },
   {
+    "id": 11,
+    "name": "레밀리아",
+    "channelId": "5ccef23c1d97d62b2b49457e9942e7e9",
+    "channelUrl": "https://chzzk.naver.com/5ccef23c1d97d62b2b49457e9942e7e9",
+    "kind": "record",
+    "seconds": 6426,
+    "gameTime": "1:47:06",
+    "clearDate": "2026-12-11",
+    "listedAt": "2026-12-11T14:43:42.422Z",
+    "color": "#FF0000",
+    "hasClearBadge": true,
+    "hasTrueEndingBadge": false,
+    "channelImageUrl": "https://nng-phinf.pstatic.net/MjAyMzEyMjlfMjYx/MDAxNzAzODM5MTA5MzYy.j_JOo_bIyRFvcyunR1M7syiTqvk12YVb13B-am5mGr8g.JNkyPb1HK7GOY5R7yyDaDFImclJK8glGcAlDh_FENmQg.PNG/3.png",
+    "isRetry": false,
+    "clipUrl": "https://chzzk.naver.com/clips/ugROdyRImq",
+    "badgeClipUrl": "",
+    "vodUrl": "",
+    "automatic": false
+  },
+  {
     "id": 1,
     "name": "서논",
     "channelId": "acb6aedb439d58a73480f01f4b2456c7",
