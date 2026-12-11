@@ -2,6 +2,25 @@
 (() => {
   const rows=(globalThis.NOWLOADING_RECORDS || []).filter(row=>['record','shortcut'].includes(row.kind)&&Number.isFinite(row.seconds));
   const $=id=>document.getElementById(id);
+  const NEW_RECORD_MS=24*60*60*1000,newRecordBadges=new Map();
+  let newRecordTimer;
+  function recordProfile(row,showNew) {
+    const image=avatar(row);
+    const listedAt=typeof row.listedAt==='string'?Date.parse(row.listedAt):NaN,now=Date.now(),expires=listedAt+NEW_RECORD_MS;
+    if(!showNew||!Number.isFinite(listedAt)||now<listedAt||now>=expires)return image;
+    const wrap=document.createElement('span');wrap.className='record-avatar-wrap';
+    const badge=document.createElement('span');badge.className='new-record-badge';badge.textContent='NEW';badge.setAttribute('aria-label','새로 등재된 기록');
+    wrap.append(image,badge);newRecordBadges.set(badge,expires);return wrap;
+  }
+  function refreshNewRecordBadges() {
+    clearTimeout(newRecordTimer);let next=Infinity;const now=Date.now();
+    for(const [badge,expires] of newRecordBadges) {
+      if(!badge.isConnected||now>=expires){badge.remove();newRecordBadges.delete(badge);}else next=Math.min(next,expires);
+    }
+    if(Number.isFinite(next))newRecordTimer=setTimeout(refreshNewRecordBadges,Math.max(1,next-now));
+  }
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshNewRecordBadges();});
+  window.addEventListener('pageshow',refreshNewRecordBadges);
   function readableColor(value) {
     if(!/^#[a-f0-9]{3}(?:[a-f0-9]{3})?$/i.test(value))return '';
     const hex=value.slice(1),rgb=(hex.length===3?hex.split('').map(c=>c+c).join(''):hex).match(/../g).map(v=>parseInt(v,16));
@@ -136,11 +155,11 @@
     });
     if(focus)enabled()[0]?.focus();
   }
-  function identity(row,rank) {
+  function identity(row,rank,showNew=false) {
     const wrap=document.createElement('div');wrap.className='record-identity';
     const marker=document.createElement('span');marker.className='rank-mark';marker.setAttribute('aria-label',`${rank}위`);if(rank<=3){const medal=document.createElement('img');medal.src=`medal-${rank}.svg`;medal.alt='';medal.width=24;medal.height=28;marker.append(medal);}else{marker.classList.add('is-number');marker.textContent=`${rank}.`;}
     const name=document.createElement('button');name.type='button';name.className='record-name';name.setAttribute('aria-haspopup','menu');name.setAttribute('aria-expanded','false');name.setAttribute('aria-controls','recordMenu');name.title=`${row.name} 기록 메뉴`;
-    const image=avatar(row);
+    const image=recordProfile(row,showNew);
     const text=document.createElement('span');text.className='record-name-text';text.textContent=row.name;
     if(/^#[a-f0-9]{3}(?:[a-f0-9]{3})?$/i.test(row.color))text.style.color=readableColor(row.color);
     name.append(image,text);name.addEventListener('click',()=>openMenu(name,row));
@@ -174,11 +193,12 @@
       const summary=document.createElement('div');summary.className='record-summary';
       const time=document.createElement('span');time.className='record-time';time.textContent=row.gameTime;
       const date=document.createElement('time');date.className='record-date';date.dateTime=row.clearDate;date.textContent=row.clearDate;
-      summary.append(identity(row,rank),time,date);
+      summary.append(identity(row,rank,true),time,date);
       li.append(summary);list.append(li);
     }
   }
   renderList('rankList','record');renderList('shortcutList','shortcut');
+  refreshNewRecordBadges();
   const normalized=value=>value.normalize('NFKC').toLocaleLowerCase('ko-KR').replace(/\s+/g,'');
   function searchList(inputId,listId,resultId) {
     const input=$(inputId),list=$(listId);let matches=[],index=0;

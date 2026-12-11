@@ -268,6 +268,8 @@ h1.w95-titlebar-text {
 .record-name:focus-visible { outline: 1px dotted currentColor; outline-offset: 2px; }
 .record-name-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; font-weight: bold; }
 .record-avatar { flex: 0 0 28px; width: 28px; height: 28px; object-fit: cover; border: 2px solid; border-color: var(--w95-shadow) var(--w95-light) var(--w95-light) var(--w95-shadow); background: var(--w95-face); }
+.record-avatar-wrap { position: relative; display: inline-flex; flex: 0 0 28px; width: 28px; height: 28px; }
+.new-record-badge { position: absolute; z-index: 1; top: -3px; left: -7px; transform: rotate(-25deg); padding: 0 2px; border: 1px solid; border-color: #ffd4d4 #640010 #640010 #ffd4d4; background: #b4001b; color: #fff; box-shadow: 1px 1px 0 #0007; font-size: 9px; font-weight: bold; line-height: 11px; letter-spacing: .2px; white-space: nowrap; }
 .record-achievements { display: inline-flex; align-items: center; gap: 4px; flex: 0 0 auto; }
 .achievement-badge { display: block; width: 22px; height: 22px; image-rendering: pixelated; }
 .ending-badge { line-height: 1; text-decoration: none; }
