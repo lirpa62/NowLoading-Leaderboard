@@ -56,5 +56,24 @@ globalThis.NOWLOADING_RECORDS = [
     "badgeClipUrl": "",
     "vodUrl": "",
     "automatic": false
+  },
+  {
+    "id": 4,
+    "name": "아리사",
+    "channelId": "4de764d9dad3b25602284be6db3ac647",
+    "channelUrl": "https://chzzk.naver.com/4de764d9dad3b25602284be6db3ac647",
+    "kind": "record",
+    "seconds": 37553,
+    "gameTime": "10:25:53",
+    "clearDate": "2026-12-11",
+    "color": "#9f8dd2",
+    "hasClearBadge": true,
+    "hasTrueEndingBadge": false,
+    "channelImageUrl": "https://nng-phinf.pstatic.net/MjAyNjA4MTlfMjg5/MDAxNzg3MTM0NzU2NTM1.ukSFxp8sV2EK4wBYxdpu4m0lyjgH0oVvd_5NvTVV8bog.JsEe4Fx89n6Y_M9ufigIOzUpfsW5xA0XWJPN49CPsVgg.PNG/image.png",
+    "isRetry": false,
+    "clipUrl": "https://chzzk.naver.com/clips/pIFXNvZNBC",
+    "badgeClipUrl": "",
+    "vodUrl": "",
+    "automatic": false
   }
 ];
