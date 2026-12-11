@@ -150,6 +150,7 @@
     if(row.kind==='shortcut') {
       badges.append(achievement('badge-balloon.svg','풍선 숏컷 사용 배지'));
     }else{
+      if(row.isRetry)badges.append(achievement('badge-balloon.svg','풍선 숏컷 사용 배지 · 노풍선 재도전'));
       if(row.hasClearBadge)badges.append(achievement('badge-clear.svg','본편 클리어 배지'));
       if(row.hasTrueEndingBadge)badges.append(spoiler());
     }
@@ -174,10 +175,7 @@
       const time=document.createElement('span');time.className='record-time';time.textContent=row.gameTime;
       const date=document.createElement('time');date.className='record-date';date.dateTime=row.clearDate;date.textContent=row.clearDate;
       summary.append(identity(row,rank),time,date);
-      const meta=document.createElement('div');meta.className='record-meta';
-      if(row.isRetry){const retry=document.createElement('span');retry.textContent='노풍선 재도전';meta.append(retry);}
-      if(row.automatic){const automatic=document.createElement('span');automatic.textContent='자동 등재';meta.append(automatic);}
-      li.append(summary,meta);list.append(li);
+      li.append(summary);list.append(li);
     }
   }
   renderList('rankList','record');renderList('shortcutList','shortcut');
