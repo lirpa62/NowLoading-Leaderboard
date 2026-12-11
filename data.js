@@ -1,6 +1,34 @@
 // Generated from reviewed NowLoading submissions.
 globalThis.NOWLOADING_RECORDS = [
   {
+    "id": 20,
+    "name": "송엘",
+    "channelId": "79bdf61586c4058789e4c3308b0d6a0c",
+    "channelUrl": "https://chzzk.naver.com/79bdf61586c4058789e4c3308b0d6a0c",
+    "kind": "speedrun",
+    "seconds": 1196.45,
+    "centiseconds": 119645,
+    "vodStart": "0:00:00.00",
+    "vodEnd": "0:19:57.00",
+    "gameTime": "0:19:56.45",
+    "clearDate": "2026-12-12",
+    "listedAt": "2026-12-11T18:48:47.425Z",
+    "color": "#FEB239",
+    "hasClearBadge": true,
+    "hasTrueEndingBadge": false,
+    "channelImageUrl": "https://nng-phinf.pstatic.net/MjAyNTEyMjZfMjUx/MDAxNzY2Njc2ODU3NDc0.Y5pJe04tG4AAkv5QdRcHGJFaszRFL2oEBtkiZsMlK2og.mEhlBcyZp3SMT_iAOPxvZAOtG1zPxTGfvxKz3gN4AEMg.PNG/image.png",
+    "isRetry": false,
+    "clipUrl": "",
+    "badgeClipUrl": "",
+    "vodUrl": "https://www.youtube.com/watch?v=_0knILNWqHU",
+    "automatic": false,
+    "firstClear": false,
+    "firstEnding": false,
+    "hasSpeedrun": true,
+    "firstSpeedrun": true,
+    "speedrunTime": "0:19:56.45"
+  },
+  {
     "id": 5,
     "name": "서논",
     "channelId": "acb6aedb439d58a73480f01f4b2456c7",
@@ -165,8 +193,9 @@ globalThis.NOWLOADING_RECORDS = [
     "automatic": false,
     "firstClear": false,
     "firstEnding": false,
-    "hasSpeedrun": false,
-    "firstSpeedrun": false
+    "hasSpeedrun": true,
+    "firstSpeedrun": true,
+    "speedrunTime": "0:19:56.45"
   },
   {
     "id": 13,
