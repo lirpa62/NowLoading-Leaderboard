@@ -121,6 +121,26 @@ globalThis.NOWLOADING_RECORDS = [
     "automatic": false
   },
   {
+    "id": 13,
+    "name": "김돌돌",
+    "channelId": "988f20a316ea027d844792057af8ce73",
+    "channelUrl": "https://chzzk.naver.com/988f20a316ea027d844792057af8ce73",
+    "kind": "record",
+    "seconds": 11525,
+    "gameTime": "3:12:05",
+    "clearDate": "2026-12-11",
+    "listedAt": "2026-12-11T14:47:42.429Z",
+    "color": "#940A0A",
+    "hasClearBadge": true,
+    "hasTrueEndingBadge": false,
+    "channelImageUrl": "https://nng-phinf.pstatic.net/MjAyNjEwMjlfMTQ3/MDAxNzkzMjE2MTIwNTAw.bNK_N5QwG_UmxZAeG5k8igbli8CUWMTJia7s9HyJYw0g.TBWGXXsUCK4eWtmmc0HjagTwdlW91AAERwgHdlgTqW8g.PNG/image.png",
+    "isRetry": false,
+    "clipUrl": "https://chzzk.naver.com/clips/KWys6g0Jec",
+    "badgeClipUrl": "",
+    "vodUrl": "",
+    "automatic": false
+  },
+  {
     "id": 9,
     "name": "큐베 CuVee",
     "channelId": "26ae7850ad5b6b09ca864d482dc7fa50",
