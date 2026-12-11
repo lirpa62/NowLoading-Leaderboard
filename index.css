@@ -164,8 +164,9 @@ h1.w95-titlebar-text {
 }
 
 .chart-hint {
-  font-size: 13px;
-  color: #333;
+  font-size: 15px;
+  font-weight: bold;
+  color: var(--w95-title-1);
 }
 
 .chart-select-label {
@@ -177,6 +178,8 @@ h1.w95-titlebar-text {
   font-size: 15px;
 }
 .chart-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 0 0 8px; }
+.chart-scope { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 6px; font-size: 13px; }
+.chart-scope-count { display: inline-block; padding: 2px 7px; white-space: nowrap; }
 .chart-stats { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 6px; margin: 0 0 8px; }
 .chart-stats > div { padding: 5px 8px; border: 1px inset #fff; background: #dfdfdf; }
 .chart-stats dt { font-size: 13px; }

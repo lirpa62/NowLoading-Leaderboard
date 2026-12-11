@@ -297,7 +297,7 @@ fieldset {
 .casual-mode-dialog::backdrop { background: #0003; }
 .casual-mode-dialog p { margin: 8px 0 14px; }
 .casual-mode-dialog .submission-progress { width: 100%; }
-.casual-mode-dialog .mode-timeout { flex: 0 0 auto; margin-left: auto; padding: 0 4px 0 8px; color: #fff; font-size: 13px; font-weight: normal; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.casual-mode-dialog .mode-timeout { flex: 0 0 auto; margin-left: auto; padding: 0 4px 0 8px; color: #fff; font-size: inherit; font-weight: inherit; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 /* 접수 번호 조회 줄 */
 .lookup-row {

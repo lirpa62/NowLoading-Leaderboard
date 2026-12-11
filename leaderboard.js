@@ -175,7 +175,10 @@
     const records=league(selectedKind),wrap=document.querySelector('.chart-canvas-wrap');
     const values=records.map(({row})=>row.seconds);
     const format=value=>{const seconds=Math.round(value);return `${Math.floor(seconds/3600)}:${String(Math.floor(seconds%3600/60)).padStart(2,'0')}:${String(seconds%60).padStart(2,'0')}`;};
-    $('chartScope').textContent=`선택한 리그 전체 ${values.length}명 기준`;
+    const leagueLabel=document.createElement('span'),scopeCount=document.createElement('strong');
+    leagueLabel.textContent=selectedKind==='record'?'명예의 전당':'풍선컵';
+    scopeCount.className='chart-scope-count w95-in';scopeCount.textContent=`전체 ${values.length}명 기준`;
+    $('chartScope').replaceChildren(leagueLabel,' ',scopeCount);
     const sum=values.reduce((a,b)=>a+b,0),average=values.length?sum/values.length:0;
     // 반올림 전 평균을 기준으로 양쪽에서 가장 가까운 기록을 하나씩 고릅니다.
     let lower,upper,exact;
