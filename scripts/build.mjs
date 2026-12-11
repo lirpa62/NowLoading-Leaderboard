@@ -25,6 +25,8 @@ const files = [
   "badge-partner.svg",
   "badge-challenger.svg",
   "badge-clear.svg",
+  "badge-loading.svg",
+  "badge-balloon.svg",
   "badge-ending.svg",
   "badge-proof-main.png",
   "badge-proof-loading.png",

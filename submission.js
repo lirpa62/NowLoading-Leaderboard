@@ -154,7 +154,7 @@
   const stopModeTimers=()=>{clearTimeout(modeTimer);clearInterval(modeCountdown);};
   function showModeMessage() {
     stopModeTimers();const until=Date.now()+5000;
-    const tick=()=>{$('casualModeCountdown').textContent=`${Math.max(1,Math.ceil((until-Date.now())/1000))}초 뒤 자동으로 닫힙니다.`;};
+    const tick=()=>{const seconds=Math.max(0,Math.ceil((until-Date.now())/1000)),timer=$('casualModeCountdown');timer.textContent=`Timeout ${seconds}`;timer.setAttribute('aria-label',`자동 닫힘까지 ${seconds}초`);};
     tick();modeDialog.showModal();
     modeCountdown=setInterval(tick,250);modeTimer=setTimeout(()=>modeDialog.close(),5000);
   }

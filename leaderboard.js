@@ -13,6 +13,9 @@
     const image=document.createElement('img');image.className='record-avatar';image.src=profile(row.channelImageUrl);image.alt='';image.width=28;image.height=28;image.loading='lazy';image.decoding='async';image.referrerPolicy='no-referrer';image.draggable=false;
     image.addEventListener('error',()=>{image.src='profile-placeholder.svg';},{once:true});return image;
   }
+  function achievement(file,label) {
+    const badge=document.createElement('img');badge.className='achievement-badge';badge.src=file;badge.alt=label;badge.dataset.tooltip=label;badge.width=22;badge.height=22;return badge;
+  }
   let activeMenu=null,menuAnchor=null;
   const apiBase=document.querySelector('meta[name="api-base"]')?.content.replace(/\/$/,'') || 'https://agreeee-api.duckdns.org';
   let legacyIndexPromise,legacyIndexAt=0,legacyVersion=0;
@@ -116,10 +119,11 @@
     name.append(image,text);name.addEventListener('click',()=>openMenu(name,row));
     name.addEventListener('keydown',event=>{if(event.key==='ArrowDown'){event.preventDefault();openMenu(name,row,true);}else if(event.key==='Escape')closeMenu(true);});
     const badges=document.createElement('span');badges.className='record-achievements';
+    badges.append(achievement('badge-loading.svg','로딩 클리어 배지'));
     if(row.kind==='shortcut') {
-      const balloon=document.createElement('span');balloon.className='record-balloon';balloon.textContent='🎈';balloon.setAttribute('role','img');balloon.setAttribute('aria-label','풍선 숏컷 사용');balloon.title='풍선 숏컷 사용';badges.append(balloon);
+      badges.append(achievement('badge-balloon.svg','풍선 숏컷 사용 배지'));
     }else{
-      if(row.hasClearBadge){const badge=document.createElement('img');badge.className='achievement-badge';badge.src='badge-clear.svg';badge.alt='본편 클리어';badge.title='본편 클리어 배지';badge.width=22;badge.height=22;badges.append(badge);}
+      if(row.hasClearBadge)badges.append(achievement('badge-clear.svg','본편 클리어 배지'));
       if(row.hasTrueEndingBadge)badges.append(spoiler());
     }
     wrap.append(marker,name,badges);return wrap;
@@ -172,13 +176,29 @@
     const values=records.map(({row})=>row.seconds);
     const format=value=>{const seconds=Math.round(value);return `${Math.floor(seconds/3600)}:${String(Math.floor(seconds%3600/60)).padStart(2,'0')}:${String(seconds%60).padStart(2,'0')}`;};
     $('chartScope').textContent=`선택한 리그 전체 ${values.length}명 기준`;
-    const average=values.length?values.reduce((a,b)=>a+b,0)/values.length:0;
-    function statistic(id,value,people) {
+    const sum=values.reduce((a,b)=>a+b,0),average=values.length?sum/values.length:0;
+    // 반올림 전 평균을 기준으로 양쪽에서 가장 가까운 기록을 하나씩 고릅니다.
+    let lower,upper,exact;
+    for(const {row} of records) {
+      const relative=row.seconds*values.length-sum;
+      if(relative===0){exact=row;break;}
+      if(relative<0&&(!lower||row.seconds>lower.seconds))lower=row;
+      if(relative>0&&!upper)upper=row;
+    }
+    function meanComparison(seconds) {
+      const relative=seconds*values.length-sum;if(relative===0)return '평균과 같은 기록';
+      const difference=Math.abs(relative)/values.length;
+      let duration='1초 미만';
+      if(difference>=1){const tenths=Math.round(difference*10),hours=Math.floor(tenths/36000),minutes=Math.floor(tenths%36000/600),seconds=tenths%600/10;
+        duration=[hours?`${hours}시간`:'',minutes?`${minutes}분`:'',seconds?`${seconds.toLocaleString('ko-KR',{maximumFractionDigits:1})}초`:''].filter(Boolean).join(' ');}
+      return `평균보다 ${duration} ${relative<0?'빠름':'느림'}`;
+    }
+    function statistic(id,value,people,compareMean=false) {
       const target=$(id),time=document.createElement('span'),images=document.createElement('span');time.textContent=values.length?format(value):'—';images.className='stat-avatars';
-      for(const row of people){const person=document.createElement('button');person.type='button';person.className='stat-person';person.dataset.tooltip=`${row.name} · ${row.gameTime}`;person.setAttribute('aria-label',`${row.name} 차트로 이동`);person.append(avatar(row));person.addEventListener('click',()=>focusChart(row));images.append(person);}
+      for(const row of people){const person=document.createElement('button');person.type='button';person.className='stat-person';person.dataset.tooltip=`${row.name} · ${row.gameTime}${compareMean?' · '+meanComparison(row.seconds):''}`;person.setAttribute('aria-label',`${person.dataset.tooltip} · 차트로 이동`);person.append(avatar(row));person.addEventListener('click',()=>focusChart(row));images.append(person);}
       target.replaceChildren(time,images);
     }
-    statistic('chartAverage',average,[...records].sort((a,b)=>Math.abs(a.row.seconds-average)-Math.abs(b.row.seconds-average)||a.row.id-b.row.id).slice(0,2).map(item=>item.row));
+    statistic('chartAverage',average,exact?[exact]:[lower,upper].filter(Boolean),true);
     statistic('chartMinimum',values[0],records.length?[records[0].row]:[]);statistic('chartMaximum',values.at(-1),records.length?[records.at(-1).row]:[]);
     $('chartHint').textContent='로딩에 쓴 시간 비교 · 짧을수록 높은 순위';
     if(!records.length){const p=document.createElement('p');p.className='chart-placeholder';p.textContent='아직 등록된 기록이 없습니다.';wrap.replaceChildren(p);return;}

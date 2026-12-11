@@ -268,8 +268,21 @@ h1.w95-titlebar-text {
 .record-achievements { display: inline-flex; align-items: center; gap: 4px; flex: 0 0 auto; }
 .achievement-badge { display: block; width: 22px; height: 22px; image-rendering: pixelated; }
 .ending-badge { line-height: 1; text-decoration: none; }
-.record-balloon { line-height: 1; font-family: "Apple Color Emoji", "Segoe UI Emoji", sans-serif; }
 .record-time, .record-date, .chart-time { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.rank-section, #sectionShortcut > .section-body { container: records-panel / inline-size; }
+.chart-section { container: chart-panel / inline-size; }
+@container records-panel (max-width: 400px) {
+  .record-summary { grid-template-columns: minmax(0,1fr) auto; gap: 5px 8px; }
+  .record-summary .record-identity { grid-column: 1/-1; }
+  .record-date { text-align: right; }
+  .rank-columns { grid-template-columns: 1fr 1fr; }
+  .rank-columns span:first-child { grid-column: 1/-1; }
+  .rank-columns span:last-child { text-align: right; }
+}
+@container chart-panel (max-width: 400px) {
+  .chart-record { grid-template-columns: minmax(0,1fr); }
+  .chart-time { justify-self: end; }
+}
 .rank-list .record-row { padding: 9px 7px; border-bottom: 1px solid #dfdfdf; }
 .record-chart { width: 100%; max-height: 360px; overflow-y: auto; margin: 0; padding: 14px; list-style: none; }
 .chart-record { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 7px 12px; margin-bottom: 18px; }

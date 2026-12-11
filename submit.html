@@ -225,11 +225,10 @@
     </div>
 
     <dialog id="casualModeDialog" class="w95-window casual-mode-dialog" aria-labelledby="casualModeTitle" aria-describedby="casualModeMessage">
-      <div class="w95-titlebar"><span aria-hidden="true">⏳</span><span id="casualModeTitle" class="w95-titlebar-text">게임 모드 확인</span></div>
+      <div class="w95-titlebar"><span aria-hidden="true">⏳</span><span id="casualModeTitle" class="w95-titlebar-text">게임 모드 확인</span><span id="casualModeCountdown" class="mode-timeout" role="timer" aria-label="자동 닫힘까지 5초">Timeout 5</span></div>
       <div class="w95-window-body">
         <p id="casualModeMessage">캐주얼 모드 기록은 등록할 수 없습니다. 클래식 모드로 진행해 주세요.</p>
         <div class="submission-progress" role="progressbar" aria-label="게임 모드 안내"><div class="w95-progress search-progress"><div class="search-progress-blocks"></div></div></div>
-        <p id="casualModeCountdown" class="hint">5초 뒤 자동으로 닫힙니다.</p>
         <button type="button" id="closeCasualMode" class="w95-button" autofocus>확인</button>
       </div>
     </dialog>
