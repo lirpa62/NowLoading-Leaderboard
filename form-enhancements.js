@@ -9,10 +9,10 @@
   $('clearDate').max=today();
   const total=()=>timeIds.reduce((sum,id,i)=>sum+Number($(id).value||0)*[3600,60,1][i],0);
   function errorText(input) {
-    if(input.disabled)return '';
+    if(input.matches(':disabled'))return '';
     const id=input.id,value=input.value.trim();
     if(id==='streamerName')return value?'':'스트리머 이름을 입력해 주세요.';
-    if(id==='channelUrl')return channelId()?'':'치지직 채널 주소를 확인해 주세요.';
+    if(id==='channelUrl')return input.validity.customError?input.validationMessage:channelId()?'':'치지직 채널 주소를 확인해 주세요.';
     if(id==='color')return !value||/^#[a-f0-9]{6}$/i.test(value)?'':'색상은 #을 포함한 6자리 코드로 입력해 주세요.';
     if(timeIds.includes(id))return total()>0&&input.validity.valid?'':'로딩 시간은 0초보다 큰 정수로 입력해 주세요. 분·초는 0~59입니다.';
     if(id==='clearDate')return value&&value<=today()&&input.validity.valid?'':'클리어 날짜를 오늘 또는 이전 날짜로 입력해 주세요.';
@@ -34,10 +34,12 @@
     return node;
   }
   function paint(input,{force=false,neutral=false}={}) {
-    if(neutral||input.disabled){input.classList.remove('is-invalid','is-valid');input.removeAttribute('aria-invalid');message(input).textContent='';return;}
+    if(neutral||input.matches(':disabled')){input.classList.remove('is-invalid','is-valid');input.removeAttribute('aria-invalid');message(input).textContent='';return;}
     const error=errorText(input),showError=Boolean(error&&(force||touched.has(input.id))&&(force||document.activeElement!==input));
     input.classList.toggle('is-invalid',showError);input.classList.toggle('is-valid',!error&&!!input.value.trim());
-    if(showError)input.setAttribute('aria-invalid','true');else input.removeAttribute('aria-invalid');message(input).textContent=showError?error:'';
+    if(showError)input.setAttribute('aria-invalid','true');else input.removeAttribute('aria-invalid');
+    // 채널 조건 안내는 전용 패널에 표시해 같은 문구와 버튼 위치 변동을 줄입니다.
+    message(input).textContent=showError&&!(input.id==='channelUrl'&&input.validity.customError)?error:'';
   }
   function refreshGroup(input) {const ids=timeIds.includes(input.id)?timeIds:evidenceIds.includes(input.id)?evidenceIds:[input.id];ids.forEach(id=>paint($(id)));}
   fields.forEach(input=>{
@@ -66,6 +68,7 @@
   }
   function updateOwners(){previews.forEach(owner);}
   $('channelUrl').addEventListener('input',()=>{colorVersion++;updateOwners();});
+  document.addEventListener('channel:eligibility',()=>paint($('channelUrl')));
   $('streamerName').addEventListener('input',()=>{colorVersion++;paint($('channelUrl'));updateOwners();});
   for(const id of ['clipUrl','badgeClipUrl']) {
     const input=$(id),box=document.createElement('div');box.className='clip-preview';box.hidden=true;input.after(box);
@@ -87,7 +90,7 @@
     input.addEventListener('blur',()=>{if(input.value.trim()&&!state.evidence){clearTimeout(state.timer);preview(state.version);}});
   }
   form.addEventListener('submit',event=>{
-    const invalid=fields.filter(input=>!input.disabled&&errorText(input));
+    const invalid=fields.filter(input=>!input.matches(':disabled')&&errorText(input));
     if(!invalid.length)return;
     event.preventDefault();event.stopImmediatePropagation();invalid.forEach(input=>{touched.add(input.id);paint(input,{force:true});});
     $('formStatus').textContent=[...new Set(invalid.map(errorText))].join(' ');$('formStatus').classList.add('is-error');invalid[0].scrollIntoView({block:'center',behavior:'auto'});

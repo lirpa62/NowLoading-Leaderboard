@@ -107,8 +107,15 @@
                 id="channelUrl"
                 class="w95-input"
                 placeholder="https://chzzk.naver.com/..."
+                aria-describedby="channelEligibilityMessage"
                 required
               />
+              <div id="channelEligibility" class="channel-eligibility" role="status" aria-live="polite" hidden>
+                <strong id="channelEligibilityTitle"></strong>
+                <p id="channelEligibilityMessage"></p>
+                <div class="w95-progress search-progress" id="channelEligibilityProgress" aria-hidden="true"><div class="search-progress-blocks"></div></div>
+                <button type="button" id="retryChannelEligibility" class="w95-button" hidden>다시 확인</button>
+              </div>
             </div>
             <div class="field">
               <label for="color">스트리머 색상 코드</label>

@@ -255,7 +255,10 @@
 
   function queueSearch() {
     cancel();
-    if (selectedUrl && channelUrl.value === selectedUrl) channelUrl.value = "";
+    if (selectedUrl && channelUrl.value === selectedUrl) {
+      channelUrl.value = "";
+      channelUrl.dispatchEvent(new Event("input", {bubbles:true}));
+    }
     selectedUrl = "";
     selectedChannel = null;
     rows = [];
@@ -318,15 +321,19 @@
   channelUrl.addEventListener("input", () => {
     selectedUrl = "";
     selectedChannel = null;
-    status.textContent = "채널 주소를 직접 입력했습니다. 접수 시 팔로워 기준 확인이 필요합니다.";
+    status.textContent = channelUrl.value.trim() ? "채널 주소의 팔로워 조건을 확인합니다." : "";
   });
+  document.addEventListener("channel:eligibility", event => { if (event.detail.locked) cancel(); });
   document.querySelectorAll('input[name="kind"]').forEach(radio => {
     radio.addEventListener("change", () => {
       syncLeagueRequirements();
       cancel();
       let cleared = false;
       if (selectedChannel && !isEligible(selectedChannel)) {
-        if (channelUrl.value === selectedUrl) channelUrl.value = "";
+        if (channelUrl.value === selectedUrl) {
+          channelUrl.value = "";
+          channelUrl.dispatchEvent(new Event("input", {bubbles:true}));
+        }
         selectedChannel = null;
         selectedUrl = "";
         cleared = true;

@@ -40,6 +40,7 @@
 fieldset[disabled] {
   opacity: 0.55;
 }
+#streamerInfo input:disabled { opacity: .55; cursor: not-allowed; }
 
 fieldset {
   border: 1px solid var(--w95-shadow);
@@ -78,6 +79,18 @@ fieldset {
 .name-search-loading[hidden] {
   display: none;
 }
+
+.channel-eligibility {
+  margin-top: 7px;
+  padding: 9px;
+  background: var(--w95-face);
+  border: 2px inset var(--w95-light);
+}
+.channel-eligibility[hidden], #retryChannelEligibility[hidden] { display: none; }
+.channel-eligibility p { margin: 5px 0 8px; font-size: 13px; line-height: 1.5; }
+.channel-eligibility.is-error { color: #a01919; }
+.channel-eligibility.is-error .search-progress-blocks { animation: none; width: 100%; opacity: .65; }
+.channel-eligibility .w95-button { margin-top: 8px; }
 
 .search-progress {
   height: 16px;
