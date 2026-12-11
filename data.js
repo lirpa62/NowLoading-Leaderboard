@@ -1,6 +1,25 @@
 // Generated from reviewed NowLoading submissions.
 globalThis.NOWLOADING_RECORDS = [
   {
+    "id": 5,
+    "name": "서논",
+    "channelId": "acb6aedb439d58a73480f01f4b2456c7",
+    "channelUrl": "https://chzzk.naver.com/acb6aedb439d58a73480f01f4b2456c7",
+    "kind": "shortcut",
+    "seconds": 2489,
+    "gameTime": "0:41:29",
+    "clearDate": "2026-12-11",
+    "color": "#81643A",
+    "hasClearBadge": false,
+    "hasTrueEndingBadge": false,
+    "channelImageUrl": "https://nng-phinf.pstatic.net/MjAyNTExMDZfOTQg/MDAxNzYyNDA4OTMzNDAw.o_9bQeXxhowq-LmoLSwhPOA2PD5gCzvqwpZ-8cBsWPwg.y-GNE1Ay451QFWy2CzSNz6zToKgzaZV_JdGcBcg5z0wg.PNG/image.png",
+    "isRetry": false,
+    "clipUrl": "https://chzzk.naver.com/clips/mgG6f9OLpd",
+    "badgeClipUrl": "",
+    "vodUrl": "https://chzzk.naver.com/video/16610483?currentTime=13276",
+    "automatic": true
+  },
+  {
     "id": 1,
     "name": "서논",
     "channelId": "acb6aedb439d58a73480f01f4b2456c7",
