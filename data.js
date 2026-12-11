@@ -201,6 +201,26 @@ globalThis.NOWLOADING_RECORDS = [
     "automatic": false
   },
   {
+    "id": 12,
+    "name": "오단밍",
+    "channelId": "f3b204dd3fd6925835ca1848cd4b6d3c",
+    "channelUrl": "https://chzzk.naver.com/f3b204dd3fd6925835ca1848cd4b6d3c",
+    "kind": "record",
+    "seconds": 25948,
+    "gameTime": "7:12:28",
+    "clearDate": "2026-12-11",
+    "listedAt": "2026-12-11T14:47:12.427Z",
+    "color": "#FDA4A6",
+    "hasClearBadge": true,
+    "hasTrueEndingBadge": false,
+    "channelImageUrl": "https://nng-phinf.pstatic.net/MjAyNjAyMjNfMTM1/MDAxNzcxODEyNzM4NjQ5.sltDjUfyZbVG2VRRjkD8rzLErgMAXC3unZZ5hOD290Mg.zaphgyeMZQEYy7A2j_EGTrx8aX6P9uinJqSIa3pdhWog.JPEG/image.jpg",
+    "isRetry": false,
+    "clipUrl": "https://chzzk.naver.com/clips/ZpyfE207yH",
+    "badgeClipUrl": "",
+    "vodUrl": "",
+    "automatic": false
+  },
+  {
     "id": 4,
     "name": "아리사",
     "channelId": "4de764d9dad3b25602284be6db3ac647",
