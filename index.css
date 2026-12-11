@@ -182,7 +182,7 @@ h1.w95-titlebar-text {
 .chart-scope-count { display: inline-block; padding: 2px 7px; white-space: nowrap; }
 .chart-stats { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 6px; margin: 0 0 8px; }
 .chart-stats > div { padding: 5px 8px; border: 1px inset #fff; background: #dfdfdf; }
-.chart-stats dt { font-size: 13px; }
+.chart-stats dt { font-size: 13px; font-weight: bold; }
 .chart-stats dd { margin: 0; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .rank-search { display: grid; gap: 3px; font-size: 13px; margin: 7px 0 3px; }
 .rank-search input { width: 100%; min-width: 0; }
@@ -250,6 +250,7 @@ h1.w95-titlebar-text {
   padding: 5px 8px;
   border: 1px solid var(--w95-shadow);
   font-size: 13px;
+  font-weight: bold;
 }
 
 .record-summary {
@@ -265,7 +266,7 @@ h1.w95-titlebar-text {
 .record-name { display: inline-flex; align-items: center; gap: 7px; min-width: 0; max-width: 100%; padding: 2px; border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; text-align: left; }
 .record-name:hover .record-name-text { text-decoration: underline; text-underline-offset: 3px; }
 .record-name:focus-visible { outline: 1px dotted currentColor; outline-offset: 2px; }
-.record-name-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.record-name-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; font-weight: bold; }
 .record-avatar { flex: 0 0 28px; width: 28px; height: 28px; object-fit: cover; border: 2px solid; border-color: var(--w95-shadow) var(--w95-light) var(--w95-light) var(--w95-shadow); background: var(--w95-face); }
 .record-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 5px; font-size: 13px; }
 .record-meta:empty { display: none; }

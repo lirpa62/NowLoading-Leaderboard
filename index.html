@@ -70,7 +70,7 @@
     <title>끝나지않는NowLoading 리더보드</title>
   </head>
   <body>
-    <!-- 바탕화면 아이콘 — 더블클릭하면 전작 리더보드로 이동합니다.
+    <!-- 바탕화면 아이콘 — 더블클릭하면 각 페이지로 이동합니다.
          (Win95 의 실제 동작대로 한 번 클릭은 선택만 합니다) -->
     <div class="desktop-icons">
       <a
@@ -82,6 +82,15 @@
       >
         <span class="desktop-icon-img" aria-hidden="true">📜</span>
         <span class="desktop-icon-label">이용약관에<br />동의하고 싶어</span>
+      </a>
+      <a
+        class="desktop-icon"
+        id="iconSubmit"
+        href="submit.html"
+        title="기록 등록 요청 (더블클릭)"
+      >
+        <span class="desktop-icon-img" aria-hidden="true">📝</span>
+        <span class="desktop-icon-label">기록 등록<br />요청</span>
       </a>
       <a
         class="desktop-icon"
@@ -249,7 +258,7 @@
             </div>
             <!-- ── 풍선컵 ─────────────────────────────────── -->
             <div class="bottom-section" id="sectionShortcut">
-              <div class="section-title cup-titlebar"><h2>🎈 풍선컵</h2><span class="w95-title-btns"><button type="button" id="expandCup" class="w95-title-btn" aria-label="풍선컵 크게 보기" data-tooltip="풍선컵 크게 보기">□</button><button type="button" id="minimizeCup" class="w95-title-btn" title="풍선컵 최소화" aria-label="풍선컵 최소화">_</button></span></div>
+              <div class="section-title cup-titlebar"><h2>🎈 풍선컵</h2><span class="w95-title-btns"><button type="button" id="minimizeCup" class="w95-title-btn" title="풍선컵 최소화" aria-label="풍선컵 최소화">_</button><button type="button" id="expandCup" class="w95-title-btn" aria-label="풍선컵 크게 보기" data-tooltip="풍선컵 크게 보기">□</button></span></div>
               <div class="section-body">
                 <p class="notice">
                   <strong>풍선 숏컷 사용 · 팔로워 3,000명 이상</strong><br />로딩에 쓴 시간이 짧은 순입니다.
