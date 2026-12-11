@@ -161,6 +161,26 @@ globalThis.NOWLOADING_RECORDS = [
     "automatic": false
   },
   {
+    "id": 10,
+    "name": "다주",
+    "channelId": "bdc57cc4217173f0e89f63fba2f1c6e5",
+    "channelUrl": "https://chzzk.naver.com/bdc57cc4217173f0e89f63fba2f1c6e5",
+    "kind": "record",
+    "seconds": 25542,
+    "gameTime": "7:05:42",
+    "clearDate": "2026-12-11",
+    "listedAt": "2026-12-11T12:06:13.220Z",
+    "color": "#660066",
+    "hasClearBadge": true,
+    "hasTrueEndingBadge": false,
+    "channelImageUrl": "https://nng-phinf.pstatic.net/MjAyNjA5MjZfOTUg/MDAxNzkwMzgxMDIxOTc1.ZgChmG70qfkGTSb0PW2i663SU4PSIKAOnlc0Ey0ZocMg.dp4sCOOMmMI8-hK2XQfvmmyCgxGUYjgrsqPzppw_A1Ug.JPEG/image.jpg",
+    "isRetry": false,
+    "clipUrl": "https://chzzk.naver.com/clips/St1zjlQ13f",
+    "badgeClipUrl": "",
+    "vodUrl": "",
+    "automatic": true
+  },
+  {
     "id": 4,
     "name": "아리사",
     "channelId": "4de764d9dad3b25602284be6db3ac647",
