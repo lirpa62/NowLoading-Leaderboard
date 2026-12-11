@@ -57,8 +57,8 @@ globalThis.NOWLOADING_RECORDS = [
     "isRetry": false,
     "clipUrl": "https://chzzk.naver.com/clips/hGUrev8zkt",
     "badgeClipUrl": "",
-    "vodUrl": "",
-    "automatic": true
+    "vodUrl": "https://chzzk.naver.com/video/16614436?currentTime=13557",
+    "automatic": false
   },
   {
     "id": 1,
