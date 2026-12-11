@@ -20,6 +20,25 @@ globalThis.NOWLOADING_RECORDS = [
     "automatic": true
   },
   {
+    "id": 6,
+    "name": "한동그라미1",
+    "channelId": "130c9aaddbe784b39df85925ca384797",
+    "channelUrl": "https://chzzk.naver.com/130c9aaddbe784b39df85925ca384797",
+    "kind": "record",
+    "seconds": 5093,
+    "gameTime": "1:24:53",
+    "clearDate": "2026-12-11",
+    "color": "#000000",
+    "hasClearBadge": true,
+    "hasTrueEndingBadge": false,
+    "channelImageUrl": "https://nng-phinf.pstatic.net/MjAyNjAxMTJfMTYy/MDAxNzY4MTU2ODA0NTI1.A1gMJxMIMMwq_LqBpwOBv-64krof16s271CixxoitwAg.v23YbnG-XtqLJyLQ5UdI26SBcooAvKu6PeM2DtP9kMkg.JPEG/image.jpg",
+    "isRetry": false,
+    "clipUrl": "https://chzzk.naver.com/clips/hGUrev8zkt",
+    "badgeClipUrl": "",
+    "vodUrl": "",
+    "automatic": true
+  },
+  {
     "id": 1,
     "name": "서논",
     "channelId": "acb6aedb439d58a73480f01f4b2456c7",
