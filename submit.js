@@ -62,7 +62,7 @@
     document.getElementById('isCasual').disabled=speedrun||badgeOnly;
     document.getElementById('recordTimeDate').hidden=badgeOnly;document.getElementById('streamerColorField').hidden=badgeOnly;
     for(const id of ['loadingHours','loadingMinutes','loadingSeconds','clearDate']){document.getElementById(id).disabled=badgeOnly;document.getElementById(id).required=!badgeOnly;}
-    document.getElementById('normalEvidenceHint').textContent=ending?'로딩·본편·진엔딩 배지 3개가 함께 보이는 클립 또는 다시보기를 입력해 주세요. 새 시간도 등록하면 결과 화면 증빙이 함께 필요합니다.':'결과 시간 + 해당 배지가 보이는 증빙을 하나 이상 입력해 주세요.';
+    document.getElementById('normalEvidenceHint').textContent=ending?`로딩·본편·진엔딩 배지 3개가 함께 보이는 클립 또는 다시보기를 입력해 주세요.${badgeOnly?'':' 본편 첫 등록에는 결과 화면 증빙도 필요합니다.'}`:'결과 시간 + 해당 배지가 보이는 증빙을 하나 이상 입력해 주세요.';
     document.getElementById('clipVerificationHint').textContent=ending?'클립은 자동 판독합니다. 로딩·본편·진엔딩 배지 3개를 함께 확인합니다.':'클립은 자동 판독합니다. 명예의 전당은 본편 클리어 배지, 풍선컵은 로딩 클리어 배지를 확인합니다.';
     document.querySelector('label[for=clipUrl]').textContent=ending?'진엔딩 배지 확인 클립 주소':'클립 주소';
     for(const id of ['runHundredths','vodStart','vodEnd']){const field=document.getElementById(id);field.disabled=!speedrun;field.required=speedrun;}

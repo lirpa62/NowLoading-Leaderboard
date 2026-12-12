@@ -153,7 +153,7 @@
   let previousRun=null,runState='idle',runVersion=0,runController;
   let endingState='idle',baseRecord=null,endingVersion=0,endingController;
   const wantsEnding=()=>document.querySelector('[name=kind]:checked')?.value==='record'&&$('hasTrueEndingBadge').checked;
-  const badgeOnly=()=>wantsEnding()&&endingState==='ready'&&!!baseRecord&&document.querySelector('[name=endingMode]:checked')?.value==='badge';
+  const badgeOnly=()=>wantsEnding()&&endingState==='ready'&&!!baseRecord;
   const endingAllowed=()=>!wantsEnding()||(endingState==='ready'&&(!badgeOnly()||!baseRecord.hasTrueEndingBadge));
   const isSpeedrun=()=>document.querySelector('[name=kind]:checked')?.value==='speedrun';
   const runTicks=()=>(Number($('loadingHours').value)*3600+Number($('loadingMinutes').value)*60+Number($('loadingSeconds').value))*100+Number($('runHundredths').value);
@@ -253,9 +253,9 @@
   window.addEventListener('pagehide',()=>{runVersion++;runController?.abort();});
   function syncEndingChoice() {
     $('recordForm').dataset.endingOnly=String(badgeOnly());window.RecordFormConditions?.sync();
-    $('endingUpdateOptions').hidden=!wantsEnding();$('endingModeOptions').hidden=!baseRecord||endingState!=='ready';
+    $('endingUpdateOptions').hidden=!wantsEnding();
     if(wantsEnding()&&endingState==='ready'){
-      $('endingBaseStatus').textContent=baseRecord?`기존 본편 기록: ${baseRecord.gameTime} · ${baseRecord.clearDate}\n${badgeOnly()?(baseRecord.hasTrueEndingBadge?'진엔딩 배지가 이미 등재되어 있습니다.':'진엔딩 배지만 추가합니다. 기존 시간·날짜·순위는 유지합니다.'):'새 로딩 시간과 날짜, 결과 화면도 함께 확인합니다.'}`:'아직 승인된 본편 기록이 없습니다. 먼저 기록을 만들 수 있도록 로딩 시간·날짜와 본편 결과 증빙을 함께 입력해 주세요.';
+      $('endingBaseStatus').textContent=baseRecord?`기존 본편 기록: ${baseRecord.gameTime} · ${baseRecord.clearDate}\n${baseRecord.hasTrueEndingBadge?'진엔딩 배지가 이미 등재되어 있습니다.':'진엔딩 배지만 추가합니다. 기존 시간·날짜·순위는 유지합니다.'}`:'아직 승인된 본편 기록이 없습니다. 먼저 기록을 만들 수 있도록 로딩 시간·날짜와 본편 결과 증빙을 함께 입력해 주세요.';
       $('endingUpdateOptions').classList.toggle('is-error',badgeOnly()&&baseRecord.hasTrueEndingBadge);
     }
     update();
@@ -273,7 +273,7 @@
       const data=await request('/completion/'+checkedChannelId,{signal:controller.signal});
       if(version!==endingVersion)return;
       if(data.base&&(!Number.isSafeInteger(data.base.id)||data.base.channelId!==checkedChannelId))throw new Error('base_unavailable');
-      baseRecord=data.base || null;endingState='ready';document.querySelector(`[name=endingMode][value=${baseRecord?'badge':'record'}]`).checked=true;syncEndingChoice();
+      baseRecord=data.base || null;endingState='ready';syncEndingChoice();
     }catch(error){
       if(version!==endingVersion)return;
       endingState='error';$('endingBaseStatus').textContent='기존 본편 기록을 확인하지 못했습니다. 다시 확인한 뒤 제출해 주세요.';$('endingUpdateOptions').classList.add('is-error');$('retryEndingCheck').hidden=false;syncEndingChoice();
@@ -281,7 +281,6 @@
   }
   $('hasTrueEndingBadge').addEventListener('change',queueEndingLookup);
   document.querySelectorAll('[name=kind]').forEach(radio=>radio.addEventListener('change',queueEndingLookup));
-  document.querySelectorAll('[name=endingMode]').forEach(radio=>radio.addEventListener('change',syncEndingChoice));
   $('retryEndingCheck').addEventListener('click',queueEndingLookup);
   window.addEventListener('pagehide',()=>{endingVersion++;endingController?.abort();});
   $('clearDate').value=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
