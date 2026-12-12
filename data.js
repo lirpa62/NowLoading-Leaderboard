@@ -147,7 +147,7 @@ globalThis.NOWLOADING_RECORDS = [
     "endingBadgeClipUrl": "https://chzzk.naver.com/clips/p1pcZudKzf",
     "endingVodUrl": "",
     "firstClear": true,
-    "firstEnding": false,
+    "firstEnding": true,
     "hasSpeedrun": false,
     "firstSpeedrun": false
   },
