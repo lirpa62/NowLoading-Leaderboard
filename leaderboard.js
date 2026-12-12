@@ -187,16 +187,16 @@
         }
       }
       if(row.hasTrueEndingBadge){
-        if(row.firstEnding)badges.append(endingBadge('badge-first-ending.svg','진엔딩 최초 클리어 배지',true));
+        if(row.firstEnding)badges.append(endingBadge('badge-first-ending.svg','진엔딩 최초 클리어 배지'));
         badges.append(endingBadge());
       }
     }
     wrap.append(marker,name,badges);return wrap;
   }
-  function endingBadge(file='badge-ending.svg',label='진엔딩 클리어 배지',first=false) {
+  function endingBadge(file='badge-ending.svg',label='진엔딩 클리어 배지') {
     const button=document.createElement('button');button.type='button';button.className='ending-badge';
     button.setAttribute('aria-label',`${label} 설명 보기`);button.setAttribute('aria-expanded','false');button.setAttribute('aria-controls','w95Tooltip');
-    button.dataset.tooltipTrigger='click';button.dataset.tooltip=`${label} · ${first?'전체 참가자 중 진엔딩을 가장 먼저 달성한 기록입니다.':'진엔딩을 클리어한 기록입니다.'}`;
+    button.dataset.tooltipTrigger='click';button.dataset.tooltipPreview='클릭하여 스포일러 보기';button.dataset.tooltip=label;
     const image=achievement(file,label);image.removeAttribute('data-tooltip');image.alt='';image.setAttribute('aria-hidden','true');button.append(image);return button;
   }
   function renderList(id,kind) {
