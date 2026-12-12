@@ -1,7 +1,6 @@
 /* 공개 기록: 시간 기준 공동 순위, 프로필과 Windows 95 기록 메뉴. */
 (() => {
   const allRows=(globalThis.NOWLOADING_RECORDS || []).filter(row=>['record','shortcut','speedrun'].includes(row.kind)&&Number.isFinite(row.seconds));
-  const rows=allRows.filter(row=>row.kind!=='speedrun');
   const $=id=>document.getElementById(id);
   const NEW_RECORD_MS=24*60*60*1000,newRecordBadges=new Map();
   let newRecordTimer;
@@ -111,10 +110,14 @@
     const href=safeLink(value);
     return href && /(^|\.)pstatic\.net$/i.test(new URL(href).hostname)?href:'profile-placeholder.svg';
   }
+  // 스피드런은 정수 1/100초로 비교해 부동소수점 오차 없이 순위·통계를 계산합니다.
+  function timeValue(row) {
+    return row.kind==='speedrun'?(Number.isInteger(row.centiseconds)?row.centiseconds:Math.round(row.seconds*100)):row.seconds;
+  }
   function league(kind) {
-    const records=allRows.filter(row=>row.kind===kind).sort((a,b)=>a.seconds-b.seconds||a.id-b.id);
+    const records=allRows.filter(row=>row.kind===kind).sort((a,b)=>timeValue(a)-timeValue(b)||a.id-b.id);
     let previous=-1,rank=0;
-    return records.map((row,index)=>{if(row.seconds!==previous)rank=index+1;previous=row.seconds;return {row,rank};});
+    return records.map((row,index)=>{const value=timeValue(row);if(value!==previous)rank=index+1;previous=value;return {row,rank};});
   }
   function closeMenu(restore=false) {
     const anchor=menuAnchor;anchor?.setAttribute('aria-expanded','false');activeMenu?.remove();activeMenu=null;menuAnchor=null;
@@ -204,9 +207,9 @@
     if(!records.length){const empty=document.createElement('li');empty.className='empty-row';empty.textContent='등록된 기록이 없습니다.';list.append(empty);return;}
     for(const {row,rank} of records) {
       const li=document.createElement('li');li.className='record-row';
-      li.dataset.recordId=String(row.id);li.dataset.name=row.name;if(kind!=='speedrun'){li.tabIndex=0;li.title='이 기록의 차트로 이동';}
-      li.addEventListener('click',event=>{if(kind!=='speedrun'&&!event.target.closest('button,a,[role=button]'))focusChart(row);});
-      li.addEventListener('keydown',event=>{if(kind!=='speedrun'&&event.target===li&&['Enter',' '].includes(event.key)){event.preventDefault();focusChart(row);}});
+      li.dataset.recordId=String(row.id);li.dataset.name=row.name;li.tabIndex=0;li.title='이 기록의 차트로 이동';
+      li.addEventListener('click',event=>{if(!event.target.closest('button,a,[role=button]'))focusChart(row);});
+      li.addEventListener('keydown',event=>{if(event.target===li&&['Enter',' '].includes(event.key)){event.preventDefault();focusChart(row);}});
       const summary=document.createElement('div');summary.className='record-summary';
       const time=document.createElement('span');time.className='record-time';time.textContent=row.gameTime;
       const date=document.createElement('time');date.className='record-date';date.dateTime=row.clearDate;date.textContent=row.clearDate;
@@ -235,46 +238,48 @@
   function openLeague(){closeMenu();options.hidden=false;trigger.setAttribute('aria-expanded','true');choices.find(option=>option.dataset.kind===selectedKind)?.focus();}
   function chart() {
     const records=league(selectedKind),wrap=document.querySelector('.chart-canvas-wrap');
-    const values=records.map(({row})=>row.seconds);
-    const format=value=>{const seconds=Math.round(value);return `${Math.floor(seconds/3600)}:${String(Math.floor(seconds%3600/60)).padStart(2,'0')}:${String(seconds%60).padStart(2,'0')}`;};
+    const speedrun=selectedKind==='speedrun',units=speedrun?100:1;
+    const values=records.map(({row})=>timeValue(row));
+    const format=value=>{const rounded=Math.round(value),seconds=Math.floor(rounded/units);return `${Math.floor(seconds/3600)}:${String(Math.floor(seconds%3600/60)).padStart(2,'0')}:${String(seconds%60).padStart(2,'0')}${speedrun?'.'+String(rounded%100).padStart(2,'0'):''}`;};
     const leagueLabel=document.createElement('span'),scopeCount=document.createElement('strong');
-    leagueLabel.textContent=selectedKind==='record'?'명예의 전당':'풍선컵';
+    leagueLabel.textContent={record:'명예의 전당',shortcut:'풍선컵',speedrun:'스피드런'}[selectedKind];
     scopeCount.className='chart-scope-count w95-in';scopeCount.textContent=`전체 ${values.length}명 기준`;
     $('chartScope').replaceChildren(leagueLabel,' ',scopeCount);
     const sum=values.reduce((a,b)=>a+b,0),average=values.length?sum/values.length:0;
     // 반올림 전 평균을 기준으로 양쪽에서 가장 가까운 기록을 하나씩 고릅니다.
     let lower,upper,exact;
     for(const {row} of records) {
-      const relative=row.seconds*values.length-sum;
+      const relative=timeValue(row)*values.length-sum;
       if(relative===0){exact=row;break;}
-      if(relative<0&&(!lower||row.seconds>lower.seconds))lower=row;
+      if(relative<0&&(!lower||timeValue(row)>timeValue(lower)))lower=row;
       if(relative>0&&!upper)upper=row;
     }
-    function meanComparison(seconds) {
-      const relative=seconds*values.length-sum;if(relative===0)return '평균과 같은 기록';
-      const difference=Math.abs(relative)/values.length;
-      let duration='1초 미만';
-      if(difference>=1){const tenths=Math.round(difference*10),hours=Math.floor(tenths/36000),minutes=Math.floor(tenths%36000/600),seconds=tenths%600/10;
-        duration=[hours?`${hours}시간`:'',minutes?`${minutes}분`:'',seconds?`${seconds.toLocaleString('ko-KR',{maximumFractionDigits:1})}초`:''].filter(Boolean).join(' ');}
+    function meanComparison(value) {
+      const relative=value*values.length-sum;if(relative===0)return '평균과 같은 기록';
+      const difference=Math.abs(relative)/values.length/units,precision=speedrun?100:10;
+      let duration=speedrun?'0.01초 미만':'1초 미만';
+      if(difference>=(speedrun?0.01:1)){const rounded=Math.round(difference*precision),hours=Math.floor(rounded/(3600*precision)),minutes=Math.floor(rounded%(3600*precision)/(60*precision)),seconds=rounded%(60*precision)/precision;
+        duration=[hours?`${hours}시간`:'',minutes?`${minutes}분`:'',seconds?`${seconds.toLocaleString('ko-KR',{maximumFractionDigits:speedrun?2:1})}초`:''].filter(Boolean).join(' ');}
       return `평균보다 ${duration} ${relative<0?'빠름':'느림'}`;
     }
     function statistic(id,value,people,compareMean=false) {
       const target=$(id),time=document.createElement('span'),images=document.createElement('span');time.textContent=values.length?format(value):'—';images.className='stat-avatars';
-      for(const row of people){const person=document.createElement('button');person.type='button';person.className='stat-person';person.dataset.tooltip=`${row.name} · ${row.gameTime}${compareMean?' · '+meanComparison(row.seconds):''}`;person.setAttribute('aria-label',`${person.dataset.tooltip} · 차트로 이동`);person.append(avatar(row));person.addEventListener('click',()=>focusChart(row));images.append(person);}
+      for(const row of people){const person=document.createElement('button');person.type='button';person.className='stat-person';person.dataset.tooltip=`${row.name} · ${row.gameTime}${compareMean?' · '+meanComparison(timeValue(row)):''}`;person.setAttribute('aria-label',`${person.dataset.tooltip} · 차트로 이동`);person.append(avatar(row));person.addEventListener('click',()=>focusChart(row));images.append(person);}
       target.replaceChildren(time,images);
     }
     statistic('chartAverage',average,exact?[exact]:[lower,upper].filter(Boolean),true);
     statistic('chartMinimum',values[0],records.length?[records[0].row]:[]);statistic('chartMaximum',values.at(-1),records.length?[records.at(-1).row]:[]);
-    $('chartHint').textContent='로딩에 쓴 시간 비교 · 짧을수록 높은 순위';
+    const chartLabel=speedrun?'클리어 시간 비교':'로딩에 쓴 시간 비교';
+    $('chartHint').textContent=`${chartLabel} · 짧을수록 높은 순위`;
     if(!records.length){const p=document.createElement('p');p.className='chart-placeholder';p.textContent='아직 등록된 기록이 없습니다.';wrap.replaceChildren(p);return;}
-    const list=document.createElement('ol');list.className='record-chart';list.setAttribute('aria-label','로딩에 쓴 시간 비교');
-    const maximum=Math.max(...records.map(({row})=>row.seconds));
+    const list=document.createElement('ol');list.className='record-chart';list.setAttribute('aria-label',chartLabel);
+    const maximum=Math.max(...values);
     for(const {row,rank} of records) {
       const item=document.createElement('li');item.className='chart-record';
       item.dataset.recordId=String(row.id);item.tabIndex=-1;
-      const time=document.createElement('span');time.className='chart-time';time.textContent=row.gameTime;
+      const time=document.createElement('span');time.className='chart-time';time.textContent=format(timeValue(row));
       const track=document.createElement('div');track.className='chart-track';track.setAttribute('aria-hidden','true');
-      const bar=document.createElement('div');bar.className='chart-bar';bar.style.width=`${100*row.seconds/maximum}%`;if(/^#[a-f0-9]{3}(?:[a-f0-9]{3})?$/i.test(row.color))bar.style.backgroundColor=row.color;
+      const bar=document.createElement('div');bar.className='chart-bar';bar.style.width=`${100*timeValue(row)/maximum}%`;if(/^#[a-f0-9]{3}(?:[a-f0-9]{3})?$/i.test(row.color))bar.style.backgroundColor=row.color;
       if(!matchMedia('(prefers-reduced-motion: reduce)').matches) {
         bar.classList.add('is-filling');
         const finish=()=>bar.classList.remove('is-filling');
