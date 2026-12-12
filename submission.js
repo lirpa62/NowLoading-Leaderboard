@@ -56,7 +56,7 @@
     tracker?.stop();root.hidden=false;root.replaceChildren();root.classList.add('submission-panel');
     const heading=document.createElement('h2'),summary=paragraph(`접수 번호 #${id}`),loading=progress(),message=paragraph(),notice=paragraph();
     const link=document.createElement('a');link.className='w95-button';link.href=`status.html?id=${id}`;link.textContent='접수 번호로 상태 확인';
-    heading.textContent=kind==='ending'&&evidenceType==='clip'?'진엔딩 배지 3개를 확인하고 있습니다':evidenceType==='vod'?'관리자 수동 승인 대기':evidenceType==='clip'?'자동 승인 판독 중입니다':'접수 상태를 확인하고 있습니다';
+    heading.textContent=kind==='ending'&&evidenceType==='clip'?'진엔딩 클리어 배지를 확인하고 있습니다':evidenceType==='vod'?'관리자 수동 승인 대기':evidenceType==='clip'?'자동 승인 판독 중입니다':'접수 상태를 확인하고 있습니다';
     message.textContent=kind==='ending'&&evidenceType==='clip'?'기존 로딩 기록은 유지하고 클립의 배지 3개를 확인합니다.':evidenceType==='vod'?'다시보기만 제출되어 OCR 없이 관리자 수동 승인을 기다립니다.':evidenceType==='clip'?'클립의 로딩 시간과 배지를 확인하고 있습니다. 판독에는 몇 분이 걸릴 수 있습니다.':'접수 번호로 현재 처리 상태를 조회합니다.';
     loading.hidden=evidenceType==='vod';root.append(heading,summary,loading,message,notice,link);
     let timer,controller,stopped=false,supplement,supplementWidget,supplementVersion=0;
@@ -99,12 +99,12 @@
       try {
         const {entry:row}=await request(`/submissions/${id}`,{signal:controller.signal});
         if(stopped)return;
-        summary.textContent=`접수 #${row.id} · ${row.streamerName} · ${row.kind==='ending'?'진엔딩 배지 추가':row.kind==='speedrun'?'스피드런':row.kind==='shortcut'?'풍선컵':'명예의 전당'} · ${row.kind==='ending'?'기존 본편 기록 유지':row.gameTime+' · '+row.clearDate}`;
+        summary.textContent=`접수 #${row.id} · ${row.streamerName} · ${row.kind==='ending'?'진엔딩 클리어 배지 추가':row.kind==='speedrun'?'스피드런':row.kind==='shortcut'?'풍선컵':'명예의 전당'} · ${row.kind==='ending'?'기존 본편 기록 유지':row.gameTime+' · '+row.clearDate}`;
         const waiting=['queued','processing'].includes(row.status),publishing=row.status==='approved'&&!['listed','superseded','unlinked'].includes(row.liveStatus);
         loading.hidden=!waiting&&!publishing;root.setAttribute('aria-busy',String(waiting||publishing));
         if(waiting) {
-          heading.textContent=row.kind==='ending'?(row.status==='processing'?'진엔딩 배지 3개를 확인하고 있습니다':'진엔딩 배지 확인을 기다리고 있습니다'):row.status==='processing'?'자동 승인 판독 중입니다':'자동 승인 판독을 기다리고 있습니다';
-          message.textContent=row.kind==='ending'?'진엔딩 배지 3개를 확인하고 있습니다. 기존 로딩 시간은 다시 판독하지 않습니다.':'클립의 로딩 시간과 배지를 확인하고 있습니다. 판독에는 몇 분이 걸릴 수 있습니다.';
+          heading.textContent=row.kind==='ending'?(row.status==='processing'?'진엔딩 클리어 배지를 확인하고 있습니다':'진엔딩 클리어 배지 확인을 기다리고 있습니다'):row.status==='processing'?'자동 승인 판독 중입니다':'자동 승인 판독을 기다리고 있습니다';
+          message.textContent=row.kind==='ending'?'로딩·본편·진엔딩 클리어 배지 3개를 확인하고 있습니다. 기존 로딩 시간은 다시 판독하지 않습니다.':'클립의 로딩 시간과 배지를 확인하고 있습니다. 판독에는 몇 분이 걸릴 수 있습니다.';
         }else if(row.status==='review') {
           heading.textContent='관리자 승인 대기';
           message.textContent=row.message || (row.evidenceType==='vod'?'다시보기만 제출되어 OCR 없이 관리자 수동 승인을 기다립니다.':'자동 확인이 어려워 관리자 검토로 접수했습니다.');
@@ -112,7 +112,7 @@
           heading.textContent=row.liveStatus==='listed'?'등재 완료':row.liveStatus==='superseded'?'승인 완료 · 기존 최고 기록 유지':row.publishedAt?'등재 승인 · 배포 요청 완료':'승인 완료 · 리더보드 반영 중';
           message.textContent=row.message || '기록이 승인되었습니다.';
           notice.textContent=row.liveStatus==='listed'?'리더보드에 등재되었습니다. 관리자 사후 확인 결과에 따라 취소될 수 있습니다.':row.liveStatus==='superseded'?'더 빠른 승인 기록이 이미 등재되어 있습니다. 같은 리그에는 가장 빠른 기록이 표시됩니다.':'승인된 기록을 리더보드에 반영하고 있습니다. 반영이 확인되면 등재 완료로 안내합니다.';
-          if(row.kind==='ending'){heading.textContent=row.liveStatus==='listed'?'진엔딩 배지 추가 완료':row.liveStatus==='unlinked'?'본편 기록 확인 필요':'진엔딩 배지 반영 중';notice.textContent=row.liveStatus==='listed'?'기존 시간·클리어 날짜·순위는 유지하고 진엔딩 배지를 추가했습니다.':row.liveStatus==='unlinked'?'등재된 본편 기록이 없어 배지를 표시하지 못했습니다. 관리자 확인이 필요합니다.':'기존 본편 기록에 진엔딩 배지를 반영하고 있습니다.';}
+          if(row.kind==='ending'){heading.textContent=row.liveStatus==='listed'?'진엔딩 클리어 배지 추가 완료':row.liveStatus==='unlinked'?'본편 기록 확인 필요':'진엔딩 클리어 배지 반영 중';notice.textContent=row.liveStatus==='listed'?'기존 시간·클리어 날짜·순위는 유지하고 진엔딩 클리어 배지를 추가했습니다.':row.liveStatus==='unlinked'?'등재된 본편 기록이 없어 배지를 표시하지 못했습니다. 관리자 확인이 필요합니다.':'기존 본편 기록에 진엔딩 클리어 배지를 반영하고 있습니다.';}
         }else {heading.textContent='등재 취소·반려';message.textContent=row.message || '관리자가 처리했습니다.';}
         if(row.status==='review' && row.needsBadgeClip) offerEvidence(row);
         else if(supplement) clearSupplement();
@@ -255,7 +255,7 @@
     $('recordForm').dataset.endingOnly=String(badgeOnly());window.RecordFormConditions?.sync();
     $('endingUpdateOptions').hidden=!wantsEnding();
     if(wantsEnding()&&endingState==='ready'){
-      $('endingBaseStatus').textContent=baseRecord?`기존 본편 기록: ${baseRecord.gameTime} · ${baseRecord.clearDate}\n${baseRecord.hasTrueEndingBadge?'진엔딩 배지가 이미 등재되어 있습니다.':'진엔딩 배지만 추가합니다. 기존 시간·날짜·순위는 유지합니다.'}`:'아직 승인된 본편 기록이 없습니다. 먼저 기록을 만들 수 있도록 로딩 시간·날짜와 본편 결과 증빙을 함께 입력해 주세요.';
+      $('endingBaseStatus').textContent=baseRecord?`기존 본편 기록: ${baseRecord.gameTime} · ${baseRecord.clearDate}\n${baseRecord.hasTrueEndingBadge?'진엔딩 클리어 배지가 이미 등재되어 있습니다.':'진엔딩 클리어 배지만 추가합니다. 기존 시간·날짜·순위는 유지합니다.'}`:'아직 승인된 본편 기록이 없습니다. 먼저 기록을 만들 수 있도록 로딩 시간·날짜와 본편 결과 증빙을 함께 입력해 주세요.';
       $('endingUpdateOptions').classList.toggle('is-error',badgeOnly()&&baseRecord.hasTrueEndingBadge);
     }
     update();

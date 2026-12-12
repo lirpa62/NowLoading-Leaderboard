@@ -36,6 +36,7 @@ const files = [
   "badge-ending.svg",
   "badge-proof-main.png",
   "badge-proof-loading.png",
+  "badge-proof-ending.png",
   "medal-1.svg",
   "medal-2.svg",
   "medal-3.svg",

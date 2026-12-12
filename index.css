@@ -358,7 +358,7 @@ h1.w95-titlebar-text {
 #sectionShortcut { position: relative; grid-area: cup; margin-top: 0; min-width: 0; min-height: 240px; display: flex; flex-direction: column; }
 #sectionShortcut[hidden], .w95-task[hidden] { display: none; }
 #sectionShortcut > .section-body { min-height: 0; overflow-y: auto; flex: 1 1 auto; padding-bottom: 16px; }
-#shortcutList { min-height: 110px; max-height: 240px; }
+#shortcutList { min-height: 270px; max-height: 270px; }
 .cup-titlebar { justify-content: space-between; flex: 0 0 auto; }
 .cup-titlebar h2 { margin: 0; font: inherit; }
 .content-wrapper.cup-minimized { grid-template-areas: "chart hall"; grid-template-rows: auto; }

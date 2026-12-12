@@ -24,9 +24,14 @@
  document.addEventListener('click',event=>{const node=event.target.closest('[data-tooltip-trigger="click"]');if(node){if(anchor===node&&pinned())hide();else show(node,true);}else if(clickTriggered(anchor))hide();});
  document.addEventListener('keydown',event=>{if(event.key==='Escape')hide();});window.addEventListener('scroll',()=>{hide();clearTimeout(scrollTimer);scrollTimer=setTimeout(()=>{if(pointer)schedule(document.elementFromPoint(pointer.x,pointer.y)?.closest('[data-tooltip]'));},180);},true);window.addEventListener('resize',hide);window.addEventListener('w95:resize',hide);
  if(document.querySelector('#recordForm,#chartLeague')){
+  const badgeHelp={
+   '본편 클리어 배지':['두 번째 본편 클리어 배지를 확인합니다.','badge-proof-main.png'],
+   '로딩 클리어 배지':['첫 번째 로딩 클리어 배지를 확인합니다.','badge-proof-loading.png'],
+   '진엔딩 클리어 배지':['로딩·본편·진엔딩 클리어 배지 3개를 확인합니다.','badge-proof-ending.png'],
+  };
   const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
-  for(const node of nodes){if(node.parentElement.closest('script,style,[data-tooltip],textarea'))continue;const value=node.textContent;if(!/본편 클리어 배지|로딩 클리어 배지/.test(value))continue;const fragment=document.createDocumentFragment();let at=0;
-   for(const match of value.matchAll(/본편 클리어 배지|로딩 클리어 배지/g)){fragment.append(value.slice(at,match.index));const span=document.createElement('span');span.className='badge-help';span.tabIndex=0;span.textContent=match[0];span.dataset.tooltip=match[0]==='본편 클리어 배지'?'두 번째 본편 클리어 배지를 확인합니다.':'첫 번째 로딩 클리어 배지를 확인합니다.';span.dataset.tooltipImage=match[0]==='본편 클리어 배지'?'badge-proof-main.png':'badge-proof-loading.png';fragment.append(span);at=match.index+match[0].length;}fragment.append(value.slice(at));node.replaceWith(fragment);
+  for(const node of nodes){if(node.parentElement.closest('script,style,[data-tooltip],textarea'))continue;const value=node.textContent,matches=[...value.matchAll(/본편 클리어 배지|로딩 클리어 배지|진엔딩 클리어 배지/g)];if(!matches.length)continue;const fragment=document.createDocumentFragment();let at=0;
+   for(const match of matches){fragment.append(value.slice(at,match.index));const span=document.createElement('span');span.className='badge-help';span.tabIndex=0;span.textContent=match[0];[span.dataset.tooltip,span.dataset.tooltipImage]=badgeHelp[match[0]];fragment.append(span);at=match.index+match[0].length;}fragment.append(value.slice(at));node.replaceWith(fragment);
   }
  }
 })();
