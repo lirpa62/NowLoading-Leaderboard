@@ -20,6 +20,7 @@ const sourceGroups = [
   ]],
   ["src/scripts", [
     "common-ui.js",
+    "chart-distribution.js",
     "form-enhancements.js",
     "index.js",
     "leaderboard-panels.js",

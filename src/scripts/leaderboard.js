@@ -150,7 +150,7 @@
       else{item.type='button';item.disabled=true;item.setAttribute('aria-disabled','true');}
       menu.append(item);
     }
-    (document.querySelector('dialog[open]') || document.body).append(menu);activeMenu=menu;anchor.setAttribute('aria-expanded','true');
+    (anchor.closest('dialog[open]') || document.body).append(menu);activeMenu=menu;anchor.setAttribute('aria-expanded','true');
     positionMenu();
     legacyIndex().then(data=>{
       if(activeMenu!==menu||!(data.channels || []).includes(channelId(row)))return;
@@ -233,11 +233,12 @@
   }
   searchList('hallSearch','rankList','hallSearchResult');searchList('cupSearch','shortcutList','cupSearchResult');searchList('runSearch','speedrunList','runSearchResult');
   const trigger=$('chartLeague'),options=$('chartLeagueOptions'),choices=[...options.querySelectorAll('[role=option]')];
-  let selectedKind='record';
+  let selectedKind='record',chartMode='records';
+  let distributionState,distributionFrame;
   let averageVisible=false;
   const averageButton=$('toggleChartAverage'),chartSection=document.querySelector('.chart-section');
   function updateAverage() {
-    const available=!!chartSection.querySelector('.chart-record');
+    const available=!!chartSection.querySelector('.chart-record,.distribution-bubble')&&!chartSection.querySelector('.distribution-plot.is-compact');
     chartSection.classList.toggle('is-average-visible',available&&averageVisible);
     averageButton.disabled=!available;
     averageButton.setAttribute('aria-pressed',String(available&&averageVisible));
@@ -247,8 +248,92 @@
   averageButton.addEventListener('click',()=>{averageVisible=!averageVisible;updateAverage();});
   function closeLeague(restore=false){options.hidden=true;trigger.setAttribute('aria-expanded','false');if(restore)trigger.focus();}
   function openLeague(){closeMenu();options.hidden=false;trigger.setAttribute('aria-expanded','true');choices.find(option=>option.dataset.kind===selectedKind)?.focus();}
+  const distributionDialog=$('distributionDialog');
+  $('closeDistributionDialog').addEventListener('click',()=>distributionDialog.close());
+  distributionDialog.addEventListener('close',()=>{if(menuAnchor?.closest('#distributionDialog'))closeMenu();});
+  function showBucket(bin,records,format) {
+    closeMenu();const list=$('distributionDialogList');list.replaceChildren();
+    $('distributionDialogTitle').textContent=`${{record:'명예의 전당',shortcut:'풍선컵',speedrun:'스피드런'}[selectedKind]} · 시간 구간 기록`;
+    $('distributionDialogSummary').textContent=`${format(bin.start)} 이상 · ${format(bin.end)} 미만 / ${bin.count}명`;
+    for(const index of bin.indices) {
+      const {row,rank}=records[index],item=document.createElement('li');item.className='distribution-record';
+      const time=document.createElement('strong');time.className='distribution-record-time';time.textContent=format(timeValue(row));
+      const compare=document.createElement('button');compare.type='button';compare.className='w95-button';compare.textContent='기록 비교';compare.setAttribute('aria-label',`${row.name} · 기록 비교로 이동`);
+      compare.addEventListener('click',()=>{distributionDialog.close();focusChart(row);});
+      item.append(identity(row,rank),time,compare);list.append(item);
+    }
+    distributionDialog.showModal();
+  }
+  function layoutDistribution() {
+    const state=distributionState;if(!state?.plot.isConnected)return;
+    const {plot,model,buttons,ticks,mean,average,caption}=state,width=plot.clientWidth,height=plot.clientHeight;
+    if(!width||!height)return;
+    const layout=NowloadingDistribution.layout(model,width,height);
+    const compact=layout.points.length!==model.bins.length,wasCompact=plot.classList.contains('is-compact');
+    plot.classList.toggle('is-compact',compact);
+    caption.textContent=compact?'좁은 화면에서는 시간 구간 목록으로 표시합니다.':'가로축: 기록 시간 · 세로 위치는 겹침을 피하기 위한 배치입니다.';
+    for(const point of layout.points) {
+      const button=buttons[point.index];button.style.left=`${point.x}px`;button.style.top=`${point.y}px`;
+      button.style.width=button.style.height=`${point.hitRadius*2}px`;button.style.setProperty('--bubble-size',`${point.radius*2}px`);
+    }
+    const tickCount=Math.max(2,Math.min(5,Math.floor(width/110)+1));
+    const stride=Math.ceil((model.end-model.start)/model.step/(tickCount-1))*model.step;
+    const tickValues=[model.start];
+    for(let value=model.start+stride;value<model.end;value+=stride)tickValues.push(value);
+    tickValues.push(model.end);
+    ticks.forEach((tick,index)=>{
+      tick.hidden=index>=tickValues.length;
+      if(tick.hidden)return;
+      const value=tickValues[index];
+      tick.style.left=`${layout.x(value)}px`;tick.firstElementChild.textContent=state.format(value);
+      tick.classList.toggle('is-first',index===0);tick.classList.toggle('is-last',index===tickValues.length-1);
+    });
+    const meanX=layout.x(average);mean.style.left=`${meanX}px`;
+    mean.firstElementChild.style.transform=`translateX(${meanX<90?'0':meanX>width-90?'-100%':'-50%'})`;
+    if(compact!==wasCompact)updateAverage();
+  }
+  function scheduleDistribution(){cancelAnimationFrame(distributionFrame);distributionFrame=requestAnimationFrame(layoutDistribution);}
+  new ResizeObserver(scheduleDistribution).observe($('chartCanvas'));
+  window.addEventListener('w95:resize',scheduleDistribution);
+  function renderDistribution(wrap,records,values,format,average,units) {
+    const model=NowloadingDistribution.group(values,units),maximum=Math.max(...model.bins.map(bin=>bin.count));
+    const figure=document.createElement('div');figure.className='distribution-chart';
+    const legend=document.createElement('p');legend.className='distribution-legend';
+    const stepSeconds=model.step/units;
+    const interval=stepSeconds>=3600?`${stepSeconds/3600}시간`:stepSeconds>=60?`${stepSeconds/60}분`:`${stepSeconds}초`;
+    const intervalLabel=document.createElement('strong');intervalLabel.textContent=`${interval} 단위`;
+    legend.append(intervalLabel,' · 원 크기·진하기 = 인원 · 클릭하여 기록 보기');
+    const plot=document.createElement('div');plot.className='distribution-plot';plot.setAttribute('role','group');plot.setAttribute('aria-label',`시간 분포 · ${interval} 구간별 스트리머 수`);
+    const mean=document.createElement('div');mean.className='distribution-average-line';mean.setAttribute('aria-hidden','true');
+    const label=document.createElement('span');label.textContent=`평균 ${format(average)}`;mean.append(label);plot.append(mean);
+    const ticks=Array.from({length:5},()=>{const tick=document.createElement('div');tick.className='distribution-tick';tick.setAttribute('aria-hidden','true');tick.append(document.createElement('span'));plot.append(tick);return tick;});
+    const buttons=model.bins.map(bin=>{
+      const button=document.createElement('button');button.type='button';button.className='distribution-bubble';button.dataset.count=String(bin.count);
+      button.dataset.start=String(bin.start);button.dataset.end=String(bin.end);
+      button.dataset.tooltip=`${format(bin.start)}~${format(bin.end)} · ${bin.count}명`;
+      button.setAttribute('aria-label',`${format(bin.start)} 이상 ${format(bin.end)} 미만 · ${bin.count}명 · 기록 목록 보기`);
+      const circle=document.createElement('span');circle.className='distribution-circle';circle.setAttribute('aria-hidden','true');circle.textContent=String(bin.count);
+      const opacity=.26+.6*(bin.count-1)/Math.max(3,maximum-1);
+      circle.style.backgroundColor=`rgba(0, 0, 128, ${opacity})`;circle.style.color=opacity>=.6?'#fff':'#000040';
+      const range=document.createElement('span');range.className='distribution-range';range.textContent=button.dataset.tooltip;
+      button.append(circle,range);button.addEventListener('click',()=>showBucket(bin,records,format));plot.append(button);return button;
+    });
+    const caption=document.createElement('p');caption.className='distribution-caption';caption.textContent='가로축: 기록 시간 · 세로 위치는 겹침을 피하기 위한 배치입니다.';
+    figure.append(legend,plot,caption);wrap.replaceChildren(figure);
+    distributionState={plot,model,buttons,ticks,mean,average,format,caption};scheduleDistribution();
+  }
+  function setChartMode(mode) {
+    if(chartMode===mode)return;
+    closeMenu();chartMode=mode;chart();
+  }
+  $('chartRecords').addEventListener('click',()=>setChartMode('records'));
+  $('chartDistribution').addEventListener('click',()=>setChartMode('distribution'));
   function chart() {
     const records=league(selectedKind),wrap=document.querySelector('.chart-canvas-wrap');
+    distributionState=null;if(distributionDialog.open)distributionDialog.close();
+    chartSection.classList.toggle('is-distribution',chartMode==='distribution');
+    $('chartRecords').setAttribute('aria-pressed',String(chartMode==='records'));
+    $('chartDistribution').setAttribute('aria-pressed',String(chartMode==='distribution'));
     const speedrun=selectedKind==='speedrun',units=speedrun?100:1;
     chartSection.classList.toggle('is-speedrun',speedrun);
     const values=records.map(({row})=>timeValue(row));
@@ -282,8 +367,9 @@
     statistic('chartAverage',average,exact?[exact]:[lower,upper].filter(Boolean),true);
     statistic('chartMinimum',values[0],records.length?[records[0].row]:[]);statistic('chartMaximum',values.at(-1),records.length?[records.at(-1).row]:[]);
     const chartLabel=speedrun?'클리어 시간 비교':'로딩에 쓴 시간 비교';
-    $('chartHint').textContent=`${chartLabel} · 짧을수록 높은 순위`;
+    $('chartHint').textContent=chartMode==='distribution'?'시간대별 기록 분포 · 큰 원일수록 많은 스트리머':`${chartLabel} · 짧을수록 높은 순위`;
     if(!records.length){const p=document.createElement('p');p.className='chart-placeholder';p.textContent='아직 등록된 기록이 없습니다.';wrap.replaceChildren(p);updateAverage();return;}
+    if(chartMode==='distribution'){renderDistribution(wrap,records,values,format,average,units);updateAverage();return;}
     const list=document.createElement('ol');list.className='record-chart';list.setAttribute('aria-label',chartLabel);
     const maximum=Math.max(...values);
     wrap.style.setProperty('--chart-average-position',`${100*average/maximum}%`);
@@ -312,7 +398,8 @@
   let highlightTimer;
   function focusChart(row) {
     clearTimeout(highlightTimer);
-    if(selectedKind!==row.kind){selectedKind=row.kind;const option=choices.find(choice=>choice.dataset.kind===selectedKind);$('chartLeagueValue').textContent=option.textContent;choices.forEach(choice=>choice.setAttribute('aria-selected',String(choice===option)));chart();}
+    const needsRender=selectedKind!==row.kind||chartMode!=='records';chartMode='records';
+    if(needsRender){selectedKind=row.kind;const option=choices.find(choice=>choice.dataset.kind===selectedKind);$('chartLeagueValue').textContent=option.textContent;choices.forEach(choice=>choice.setAttribute('aria-selected',String(choice===option)));chart();}
     const target=[...document.querySelectorAll('.chart-record')].find(item=>item.dataset.recordId===String(row.id));
     if(!target)return;
     document.querySelectorAll('.chart-record.is-highlighted').forEach(item=>item.classList.remove('is-highlighted'));

@@ -180,6 +180,9 @@ h1.w95-titlebar-text {
 .chart-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 0 0 8px; }
 .chart-tools .w95-button[aria-pressed=true] { border-color: var(--w95-dark) var(--w95-light) var(--w95-light) var(--w95-dark); background: #dfdfdf; box-shadow: inset 1px 1px var(--w95-shadow); }
 .chart-view-options { display: none; align-items: center; gap: 3px; }
+.chart-mode-options { display: inline-flex; gap: 3px; }
+.chart-mode-options .w95-button { font-weight: bold; }
+#toggleChartAverage { min-width: 112px; }
 .chart-view-notice { margin: 0 0 6px; color: #444; font-size: 13px; }
 .chart-scope { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 6px; font-size: 13px; }
 .chart-scope-count { display: inline-block; padding: 2px 7px; white-space: nowrap; }
@@ -393,6 +396,7 @@ h1.w95-titlebar-text {
 .chart-dialog-body .chart-canvas-wrap { min-height: 0; }
 .chart-dialog-body .record-chart { flex: 1 1 auto; height: auto; max-height: none; }
 .chart-dialog .chart-view-options { display: inline-flex; }
+.chart-dialog .is-distribution .chart-view-options { display: none; }
 .chart-dialog .chart-controls, .chart-dialog .chart-tools, .chart-dialog .chart-stats, .chart-dialog .chart-view-notice { flex-shrink: 0; }
 .chart-dialog .chart-canvas-wrap { overflow: hidden; }
 .chart-dialog .is-overview { --chart-name-width: clamp(112px,30%,260px); --chart-time-width: 72px; }
@@ -720,3 +724,44 @@ h1.w95-titlebar-text {
 .record-menu { z-index: 1200; }
 .record-identity { flex-wrap: wrap; }
 .record-achievements { flex-wrap: wrap; max-width: 100%; }
+
+/* 시간 분포: 데이터 구간은 고정하고 창 크기에 따라 겹침만 피합니다. */
+.distribution-chart { display: flex; flex-direction: column; width: 100%; height: 380px; min-height: 0; padding: 10px 8px 4px; }
+.distribution-legend { flex-shrink: 0; margin: 0 0 5px; color: #333; font-size: 12px; line-height: 1.5; }
+.distribution-legend strong { color: var(--w95-title-1); }
+.distribution-plot { position: relative; flex: 1 1 auto; min-height: 220px; margin: 0 0 3px; border-bottom: 1px solid #808080; }
+.distribution-tick { position: absolute; top: 28px; bottom: 22px; border-left: 1px dotted #ccc; pointer-events: none; }
+.distribution-tick[hidden] { display: none; }
+.distribution-tick > span { position: absolute; top: calc(100% + 6px); white-space: nowrap; transform: translateX(-50%); font-size: 11px; font-variant-numeric: tabular-nums; }
+.distribution-tick.is-first > span { transform: none; }
+.distribution-tick.is-last > span { transform: translateX(-100%); }
+.distribution-bubble { position: absolute; display: grid; place-items: center; transform: translate(-50%,-50%); padding: 0; border: 0; background: transparent; border-radius: 50%; cursor: pointer; z-index: 2; }
+.distribution-bubble:focus-visible { outline: 2px dotted #000080; outline-offset: 3px; }
+.distribution-circle { display: grid; place-items: center; width: var(--bubble-size,22px); height: var(--bubble-size,22px); border: 1px solid #000080; border-radius: 50%; box-shadow: inset 1px 1px #ffffff80; font-size: 11px; font-weight: bold; font-variant-numeric: tabular-nums; }
+.distribution-bubble:hover .distribution-circle, .distribution-bubble:focus-visible .distribution-circle { outline: 2px solid #808080; outline-offset: 2px; }
+.distribution-range { display: none; }
+.distribution-average-line { display: none; position: absolute; top: 24px; bottom: 22px; border-left: 2px dashed #7d147c; z-index: 1; pointer-events: none; }
+.is-average-visible .distribution-average-line { display: block; }
+.distribution-average-line > span { position: absolute; top: -22px; padding: 2px 4px; border: 1px solid #7d147c; background: #fff6c8; color: #621061; font-size: 11px; font-weight: bold; white-space: nowrap; }
+.distribution-caption { margin: 3px 0 0; color: #555; font-size: 11px; line-height: 1.5; }
+.chart-dialog .distribution-chart { flex: 1; height: 100%; }
+.chart-dialog .distribution-plot { min-height: 100px; }
+.distribution-plot.is-compact { display: flex; align-content: start; flex-wrap: wrap; gap: 8px; overflow: auto; }
+.distribution-plot.is-compact .distribution-bubble { position: static; width: 100% !important; height: auto !important; transform: none; display: flex; gap: 8px; border-radius: 0; padding: 4px; }
+.distribution-plot.is-compact .distribution-circle { flex: 0 0 22px; width: 22px; height: 22px; }
+.distribution-plot.is-compact .distribution-range { display: inline; text-align: left; }
+.distribution-plot.is-compact .distribution-tick, .distribution-plot.is-compact .distribution-average-line { display: none; }
+.distribution-dialog { width: min(760px,calc(100vw - 24px)); max-height: calc(100dvh - 80px); color: var(--w95-text); }
+.distribution-dialog[open] { display: flex; flex-direction: column; }
+.distribution-dialog::backdrop { background: #0004; }
+.distribution-dialog > .w95-window-body { min-height: 0; overflow: auto; }
+.distribution-summary { margin: 0 0 10px; font-size: 13px; font-weight: bold; }
+.distribution-record-list { margin: 0; padding: 3px; list-style: none; }
+.distribution-record { display: grid; grid-template-columns: minmax(0,1fr) auto auto; gap: 8px; align-items: center; padding: 8px 5px; }
+.distribution-record + .distribution-record { border-top: 1px solid #ccc; }
+.distribution-record-time { white-space: nowrap; font-variant-numeric: tabular-nums; }
+@media (max-width: 520px) {
+ .distribution-record { grid-template-columns: minmax(0,1fr) auto; }
+ .distribution-record > .record-identity { grid-column: 1/-1; }
+ .distribution-record > .w95-button { justify-self: end; }
+}

@@ -21,6 +21,11 @@
     const expanded=chartDialog.open,wantsOverview=expanded&&chartView==='overview';
     chart.classList.toggle('is-overview',wantsOverview);
     chartColumns(1);
+    if(chart.classList.contains('is-distribution')) {
+      chart.classList.remove('is-overview');
+      overviewButton.setAttribute('aria-pressed','false');detailButton.setAttribute('aria-pressed','false');
+      return;
+    }
     for(const record of records){record.style.removeProperty('grid-row');record.style.removeProperty('grid-column');}
     let overview=wantsOverview;
     if(wantsOverview&&records.length) {

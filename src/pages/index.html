@@ -233,6 +233,10 @@
                 </div>
               </div>
               <div class="chart-tools">
+                <span class="chart-mode-options" role="group" aria-label="차트 표시 방식">
+                  <button type="button" id="chartRecords" class="w95-button" aria-pressed="true" aria-controls="chartCanvas">기록 비교</button>
+                  <button type="button" id="chartDistribution" class="w95-button" aria-pressed="false" aria-controls="chartCanvas">시간 분포</button>
+                </span>
                 <button type="button" id="expandChart" class="w95-button">차트 크게 보기</button>
                 <button type="button" id="toggleChartAverage" class="w95-button" aria-pressed="false" aria-controls="chartCanvas">평균선 보기</button>
                 <span class="chart-view-options" role="group" aria-label="확대 차트 보기 방식">
@@ -320,6 +324,7 @@
     </div>
 
     <dialog id="chartDialog" class="w95-window chart-dialog" aria-labelledby="chartDialogTitle"><div class="w95-titlebar"><span id="chartDialogTitle" class="w95-titlebar-text">차트 크게 보기</span><button type="button" id="closeChartDialog" class="w95-title-btn" aria-label="확대 차트 닫기">✕</button></div><div id="chartDialogBody" class="chart-dialog-body"></div></dialog>
+    <dialog id="distributionDialog" class="w95-window distribution-dialog" aria-labelledby="distributionDialogTitle"><div class="w95-titlebar"><span id="distributionDialogTitle" class="w95-titlebar-text">시간 구간 기록</span><button type="button" id="closeDistributionDialog" class="w95-title-btn" aria-label="시간 구간 기록 닫기">✕</button></div><div class="w95-window-body"><p id="distributionDialogSummary" class="distribution-summary"></p><ul id="distributionDialogList" class="w95-list distribution-record-list"></ul></div></dialog>
     <dialog id="cupDialog" class="w95-window cup-dialog" aria-labelledby="cupDialogTitle"><div class="w95-titlebar"><span id="cupDialogTitle" class="w95-titlebar-text">풍선컵 크게 보기</span><button type="button" id="closeCupDialog" class="w95-title-btn" aria-label="풍선컵 확대 닫기" data-tooltip="닫기">✕</button></div><div id="cupDialogBody" class="cup-dialog-body"></div></dialog>
     <dialog id="legacyDialog" class="w95-window legacy-dialog" aria-labelledby="legacyDialogTitle"><div class="w95-titlebar"><span id="legacyDialogTitle" class="w95-titlebar-text">동의게임 기록</span><button type="button" id="closeLegacyDialog" class="w95-title-btn" aria-label="동의게임 기록 닫기">✕</button></div><div id="legacyDialogBody" class="w95-window-body" aria-live="polite"></div></dialog>
     <section id="speedrunWindow" class="w95-window speedrun-window" role="dialog" aria-modal="false" aria-labelledby="speedrunWindowTitle" hidden>
@@ -337,6 +342,7 @@
     </section>
     <script src="data.js"></script>
     <script src="index.js"></script>
+    <script src="chart-distribution.js"></script>
     <script src="leaderboard.js"></script>
     <!-- 페이지 전환 시 95 스타일 로딩 표시 -->
     <script src="page-transition.js" defer></script>
