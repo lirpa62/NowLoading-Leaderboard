@@ -234,11 +234,23 @@
   searchList('hallSearch','rankList','hallSearchResult');searchList('cupSearch','shortcutList','cupSearchResult');searchList('runSearch','speedrunList','runSearchResult');
   const trigger=$('chartLeague'),options=$('chartLeagueOptions'),choices=[...options.querySelectorAll('[role=option]')];
   let selectedKind='record';
+  let averageVisible=false;
+  const averageButton=$('toggleChartAverage'),chartSection=document.querySelector('.chart-section');
+  function updateAverage() {
+    const available=!!chartSection.querySelector('.chart-record');
+    chartSection.classList.toggle('is-average-visible',available&&averageVisible);
+    averageButton.disabled=!available;
+    averageButton.setAttribute('aria-pressed',String(available&&averageVisible));
+    averageButton.textContent=available&&averageVisible?'평균선 숨기기':'평균선 보기';
+    window.dispatchEvent(new CustomEvent('chart:layout'));
+  }
+  averageButton.addEventListener('click',()=>{averageVisible=!averageVisible;updateAverage();});
   function closeLeague(restore=false){options.hidden=true;trigger.setAttribute('aria-expanded','false');if(restore)trigger.focus();}
   function openLeague(){closeMenu();options.hidden=false;trigger.setAttribute('aria-expanded','true');choices.find(option=>option.dataset.kind===selectedKind)?.focus();}
   function chart() {
     const records=league(selectedKind),wrap=document.querySelector('.chart-canvas-wrap');
     const speedrun=selectedKind==='speedrun',units=speedrun?100:1;
+    chartSection.classList.toggle('is-speedrun',speedrun);
     const values=records.map(({row})=>timeValue(row));
     const format=value=>{const rounded=Math.round(value),seconds=Math.floor(rounded/units);return `${Math.floor(seconds/3600)}:${String(Math.floor(seconds%3600/60)).padStart(2,'0')}:${String(seconds%60).padStart(2,'0')}${speedrun?'.'+String(rounded%100).padStart(2,'0'):''}`;};
     const leagueLabel=document.createElement('span'),scopeCount=document.createElement('strong');
@@ -271,9 +283,17 @@
     statistic('chartMinimum',values[0],records.length?[records[0].row]:[]);statistic('chartMaximum',values.at(-1),records.length?[records.at(-1).row]:[]);
     const chartLabel=speedrun?'클리어 시간 비교':'로딩에 쓴 시간 비교';
     $('chartHint').textContent=`${chartLabel} · 짧을수록 높은 순위`;
-    if(!records.length){const p=document.createElement('p');p.className='chart-placeholder';p.textContent='아직 등록된 기록이 없습니다.';wrap.replaceChildren(p);return;}
+    if(!records.length){const p=document.createElement('p');p.className='chart-placeholder';p.textContent='아직 등록된 기록이 없습니다.';wrap.replaceChildren(p);updateAverage();return;}
     const list=document.createElement('ol');list.className='record-chart';list.setAttribute('aria-label',chartLabel);
     const maximum=Math.max(...values);
+    wrap.style.setProperty('--chart-average-position',`${100*average/maximum}%`);
+    const axes=document.createElement('div');axes.className='chart-axes';axes.setAttribute('aria-hidden','true');
+    const axis=document.createElement('div');axis.className='chart-axis';
+    const axisName=document.createElement('span');axisName.className='chart-axis-name';axisName.textContent='스트리머';
+    const axisTrack=document.createElement('div');axisTrack.className='chart-axis-track';
+    const averageLabel=document.createElement('span');averageLabel.className='chart-average-label';averageLabel.textContent=`평균 ${format(average)}`;axisTrack.append(averageLabel);
+    const axisTime=document.createElement('span');axisTime.className='chart-axis-time';axisTime.textContent='기록';
+    axis.append(axisName,axisTrack,axisTime);axes.append(axis);
     for(const {row,rank} of records) {
       const item=document.createElement('li');item.className='chart-record';
       item.dataset.recordId=String(row.id);item.tabIndex=-1;
@@ -287,7 +307,7 @@
       }
       track.append(bar);item.append(identity(row,rank),time,track);list.append(item);
     }
-    wrap.replaceChildren(list);
+    wrap.replaceChildren(axes,list);updateAverage();
   }
   let highlightTimer;
   function focusChart(row) {

@@ -4,7 +4,58 @@
   if(!cup||!wrapper||!chart)return;
   const $=id=>document.getElementById(id),task=$('cupTask'),minimize=$('minimizeCup'),splitter=$('layoutSplitter');
   const expanded=new Map();let preferredWidth=null,dragging=false;
+  const chartDialog=$('chartDialog'),overviewButton=$('chartOverview'),detailButton=$('chartDetail'),viewNotice=$('chartViewNotice');
+  let chartView='overview',layoutFrame;
   const notify=()=>window.dispatchEvent(new CustomEvent('w95:resize'));
+  function chartColumns(count) {
+    chart.style.setProperty('--chart-overview-columns',count);
+    const axes=chart.querySelector('.chart-axes');
+    if(!axes)return;
+    while(axes.children.length>count)axes.lastElementChild.remove();
+    while(axes.children.length<count)axes.append(axes.firstElementChild.cloneNode(true));
+  }
+  function layoutChart() {
+    const list=chart.querySelector('.record-chart'),canvas=chart.querySelector('.chart-canvas-wrap');
+    const records=list?[...list.querySelectorAll('.chart-record')]:[];
+    viewNotice.hidden=true;
+    const expanded=chartDialog.open,wantsOverview=expanded&&chartView==='overview';
+    chart.classList.toggle('is-overview',wantsOverview);
+    chartColumns(1);
+    for(const record of records){record.style.removeProperty('grid-row');record.style.removeProperty('grid-column');}
+    let overview=wantsOverview;
+    if(wantsOverview&&records.length) {
+      const axes=chart.querySelector('.chart-axes'),styles=getComputedStyle(list),gap=3,minRow=24;
+      const available=canvas.clientHeight-(axes?.offsetHeight||0)-parseFloat(styles.paddingTop)-parseFloat(styles.paddingBottom);
+      const maxColumns=Math.max(1,Math.min(2,Math.floor((list.clientWidth-28+20)/420)));
+      const needed=Math.ceil((records.length*(minRow+gap)-gap)/Math.max(1,available));
+      const columns=Math.min(maxColumns,Math.max(1,needed)),rows=Math.ceil(records.length/columns);
+      const rowHeight=Math.min(36,Math.floor((available-(rows-1)*gap)/rows));
+      if(rowHeight>=minRow) {
+        chartColumns(columns);
+        chart.style.setProperty('--chart-overview-rows',rows);
+        chart.style.setProperty('--chart-overview-row-height',`${rowHeight}px`);
+        records.forEach((record,index)=>{
+          record.style.gridColumn=String(Math.floor(index/rows)+1);
+          record.style.gridRow=String(index%rows+1);
+        });
+      }else{
+        overview=false;chart.classList.remove('is-overview');
+        viewNotice.textContent='현재 화면에는 전체 기록을 읽기 쉬운 크기로 담기 어려워 자세히 보기로 표시합니다.';
+        viewNotice.hidden=false;
+      }
+    }
+    overviewButton.setAttribute('aria-pressed',String(overview));
+    detailButton.setAttribute('aria-pressed',String(expanded&&!overview));
+    chart.style.setProperty('--chart-scrollbar-width',`${list?list.offsetWidth-list.clientWidth:0}px`);
+  }
+  function scheduleChartLayout(){cancelAnimationFrame(layoutFrame);layoutFrame=requestAnimationFrame(layoutChart);}
+  overviewButton.addEventListener('click',()=>{chartView='overview';scheduleChartLayout();});
+  detailButton.addEventListener('click',()=>{chartView='detail';scheduleChartLayout();});
+  window.addEventListener('chart:layout',scheduleChartLayout);
+  window.addEventListener('w95:resize',scheduleChartLayout);
+  window.addEventListener('resize',scheduleChartLayout);
+  window.visualViewport?.addEventListener('resize',scheduleChartLayout);
+  document.fonts.ready.then(scheduleChartLayout);
   function wide(){return getComputedStyle(wrapper).gridTemplateColumns.trim().split(/\s+/).length>1;}
   function restore(id,focus=true) {
     const state=expanded.get(id);if(!state)return;
@@ -19,7 +70,7 @@
       if(expanded.has(id)){restore(id);return;}
       const placeholder=document.createComment(`${id} position`);panel.before(placeholder);body.append(panel);
       expanded.set(id,{placeholder,panel,button,dialog});wrapper.classList.add(`${id}-expanded`);
-      if(id==='chart')button.textContent='차트 원래대로';else{button.setAttribute('aria-label','풍선컵 원래대로');button.dataset.tooltip='풍선컵 원래대로';}
+      if(id==='chart'){button.textContent='차트 원래대로';chartView='overview';}else{button.setAttribute('aria-label','풍선컵 원래대로');button.dataset.tooltip='풍선컵 원래대로';}
       dialog.showModal();notify();
     });
     close.addEventListener('click',()=>restore(id));dialog.addEventListener('close',()=>restore(id));

@@ -231,9 +231,18 @@
                   </div>
                 </div>
               </div>
-              <div class="chart-tools"><button type="button" id="expandChart" class="w95-button">차트 크게 보기</button><span id="chartScope" class="chart-scope"></span></div>
+              <div class="chart-tools">
+                <button type="button" id="expandChart" class="w95-button">차트 크게 보기</button>
+                <button type="button" id="toggleChartAverage" class="w95-button" aria-pressed="false" aria-controls="chartCanvas">평균선 보기</button>
+                <span class="chart-view-options" role="group" aria-label="확대 차트 보기 방식">
+                  <button type="button" id="chartOverview" class="w95-button" aria-pressed="true">한눈에 보기</button>
+                  <button type="button" id="chartDetail" class="w95-button" aria-pressed="false">자세히 보기</button>
+                </span>
+                <span id="chartScope" class="chart-scope"></span>
+              </div>
               <dl id="chartStats" class="chart-stats" aria-label="선택한 리그 시간 통계"><div><dt>평균</dt><dd id="chartAverage">—</dd></div><div><dt>최소</dt><dd id="chartMinimum">—</dd></div><div><dt>최대</dt><dd id="chartMaximum">—</dd></div></dl>
-              <div class="chart-canvas-wrap">
+              <p id="chartViewNotice" class="chart-view-notice" role="status" hidden></p>
+              <div class="chart-canvas-wrap" id="chartCanvas">
                 <div class="chart-placeholder" id="chartPlaceholder">
                   <div class="ph-icon">📊</div>
                   <p>아직 등록된 기록이 없습니다.</p>

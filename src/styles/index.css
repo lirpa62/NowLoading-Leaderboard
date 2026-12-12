@@ -178,6 +178,9 @@ h1.w95-titlebar-text {
   font-size: 15px;
 }
 .chart-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 0 0 8px; }
+.chart-tools .w95-button[aria-pressed=true] { border-color: var(--w95-dark) var(--w95-light) var(--w95-light) var(--w95-dark); background: #dfdfdf; box-shadow: inset 1px 1px var(--w95-shadow); }
+.chart-view-options { display: none; align-items: center; gap: 3px; }
+.chart-view-notice { margin: 0 0 6px; color: #444; font-size: 13px; }
 .chart-scope { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 6px; font-size: 13px; }
 .chart-scope-count { display: inline-block; padding: 2px 7px; white-space: nowrap; }
 .chart-stats { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 6px; margin: 0 0 8px; }
@@ -201,6 +204,7 @@ h1.w95-titlebar-text {
     inset 1px 1px 0 var(--w95-dark),
     inset -1px -1px 0 var(--w95-hilight);
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
 }
@@ -296,10 +300,19 @@ h1.w95-titlebar-text {
   .chart-time { justify-self: end; }
 }
 .rank-list .record-row { padding: 9px 7px; border-bottom: 1px solid #dfdfdf; }
-.record-chart { width: 100%; max-height: 380px; overflow-y: auto; margin: 0; padding: 14px; list-style: none; }
+.record-chart { flex: 0 1 auto; min-height: 0; width: 100%; max-height: 380px; overflow-y: auto; margin: 0; padding: 14px; list-style: none; }
 .chart-record { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 7px 12px; margin-bottom: 18px; }
 .chart-record:last-child { margin-bottom: 0; }
-.chart-track { grid-column: 1/-1; height: 18px; background: #eee; border: 1px solid #aaa; }
+.chart-track { position: relative; grid-column: 1/-1; height: 18px; background: #eee; border: 1px solid #aaa; }
+.chart-axes { display: none; flex: 0 0 auto; width: 100%; grid-template-columns: repeat(var(--chart-overview-columns,1),minmax(0,1fr)); column-gap: 20px; padding: 6px calc(14px + var(--chart-scrollbar-width,0px)) 0 14px; }
+.chart-axis { display: grid; grid-template-columns: minmax(0,1fr); gap: 6px; align-items: center; min-width: 0; height: 30px; font-size: 12px; color: #444; }
+.chart-axis-name, .chart-axis-time { display: none; }
+.chart-axis-track { position: relative; min-width: 0; height: 30px; }
+.chart-average-label { display: none; position: absolute; z-index: 3; bottom: 7px; left: clamp(56px,var(--chart-average-position),calc(100% - 56px)); transform: translateX(-50%); padding: 1px 5px; border: 1px solid #7d147c; background: #fff6c8; color: #621061; font-size: 12px; font-weight: bold; line-height: 18px; white-space: nowrap; }
+.is-average-visible .chart-axes { display: grid; }
+.is-average-visible .chart-average-label { display: block; }
+.is-average-visible .chart-track::after, .is-average-visible .chart-axis-track::after { content: ''; position: absolute; z-index: 2; top: -1px; bottom: -1px; left: var(--chart-average-position); width: 0; border-left: 2px dashed #7d147c; box-shadow: 1px 0 #fff,-1px 0 #fff; transform: translateX(-1px); pointer-events: none; }
+.is-average-visible .chart-axis-track::after { top: auto; bottom: 0; height: 7px; }
 .chart-bar { height: 100%; min-width: 2px; background: var(--w95-title-1); box-shadow: inset 1px 1px #ffffff66, inset -1px -1px #0004; transform-origin: left center; }
 .chart-bar.is-filling { animation: chart-bar-fill 0.6s steps(12, end) both; }
 @keyframes chart-bar-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
@@ -378,7 +391,27 @@ h1.w95-titlebar-text {
 .chart-dialog-body { display: flex; flex: 1 1 auto; min-height: 0; padding: 8px; }
 .chart-dialog-body .chart-section { flex: 1; height: 100%; min-height: 0; }
 .chart-dialog-body .chart-canvas-wrap { min-height: 0; }
-.chart-dialog-body .record-chart { height: 100%; max-height: none; }
+.chart-dialog-body .record-chart { flex: 1 1 auto; height: auto; max-height: none; }
+.chart-dialog .chart-view-options { display: inline-flex; }
+.chart-dialog .chart-controls, .chart-dialog .chart-tools, .chart-dialog .chart-stats, .chart-dialog .chart-view-notice { flex-shrink: 0; }
+.chart-dialog .chart-canvas-wrap { overflow: hidden; }
+.chart-dialog .is-overview { --chart-name-width: clamp(112px,30%,260px); --chart-time-width: 72px; }
+.chart-dialog .is-overview.is-speedrun { --chart-time-width: 88px; }
+.chart-dialog .is-overview .chart-axes { display: grid; }
+.chart-dialog .is-overview .chart-axis, .chart-dialog .is-overview .chart-record { grid-template-columns: var(--chart-name-width) minmax(36px,1fr) var(--chart-time-width); gap: 6px; }
+.chart-dialog .is-overview .chart-axis-name, .chart-dialog .is-overview .chart-axis-time { display: block; font-weight: bold; }
+.chart-dialog .is-overview .chart-axis-time { text-align: right; }
+.chart-dialog .is-overview .record-chart { display: grid; grid-auto-flow: column; grid-template-columns: repeat(var(--chart-overview-columns,1),minmax(0,1fr)); grid-template-rows: repeat(var(--chart-overview-rows,1),var(--chart-overview-row-height,32px)); align-content: start; column-gap: 20px; row-gap: 3px; overflow: hidden; padding-top: 4px; padding-bottom: 8px; }
+.chart-dialog .is-overview .chart-record { height: var(--chart-overview-row-height,32px); min-width: 0; margin: 0; font-size: 13px; }
+.chart-dialog .is-overview .chart-record > .record-identity { grid-column: 1; grid-row: 1; flex-wrap: nowrap; gap: 3px; }
+.chart-dialog .is-overview .chart-time { grid-column: 3; grid-row: 1; justify-self: end; }
+.chart-dialog .is-overview .chart-track { grid-column: 2; grid-row: 1; height: 14px; }
+.chart-dialog .is-overview.is-average-visible .chart-track::after { top: calc((14px - var(--chart-overview-row-height,32px))/2 - 3px); bottom: calc((14px - var(--chart-overview-row-height,32px))/2 - 3px); }
+.chart-dialog .is-overview .record-name { gap: 4px; padding: 1px; }
+.chart-dialog .is-overview .record-avatar { flex-basis: 18px; width: 18px; height: 18px; border-width: 1px; }
+.chart-dialog .is-overview .rank-mark { flex-basis: 22px; font-size: 14px; }
+.chart-dialog .is-overview .rank-mark img { width: 16px; height: 20px; }
+.chart-dialog .is-overview .record-achievements { display: none; }
 .legacy-dialog { width: min(940px,calc(100vw - 24px)); max-height: calc(100dvh - 70px); color: var(--w95-text); container: legacy-window / inline-size; }
 .legacy-dialog > .w95-window-body { max-height: calc(100dvh - 120px); overflow-y: auto; }
 .legacy-record { display: grid; grid-template-columns: fit-content(290px) minmax(0,1fr); gap: 12px; align-items: start; padding: 10px; margin: 8px 0; border: 2px inset white; background: #dfdfdf; }
