@@ -22,7 +22,6 @@ const files = [
   "leaderboard-panels.js",
   "common-ui.js",
   "form-enhancements.js",
-  "spoiler.js",
   "page-transition.js",
   "window-ui.js",
   "favicon.svg",
