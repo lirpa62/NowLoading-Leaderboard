@@ -532,5 +532,29 @@ globalThis.NOWLOADING_RECORDS = [
     "firstEnding": false,
     "hasSpeedrun": false,
     "firstSpeedrun": false
+  },
+  {
+    "id": 25,
+    "name": "쇼코코 도리",
+    "channelId": "cb0ceb32cbf6bced3bac7892cbca37e1",
+    "channelUrl": "https://chzzk.naver.com/cb0ceb32cbf6bced3bac7892cbca37e1",
+    "kind": "record",
+    "seconds": 63407,
+    "gameTime": "17:36:47",
+    "clearDate": "2026-12-12",
+    "listedAt": "2026-12-12T03:14:59.736Z",
+    "color": "#000080",
+    "hasClearBadge": true,
+    "hasTrueEndingBadge": false,
+    "channelImageUrl": "https://nng-phinf.pstatic.net/MjAyNjA2MDFfMjA2/MDAxNzgwMzEyOTMyNzI2.EA00-wChJr9unlRAPQNn9b_HyVhXfAQ_ZJHLgenTXK4g.Du6M7PFGD7DMvI2wjzI8007goGUhkNSKhFksKSe1Qm0g.PNG/image.png",
+    "isRetry": false,
+    "clipUrl": "https://chzzk.naver.com/clips/77tA3hlLYY",
+    "badgeClipUrl": "https://chzzk.naver.com/clips/77tA3hlLYY",
+    "vodUrl": "",
+    "automatic": false,
+    "firstClear": false,
+    "firstEnding": false,
+    "hasSpeedrun": false,
+    "firstSpeedrun": false
   }
 ];
