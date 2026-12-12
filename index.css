@@ -272,7 +272,7 @@ h1.w95-titlebar-text {
 .new-record-badge { position: absolute; z-index: 1; top: -3px; left: -7px; transform: rotate(-25deg); padding: 0 2px; border: 1px solid; border-color: #ffd4d4 #640010 #640010 #ffd4d4; background: #b4001b; color: #fff; box-shadow: 1px 1px 0 #0007; font-size: 9px; font-weight: bold; line-height: 11px; letter-spacing: .2px; white-space: nowrap; }
 .record-achievements { display: inline-flex; align-items: center; gap: 4px; flex: 0 0 auto; }
 .achievement-badge { display: block; width: 22px; height: 22px; image-rendering: pixelated; }
-.ending-badge { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 22px; width: 22px; height: 22px; padding: 0; border: 0; background: transparent; line-height: 1; cursor: help; }
+.ending-badge { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 22px; width: 22px; height: 22px; padding: 0; border: 0; background: transparent; line-height: 1; cursor: inherit; }
 .ending-badge:focus-visible { outline: 1px dotted navy; outline-offset: 2px; }
 .record-time, .record-date, .chart-time { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .rank-section { --record-time-column: max-content; --record-time-align: right; }
