@@ -1,7 +1,7 @@
 {
   "version": 1,
   "recordSchema": 4,
-  "revision": 36,
+  "revision": 37,
   "recordIds": [
     20,
     5,
@@ -28,5 +28,7 @@
     4,
     25
   ],
-  "badgeUpdateIds": []
+  "badgeUpdateIds": [
+    26
+  ]
 }
