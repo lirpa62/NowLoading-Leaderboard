@@ -689,6 +689,7 @@ h1.w95-titlebar-text {
 .stat-avatars { display: inline-flex; gap: 2px; margin-left: auto; }
 .stat-person { display: inline-flex; padding: 0; border: 0; background: transparent; cursor: pointer; }
 .stat-person .record-avatar { width: 24px; height: 24px; }
+.chart-dialog .stat-person .record-avatar { flex-basis: 32px; width: 32px; height: 32px; }
 .stat-person:focus-visible { outline: 2px dotted navy; outline-offset: 1px; }
 .layout-splitter { position: absolute; top: 0; bottom: 0; left: 57%; width: 8px; z-index: 4; cursor: ew-resize; touch-action: none; background: #b2b2b2; border: 1px solid; border-color: #fff #808080 #808080 #fff; }
 .layout-splitter::after { content: ''; position: absolute; top: 45%; left: 2px; width: 2px; height: 32px; border-left: 1px dotted #444; border-right: 1px dotted #fff; }
