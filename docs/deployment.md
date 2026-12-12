@@ -105,6 +105,13 @@ Search Console은 `https://nowloading-leaderboard.pages.dev/` URL 접두어 속�
 등록·상태·404 페이지는 `noindex`를 유지하며 사이트맵에는 홈페이지만 포함합니다.
 사이트 이름·파비콘·검색 제목의 갱신은 Google의 재수집·처리를 거칩니다.
 
+네이버 서치어드바이저 소유권 태그도 `src/pages/index.html`에 유지합니다. 네이버 계정에서 소유 확인 후
+홈페이지 수집 요청과 사이트맵 제출을 진행하고 URL 검사로 실제 수집 HTML을 확인합니다.
+검색 결과의 파란 문서 제목과 그 위의 사이트 출처 이름은 구분합니다. `og:site_name`과 `WebSite` 이름을
+사이트 이름으로 제공하지만, `pages.dev` 등 출처 표시와 최종 노출 문구는 네이버가 자동으로 결정합니다.
+코드 배포나 소유 확인만으로 즉시 변경되거나 원하는 표시가 보장되지는 않습니다.
+참고: [네이버 검색 정보 갱신](https://searchadvisor.naver.com/guide/faq-serpedit) · [URL 검사](https://searchadvisor.naver.com/guide/url-check)
+
 ## 배포 점검
 
 1. `node --test tests/*.test.mjs`와 `node scripts/build.mjs`가 성공하는지 확인합니다.
