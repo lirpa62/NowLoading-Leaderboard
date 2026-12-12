@@ -118,7 +118,7 @@ async function loadPending() {
       name.textContent = row.streamerName;
 
       const time = document.createElement("span");
-      time.textContent = row.gameTime;
+      time.textContent = row.kind==='ending'?'진엔딩 배지 추가':row.gameTime;
 
       li.append(tag, name, time);
       list.appendChild(li);

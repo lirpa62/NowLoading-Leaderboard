@@ -136,6 +136,9 @@
     const items=[['채널로 가기',row.channelUrl,'↗'],['클립 보기',row.clipUrl||row.badgeClipUrl,'▶']];
     if(row.badgeClipUrl&&row.clipUrl&&row.badgeClipUrl!==row.clipUrl)items.push(['배지 클립 보기',row.badgeClipUrl,'▶']);
     items.push(['다시보기',row.vodUrl,'▣']);
+    const endingClips=[...new Set([row.endingClipUrl,row.endingBadgeClipUrl].filter(url=>url&&url!==row.clipUrl&&url!==row.badgeClipUrl))];
+    endingClips.forEach((url,i)=>items.push([`진엔딩 클립 보기${i?' '+(i+1):''}`,url,'▶']));
+    if(row.endingVodUrl&&row.endingVodUrl!==row.vodUrl)items.push(['진엔딩 다시보기',row.endingVodUrl,'▣']);
     for(const [label,url,icon] of items) {
       const href=safeLink(url),item=document.createElement(href?'a':'button');item.className='record-menu-item';item.setAttribute('role','menuitem');
       const symbol=document.createElement('span');symbol.className='menu-symbol';symbol.setAttribute('aria-hidden','true');symbol.textContent=icon;

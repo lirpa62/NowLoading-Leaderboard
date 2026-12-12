@@ -43,21 +43,28 @@
   }
 
   function syncLeagueRequirements() {
-    const kind=document.querySelector('input[name="kind"]:checked')?.value,hall=kind==='record',speedrun=kind==='speedrun';
-    document.getElementById("hasClearBadge").required = hall;
+    const kind=document.querySelector('input[name="kind"]:checked')?.value,hall=kind==='record',speedrun=kind==='speedrun',badgeOnly=hall&&document.getElementById('recordForm').dataset.endingOnly==='true',ending=hall&&document.getElementById('hasTrueEndingBadge').checked;
+    document.getElementById("hasClearBadge").required = hall&&!badgeOnly;
     document.getElementById("hasTrueEndingBadge").required = false;
     for (const id of ["hasClearBadge", "hasTrueEndingBadge", "isRetry"]) {
       const checkbox = document.getElementById(id);
-      checkbox.disabled = !hall;
+      checkbox.disabled = !hall||(badgeOnly&&id!=='hasTrueEndingBadge');
       if (!hall) checkbox.checked = false;
-      checkbox.closest("label").classList.toggle("league-unavailable", !hall);
+      checkbox.closest("label").classList.toggle("league-unavailable", !hall||(badgeOnly&&id!=='hasTrueEndingBadge'));
     }
     if (hall) document.getElementById("hasClearBadge").checked = true;
     document.getElementById("hallBadgeHint").hidden = !hall;
     document.getElementById("cupBadgeHint").hidden = hall;
     for(const id of ['completionBadges','retryFlag','casualFlag','timeClipField','badgeClipField','normalEvidenceHint'])document.getElementById(id).hidden=speedrun;
     for(const id of ['speedrunRules','runEvidenceTimes','runHundredthsField'])document.getElementById(id).hidden=!speedrun;
-    for(const id of ['clipUrl','badgeClipUrl','isCasual'])document.getElementById(id).disabled=speedrun;
+    for(const id of ['clipUrl','badgeClipUrl'])document.getElementById(id).disabled=speedrun;
+    for(const id of ['retryFlag','casualFlag'])document.getElementById(id).hidden=speedrun||badgeOnly;
+    document.getElementById('isCasual').disabled=speedrun||badgeOnly;
+    document.getElementById('recordTimeDate').hidden=badgeOnly;document.getElementById('streamerColorField').hidden=badgeOnly;
+    for(const id of ['loadingHours','loadingMinutes','loadingSeconds','clearDate']){document.getElementById(id).disabled=badgeOnly;document.getElementById(id).required=!badgeOnly;}
+    document.getElementById('normalEvidenceHint').textContent=ending?'로딩·본편·진엔딩 배지 3개가 함께 보이는 클립 또는 다시보기를 입력해 주세요. 새 시간도 등록하면 결과 화면 증빙이 함께 필요합니다.':'결과 시간 + 해당 배지가 보이는 증빙을 하나 이상 입력해 주세요.';
+    document.getElementById('clipVerificationHint').textContent=ending?'클립은 자동 판독합니다. 로딩·본편·진엔딩 배지 3개를 함께 확인합니다.':'클립은 자동 판독합니다. 명예의 전당은 본편 클리어 배지, 풍선컵은 로딩 클리어 배지를 확인합니다.';
+    document.querySelector('label[for=clipUrl]').textContent=ending?'진엔딩 배지 확인 클립 주소':'클립 주소';
     for(const id of ['runHundredths','vodStart','vodEnd']){const field=document.getElementById(id);field.disabled=!speedrun;field.required=speedrun;}
     document.getElementById('vodUrl').required=speedrun;
     document.getElementById('recordTimeLabel').textContent=speedrun?'클리어 시간':'로딩에 쓴 시간';
@@ -65,8 +72,9 @@
     document.getElementById('loadingTimeHelp').hidden=speedrun;
     document.querySelector('.time-row').classList.toggle('is-speedrun',speedrun);
     for(const [id,unit] of [['loadingHours','시간'],['loadingMinutes','분'],['loadingSeconds','초']])document.getElementById(id).setAttribute('aria-label',`${speedrun?'클리어 시간':'로딩 시간'}: ${unit}`);
-    if(speedrun){document.getElementById('isCasual').checked=false;document.getElementById('isCasual').setCustomValidity('');}
+    if(speedrun||badgeOnly){document.getElementById('isCasual').checked=false;document.getElementById('isCasual').setCustomValidity('');}
   }
+  window.RecordFormConditions={sync:syncLeagueRequirements};
   const initialKind=new URLSearchParams(location.search).get('kind');
   if(['record','shortcut','speedrun'].includes(initialKind))document.querySelector(`input[name=kind][value="${initialKind}"]`).checked=true;
   syncLeagueRequirements();

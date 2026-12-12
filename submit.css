@@ -357,3 +357,6 @@ fieldset {
 .time-row.is-speedrun { gap: 3px; }
 .time-row.is-speedrun .time { width: 48px; }
 .time-row.is-speedrun #runHundredths { width: 44px; margin-left: 0; }
+.ending-update-options { margin: 8px 0 12px; padding: 10px; border: 2px inset #fff; background: #e8f3e5; font-size: 14px; line-height: 1.5; }
+.ending-update-options p { margin: 4px 0 8px; white-space: pre-line; }
+.ending-update-options.is-error { background: #fff0f0; color: #a01919; }

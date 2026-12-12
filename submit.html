@@ -36,7 +36,7 @@
             <div>
               <p class="closed-title">기록 등록 안내</p>
               <p class="notice">
-                <strong>클립은 자동 판독</strong>하고, 다시보기만 있으면 관리자가 확인합니다.<br />결과 시간과 배지가 보이는 증빙을 준비해 주세요.
+                <strong>클립은 자동 판독</strong>하고, 다시보기만 있으면 관리자가 확인합니다.<br />등록할 기록이나 추가할 배지가 보이는 증빙을 준비해 주세요.
               </p>
             </div>
           </div>
@@ -119,7 +119,7 @@
                 <button type="button" id="retryChannelEligibility" class="w95-button" hidden>다시 확인</button>
               </div>
             </div>
-            <div class="field">
+            <div class="field" id="streamerColorField">
               <label for="color">스트리머 색상 코드</label>
               <div class="color-row">
                 <input
@@ -135,7 +135,7 @@
 
           <fieldset class="w95-group" id="recordDetails" disabled>
             <span class="w95-group-title">3. 기록</span>
-            <div class="record-time-date">
+            <div class="record-time-date" id="recordTimeDate">
               <div class="field">
                 <div class="time-label">
                   <label id="recordTimeLabel" for="loadingHours">로딩에 쓴 시간</label>
@@ -184,6 +184,15 @@
                 <span class="spoiler" role="button" tabindex="0" aria-label="스포일러 보기" aria-expanded="false" title="클릭하여 스포일러 보기"><span class="spoiler-text" aria-hidden="true">진엔딩</span></span> 배지를 획득했습니다 (선택)
               </label>
             </div>
+            <div id="endingUpdateOptions" class="ending-update-options" hidden>
+              <p id="endingBaseStatus" role="status" aria-live="polite"></p>
+              <div id="endingModeOptions" hidden>
+                <label class="radio"><input type="radio" name="endingMode" value="badge" checked /> 진엔딩 배지만 추가 — 기존 시간·날짜 유지</label>
+                <label class="radio"><input type="radio" name="endingMode" value="record" /> 로딩 시간 기록도 새로 등록</label>
+              </div>
+              <p class="hint"><strong>진엔딩은 캐주얼 모드에서 모든 로딩 미니게임을 한 번에 클리어해 획득합니다.</strong> 배지 3개가 함께 보이는 증빙을 제출해 주세요. 본편 순위는 기존 클래식 모드 기록을 유지합니다.</p>
+              <button type="button" id="retryEndingCheck" class="w95-button" hidden>기존 본편 기록 다시 확인</button>
+            </div>
             <label class="check" id="retryFlag">
               <input type="checkbox" id="isRetry" /> 숏컷 사용 후 노풍선으로
               재도전한 기록입니다
@@ -204,7 +213,7 @@
             <div class="field" id="timeClipField">
               <label for="clipUrl">클립 주소</label>
               <input type="url" id="clipUrl" class="w95-input" placeholder="https://chzzk.naver.com/clips/..." />
-              <p class="hint"><strong>클립은 자동 판독</strong>합니다. 명예의 전당은 본편 클리어 배지, 풍선컵은 로딩 클리어 배지를 확인합니다.</p>
+              <p class="hint" id="clipVerificationHint"><strong>클립은 자동 판독</strong>합니다. 명예의 전당은 본편 클리어 배지, 풍선컵은 로딩 클리어 배지를 확인합니다.</p>
             </div>
             <div class="field" id="badgeClipField">
               <label for="badgeClipUrl">배지 확인용 추가 클립 주소 (선택)</label>

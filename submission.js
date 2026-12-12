@@ -51,13 +51,13 @@
     const bar=document.createElement('div');bar.className='w95-progress search-progress';
     const blocks=document.createElement('div');blocks.className='search-progress-blocks';bar.append(blocks);box.append(bar);return box;
   }
-  function track(id,root,{evidenceType='',ownerToken=''}={}) {
-    trackingContext={id,root,evidenceType,ownerToken};
+  function track(id,root,{evidenceType='',ownerToken='',kind=''}={}) {
+    trackingContext={id,root,evidenceType,ownerToken,kind};
     tracker?.stop();root.hidden=false;root.replaceChildren();root.classList.add('submission-panel');
     const heading=document.createElement('h2'),summary=paragraph(`접수 번호 #${id}`),loading=progress(),message=paragraph(),notice=paragraph();
     const link=document.createElement('a');link.className='w95-button';link.href=`status.html?id=${id}`;link.textContent='접수 번호로 상태 확인';
-    heading.textContent=evidenceType==='vod'?'관리자 수동 승인 대기':evidenceType==='clip'?'자동 승인 판독 중입니다':'접수 상태를 확인하고 있습니다';
-    message.textContent=evidenceType==='vod'?'다시보기만 제출되어 OCR 없이 관리자 수동 승인을 기다립니다.':evidenceType==='clip'?'클립의 로딩 시간과 배지를 확인하고 있습니다. 판독에는 몇 분이 걸릴 수 있습니다.':'접수 번호로 현재 처리 상태를 조회합니다.';
+    heading.textContent=kind==='ending'&&evidenceType==='clip'?'진엔딩 배지 3개를 확인하고 있습니다':evidenceType==='vod'?'관리자 수동 승인 대기':evidenceType==='clip'?'자동 승인 판독 중입니다':'접수 상태를 확인하고 있습니다';
+    message.textContent=kind==='ending'&&evidenceType==='clip'?'기존 로딩 기록은 유지하고 클립의 배지 3개를 확인합니다.':evidenceType==='vod'?'다시보기만 제출되어 OCR 없이 관리자 수동 승인을 기다립니다.':evidenceType==='clip'?'클립의 로딩 시간과 배지를 확인하고 있습니다. 판독에는 몇 분이 걸릴 수 있습니다.':'접수 번호로 현재 처리 상태를 조회합니다.';
     loading.hidden=evidenceType==='vod';root.append(heading,summary,loading,message,notice,link);
     let timer,controller,stopped=false,supplement,supplementWidget,supplementVersion=0;
     ownerToken=remembered(id,ownerToken);
@@ -70,7 +70,7 @@
       if(!ownerToken) {notice.textContent='배지가 보이는 클립 추가는 이 기록을 제출한 브라우저 탭에서 할 수 있습니다. 관리자 수동 승인을 기다릴 수도 있습니다.';return;}
       const version=++supplementVersion;
       supplement=document.createElement('form');supplement.className='evidence-supplement';
-      const label=document.createElement('label');label.textContent=row.kind==='shortcut'?'로딩 클리어 배지가 보이는 클립 추가':'본편 클리어 배지가 보이는 클립 추가';
+      const label=document.createElement('label');label.textContent=row.requiresThreeBadges?'배지 3개가 함께 보이는 진엔딩 클립 추가':row.kind==='shortcut'?'로딩 클리어 배지가 보이는 클립 추가':'본편 클리어 배지가 보이는 클립 추가';
       const input=document.createElement('input');input.type='url';input.required=true;input.className='w95-input';input.setAttribute('aria-label',label.textContent);input.placeholder='https://chzzk.naver.com/clips/...';
       const captcha=document.createElement('div'),feedback=paragraph(),submit=document.createElement('button');
       submit.type='submit';submit.className='w95-button';submit.textContent='클립 추가하고 다시 판독';submit.disabled=true;
@@ -99,12 +99,12 @@
       try {
         const {entry:row}=await request(`/submissions/${id}`,{signal:controller.signal});
         if(stopped)return;
-        summary.textContent=`접수 #${row.id} · ${row.streamerName} · ${row.kind==='speedrun'?'스피드런':row.kind==='shortcut'?'풍선컵':'명예의 전당'} · ${row.gameTime} · ${row.clearDate}`;
-        const waiting=['queued','processing'].includes(row.status),publishing=row.status==='approved'&&!['listed','superseded'].includes(row.liveStatus);
+        summary.textContent=`접수 #${row.id} · ${row.streamerName} · ${row.kind==='ending'?'진엔딩 배지 추가':row.kind==='speedrun'?'스피드런':row.kind==='shortcut'?'풍선컵':'명예의 전당'} · ${row.kind==='ending'?'기존 본편 기록 유지':row.gameTime+' · '+row.clearDate}`;
+        const waiting=['queued','processing'].includes(row.status),publishing=row.status==='approved'&&!['listed','superseded','unlinked'].includes(row.liveStatus);
         loading.hidden=!waiting&&!publishing;root.setAttribute('aria-busy',String(waiting||publishing));
         if(waiting) {
-          heading.textContent=row.status==='processing'?'자동 승인 판독 중입니다':'자동 승인 판독을 기다리고 있습니다';
-          message.textContent='클립의 로딩 시간과 배지를 확인하고 있습니다. 판독에는 몇 분이 걸릴 수 있습니다.';
+          heading.textContent=row.kind==='ending'?(row.status==='processing'?'진엔딩 배지 3개를 확인하고 있습니다':'진엔딩 배지 확인을 기다리고 있습니다'):row.status==='processing'?'자동 승인 판독 중입니다':'자동 승인 판독을 기다리고 있습니다';
+          message.textContent=row.kind==='ending'?'진엔딩 배지 3개를 확인하고 있습니다. 기존 로딩 시간은 다시 판독하지 않습니다.':'클립의 로딩 시간과 배지를 확인하고 있습니다. 판독에는 몇 분이 걸릴 수 있습니다.';
         }else if(row.status==='review') {
           heading.textContent='관리자 승인 대기';
           message.textContent=row.message || (row.evidenceType==='vod'?'다시보기만 제출되어 OCR 없이 관리자 수동 승인을 기다립니다.':'자동 확인이 어려워 관리자 검토로 접수했습니다.');
@@ -112,6 +112,7 @@
           heading.textContent=row.liveStatus==='listed'?'등재 완료':row.liveStatus==='superseded'?'승인 완료 · 기존 최고 기록 유지':row.publishedAt?'등재 승인 · 배포 요청 완료':'승인 완료 · 리더보드 반영 중';
           message.textContent=row.message || '기록이 승인되었습니다.';
           notice.textContent=row.liveStatus==='listed'?'리더보드에 등재되었습니다. 관리자 사후 확인 결과에 따라 취소될 수 있습니다.':row.liveStatus==='superseded'?'더 빠른 승인 기록이 이미 등재되어 있습니다. 같은 리그에는 가장 빠른 기록이 표시됩니다.':'승인된 기록을 리더보드에 반영하고 있습니다. 반영이 확인되면 등재 완료로 안내합니다.';
+          if(row.kind==='ending'){heading.textContent=row.liveStatus==='listed'?'진엔딩 배지 추가 완료':row.liveStatus==='unlinked'?'본편 기록 확인 필요':'진엔딩 배지 반영 중';notice.textContent=row.liveStatus==='listed'?'기존 시간·클리어 날짜·순위는 유지하고 진엔딩 배지를 추가했습니다.':row.liveStatus==='unlinked'?'등재된 본편 기록이 없어 배지를 표시하지 못했습니다. 관리자 확인이 필요합니다.':'기존 본편 기록에 진엔딩 배지를 반영하고 있습니다.';}
         }else {heading.textContent='등재 취소·반려';message.textContent=row.message || '관리자가 처리했습니다.';}
         if(row.status==='review' && row.needsBadgeClip) offerEvidence(row);
         else if(supplement) clearSupplement();
@@ -150,6 +151,10 @@
   const channelInput=$('channelUrl'),channelPanel=$('channelEligibility');
   let channelState='empty',checkedChannelId='',channelBlocked=false,channelVersion=0,channelTimer,channelController;
   let previousRun=null,runState='idle',runVersion=0,runController;
+  let endingState='idle',baseRecord=null,endingVersion=0,endingController;
+  const wantsEnding=()=>document.querySelector('[name=kind]:checked')?.value==='record'&&$('hasTrueEndingBadge').checked;
+  const badgeOnly=()=>wantsEnding()&&endingState==='ready'&&!!baseRecord&&document.querySelector('[name=endingMode]:checked')?.value==='badge';
+  const endingAllowed=()=>!wantsEnding()||(endingState==='ready'&&(!badgeOnly()||!baseRecord.hasTrueEndingBadge));
   const isSpeedrun=()=>document.querySelector('[name=kind]:checked')?.value==='speedrun';
   const runTicks=()=>(Number($('loadingHours').value)*3600+Number($('loadingMinutes').value)*60+Number($('loadingSeconds').value))*100+Number($('runHundredths').value);
   const runAllowed=()=>!isSpeedrun()||(runState==='ready'&&runTicks()>0&&(!previousRun||runTicks()<previousRun.centiseconds));
@@ -157,9 +162,9 @@
   const channelLocked=()=>!['empty','eligible'].includes(channelState);
   const update=()=>{
     const locked=channelLocked();
-    button.disabled=!enabled||!captchaToken||busy||completed||channelState!=='eligible'||!runAllowed();
+    button.disabled=!enabled||!captchaToken||busy||completed||channelState!=='eligible'||!runAllowed()||!endingAllowed();
     $('recordKind').disabled=locked;$('recordKind').inert=locked;
-    for(const id of ['streamerName','color','colorPicker'])$(id).disabled=locked;
+    $('streamerName').disabled=locked;for(const id of ['color','colorPicker'])$(id).disabled=locked||badgeOnly();
     for(const id of ['recordDetails','evidenceFields']){$(id).disabled=!enabled||locked;$(id).inert=!enabled||locked;}
     $('captchaBox').inert=locked;$('captchaBox').setAttribute('aria-disabled',String(locked));
   };
@@ -173,7 +178,7 @@
     channelInput.setCustomValidity(['blocked','error','invalid'].includes(state)?message:'');
     channelInput.setAttribute('aria-busy',String(state==='pending'));
     update();
-    queueRunLookup();
+    queueRunLookup();queueEndingLookup();
     document.dispatchEvent(new CustomEvent('channel:eligibility',{detail:{locked:channelLocked()}}));
   }
   function cancelChannelCheck() {
@@ -246,6 +251,39 @@
   for(const id of ['loadingHours','loadingMinutes','loadingSeconds','runHundredths'])$(id).addEventListener('input',validateRunTime);
   $('retrySpeedrunCheck').addEventListener('click',queueRunLookup);
   window.addEventListener('pagehide',()=>{runVersion++;runController?.abort();});
+  function syncEndingChoice() {
+    $('recordForm').dataset.endingOnly=String(badgeOnly());window.RecordFormConditions?.sync();
+    $('endingUpdateOptions').hidden=!wantsEnding();$('endingModeOptions').hidden=!baseRecord||endingState!=='ready';
+    if(wantsEnding()&&endingState==='ready'){
+      $('endingBaseStatus').textContent=baseRecord?`기존 본편 기록: ${baseRecord.gameTime} · ${baseRecord.clearDate}\n${badgeOnly()?(baseRecord.hasTrueEndingBadge?'진엔딩 배지가 이미 등재되어 있습니다.':'진엔딩 배지만 추가합니다. 기존 시간·날짜·순위는 유지합니다.'):'새 로딩 시간과 날짜, 결과 화면도 함께 확인합니다.'}`:'아직 승인된 본편 기록이 없습니다. 먼저 기록을 만들 수 있도록 로딩 시간·날짜와 본편 결과 증빙을 함께 입력해 주세요.';
+      $('endingUpdateOptions').classList.toggle('is-error',badgeOnly()&&baseRecord.hasTrueEndingBadge);
+    }
+    update();
+  }
+  async function queueEndingLookup() {
+    const version=++endingVersion;endingController?.abort();endingController=null;baseRecord=null;endingState='idle';
+    $('retryEndingCheck').hidden=true;$('endingUpdateOptions').classList.remove('is-error');
+    $('recordForm').dataset.endingOnly='false';window.RecordFormConditions?.sync();
+    if(!wantsEnding()){syncEndingChoice();return;}
+    $('endingUpdateOptions').hidden=false;
+    if(channelState!=='eligible'){$('endingBaseStatus').textContent='스트리머를 선택하면 기존 본편 기록을 확인합니다.';syncEndingChoice();return;}
+    endingState='pending';$('endingBaseStatus').textContent='기존 본편 승인 기록을 확인하고 있습니다…';syncEndingChoice();
+    const controller=new AbortController();endingController=controller;const timeout=setTimeout(()=>controller.abort(),10000);
+    try {
+      const data=await request('/completion/'+checkedChannelId,{signal:controller.signal});
+      if(version!==endingVersion)return;
+      if(data.base&&(!Number.isSafeInteger(data.base.id)||data.base.channelId!==checkedChannelId))throw new Error('base_unavailable');
+      baseRecord=data.base || null;endingState='ready';document.querySelector(`[name=endingMode][value=${baseRecord?'badge':'record'}]`).checked=true;syncEndingChoice();
+    }catch(error){
+      if(version!==endingVersion)return;
+      endingState='error';$('endingBaseStatus').textContent='기존 본편 기록을 확인하지 못했습니다. 다시 확인한 뒤 제출해 주세요.';$('endingUpdateOptions').classList.add('is-error');$('retryEndingCheck').hidden=false;syncEndingChoice();
+    }finally{clearTimeout(timeout);if(endingController===controller)endingController=null;}
+  }
+  $('hasTrueEndingBadge').addEventListener('change',queueEndingLookup);
+  document.querySelectorAll('[name=kind]').forEach(radio=>radio.addEventListener('change',queueEndingLookup));
+  document.querySelectorAll('[name=endingMode]').forEach(radio=>radio.addEventListener('change',syncEndingChoice));
+  $('retryEndingCheck').addEventListener('click',queueEndingLookup);
+  window.addEventListener('pagehide',()=>{endingVersion++;endingController?.abort();});
   $('clearDate').value=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
   const casual=$('isCasual'),modeDialog=$('casualModeDialog');
   let modeTimer,modeCountdown;
@@ -280,20 +318,20 @@
   form.addEventListener('submit',async event=>{
     event.preventDefault();
     if(channelState!=='eligible'||checkedChannelId!==channelId()){if(!channelLocked())queueChannelCheck();return;}
-    if(busy || completed || !enabled || !captchaToken || !runAllowed() || !form.reportValidity())return;
-    const kind=document.querySelector('[name=kind]:checked').value;
+    if(busy || completed || !enabled || !captchaToken || !runAllowed() || !endingAllowed() || !form.reportValidity())return;
+    const kind=badgeOnly()?'ending':document.querySelector('[name=kind]:checked').value;
     const payload={kind,streamerName:$('streamerName').value.trim(),channelUrl:$('channelUrl').value.trim(),color:$('color').value.trim(),
       gameTime:{hours:Number($('loadingHours').value),minutes:Number($('loadingMinutes').value),seconds:Number($('loadingSeconds').value),...(isSpeedrun()?{hundredths:Number($('runHundredths').value)}:{})},
-      clearDate:$('clearDate').value,hasClearBadge:kind==='speedrun'||kind==='record'&&$('hasClearBadge').checked,hasTrueEndingBadge:kind==='record'&&$('hasTrueEndingBadge').checked,
+      clearDate:$('clearDate').value,hasClearBadge:kind==='ending'||kind==='speedrun'||kind==='record'&&$('hasClearBadge').checked,hasTrueEndingBadge:kind==='ending'||kind==='record'&&$('hasTrueEndingBadge').checked,
       isShortcut:kind==='shortcut',isRetry:kind==='record'&&$('isRetry').checked,isCasual:kind!=='speedrun'&&$('isCasual').checked,
-      clipUrl:isSpeedrun()?'':$('clipUrl').value.trim(),badgeClipUrl:isSpeedrun()?'':$('badgeClipUrl').value.trim(),vodUrl:$('vodUrl').value.trim(),...(isSpeedrun()?{vodStart:$('vodStart').value.trim(),vodEnd:$('vodEnd').value.trim()}:{}),captchaToken};
+      clipUrl:isSpeedrun()?'':$('clipUrl').value.trim(),badgeClipUrl:isSpeedrun()?'':$('badgeClipUrl').value.trim(),vodUrl:$('vodUrl').value.trim(),...(isSpeedrun()?{vodStart:$('vodStart').value.trim(),vodEnd:$('vodEnd').value.trim()}:{}),...(badgeOnly()?{baseEntryId:baseRecord.id}:{}),captchaToken};
     status.classList.remove('is-error');busy=true;update();button.textContent='접수 중…';status.textContent='기록을 접수하고 있습니다…';
     try {
       const data=await request('/submissions',{body:payload});
       completed=true;form.hidden=true;
       remembered(data.id,data.token);
-      track(data.id,$('submissionDone'),{ownerToken:data.token,evidenceType:payload.clipUrl||payload.badgeClipUrl?'clip':'vod'});
-    }catch(error){status.textContent=error.message;status.classList.add('is-error');window.FormFeedback?.serverError(error.message);if(isSpeedrun()&&error.status===409)queueRunLookup();}
+      track(data.id,$('submissionDone'),{kind:payload.kind,ownerToken:data.token,evidenceType:payload.clipUrl||payload.badgeClipUrl?'clip':'vod'});
+    }catch(error){status.textContent=error.message;status.classList.add('is-error');window.FormFeedback?.serverError(error.message);if(isSpeedrun()&&error.status===409)queueRunLookup();if(wantsEnding()&&error.status===409)queueEndingLookup();}
     finally {
       busy=false;captchaToken='';
       if(completed)captchaWidget?.remove();else captchaWidget?.reset();
