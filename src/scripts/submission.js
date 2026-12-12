@@ -51,14 +51,14 @@
     const bar=document.createElement('div');bar.className='w95-progress search-progress';
     const blocks=document.createElement('div');blocks.className='search-progress-blocks';bar.append(blocks);box.append(bar);return box;
   }
-  function track(id,root,{evidenceType='',ownerToken='',kind=''}={}) {
-    trackingContext={id,root,evidenceType,ownerToken,kind};
+  function track(id,root,{evidenceType='',ownerToken='',kind='',manualMessage=''}={}) {
+    trackingContext={id,root,evidenceType,ownerToken,kind,manualMessage};
     tracker?.stop();root.hidden=false;root.replaceChildren();root.classList.add('submission-panel');
     const heading=document.createElement('h2'),summary=paragraph(`접수 번호 #${id}`),loading=progress(),message=paragraph(),notice=paragraph();
     const link=document.createElement('a');link.className='w95-button';link.href=`status.html?id=${id}`;link.textContent='접수 번호로 상태 확인';
-    heading.textContent=kind==='ending'&&evidenceType==='clip'?'진엔딩 클리어 배지를 확인하고 있습니다':evidenceType==='vod'?'관리자 수동 승인 대기':evidenceType==='clip'?'자동 승인 판독 중입니다':'접수 상태를 확인하고 있습니다';
-    message.textContent=kind==='ending'&&evidenceType==='clip'?'기존 로딩 기록은 유지하고 클립의 배지 3개를 확인합니다.':evidenceType==='vod'?'다시보기만 제출되어 OCR 없이 관리자 수동 승인을 기다립니다.':evidenceType==='clip'?'클립의 로딩 시간과 배지를 확인하고 있습니다. 판독에는 몇 분이 걸릴 수 있습니다.':'접수 번호로 현재 처리 상태를 조회합니다.';
-    loading.hidden=evidenceType==='vod';root.append(heading,summary,loading,message,notice,link);
+    heading.textContent=manualMessage?'관리자 수동 판정 대기':kind==='ending'&&evidenceType==='clip'?'진엔딩 클리어 배지를 확인하고 있습니다':evidenceType==='vod'?'관리자 수동 승인 대기':evidenceType==='clip'?'자동 승인 판독 중입니다':'접수 상태를 확인하고 있습니다';
+    message.textContent=manualMessage|| (kind==='ending'&&evidenceType==='clip'?'기존 로딩 기록은 유지하고 클립의 배지 3개를 확인합니다.':evidenceType==='vod'?'다시보기만 제출되어 OCR 없이 관리자 수동 승인을 기다립니다.':evidenceType==='clip'?'클립의 로딩 시간과 배지를 확인하고 있습니다. 판독에는 몇 분이 걸릴 수 있습니다.':'접수 번호로 현재 처리 상태를 조회합니다.');
+    loading.hidden=Boolean(manualMessage)||evidenceType==='vod';root.append(heading,summary,loading,message,notice,link);
     let timer,controller,stopped=false,supplement,supplementWidget,supplementVersion=0;
     ownerToken=remembered(id,ownerToken);
     function clearSupplement() {
@@ -161,11 +161,11 @@
   const runTicks=()=>recordSeconds()*100+Number($('runHundredths').value);
   const runAllowed=()=>!isSpeedrun()||(runState==='ready'&&runTicks()>0&&(!previousRun||runTicks()<previousRun.centiseconds));
   const wantsRetry=()=>document.querySelector('[name=kind]:checked')?.value==='record'&&$('isRetry').checked&&!badgeOnly();
-  const retryAllowed=()=>!wantsRetry()||(shortcutState==='ready'&&previousShortcut&&recordSeconds()>previousShortcut.seconds);
+  const retryAllowed=()=>!wantsRetry()||(shortcutState==='ready'&&previousShortcut&&recordSeconds()>0);
   function applyTimeValidity() {
     let error='';
     if(isSpeedrun()&&runState==='ready'&&previousRun&&runTicks()>=previousRun.centiseconds)error=`이전 스피드런 ${previousRun.gameTime}보다 짧은 기록만 등록할 수 있습니다.`;
-    if(wantsRetry()&&shortcutState==='ready')error=!previousShortcut?'같은 채널의 승인된 풍선컵 기록이 먼저 필요합니다.':recordSeconds()<=previousShortcut.seconds?`풍선컵 기록 ${previousShortcut.gameTime}보다 긴 로딩 시간을 입력해 주세요.`:'';
+    if(wantsRetry()&&shortcutState==='ready'&&!previousShortcut)error='같은 채널의 승인된 풍선컵 기록이 먼저 필요합니다.';
     $('loadingSeconds').setCustomValidity(error);
   }
   const channelId=()=>/^https:\/\/chzzk\.naver\.com\/([a-f0-9]{32})\/?(?:[?#].*)?$/i.exec(channelInput.value.trim())?.[1].toLowerCase();
@@ -262,10 +262,10 @@
   $('retrySpeedrunCheck').addEventListener('click',queueRunLookup);
   window.addEventListener('pagehide',()=>{runVersion++;runController?.abort();});
   function validateRetryTime() {
-    const rejected=wantsRetry()&&shortcutState==='ready'&&(!previousShortcut||recordSeconds()<=previousShortcut.seconds);
+    const rejected=wantsRetry()&&shortcutState==='ready'&&!previousShortcut;
     $('retryRecordInfo').classList.toggle('is-error',Boolean(rejected)||shortcutState==='error');
     if(wantsRetry()&&shortcutState==='ready')$('retryBaseStatus').textContent=previousShortcut
-      ?`승인된 풍선컵: ${previousShortcut.gameTime} · ${previousShortcut.clearDate}\n${rejected?'이 기록보다 긴 로딩 시간을 입력해 주세요.':'이 기록보다 긴 로딩 시간과 본편 클리어 배지를 확인합니다.'}`
+      ?`승인된 풍선컵: ${previousShortcut.gameTime} · ${previousShortcut.clearDate}\n${recordSeconds()<=0?'로딩 시간을 입력해 주세요.':recordSeconds()<=previousShortcut.seconds?'같거나 짧은 시간도 접수할 수 있으며, 관리자 수동 판정으로 진행합니다.':'더 긴 시간은 클립의 로딩 시간과 본편 클리어 배지를 자동 검증합니다.'}`
       :'같은 채널의 승인된 풍선컵 기록이 먼저 필요합니다.';
     applyTimeValidity();update();
   }
@@ -371,7 +371,7 @@
       const data=await request('/submissions',{body:payload});
       completed=true;form.hidden=true;
       remembered(data.id,data.token);
-      track(data.id,$('submissionDone'),{kind:payload.kind,ownerToken:data.token,evidenceType:payload.clipUrl||payload.badgeClipUrl?'clip':'vod'});
+      track(data.id,$('submissionDone'),{kind:payload.kind,ownerToken:data.token,evidenceType:payload.clipUrl||payload.badgeClipUrl?'clip':'vod',manualMessage:data.status==='review'?(data.message||'관리자가 제출한 기록과 증빙을 확인합니다.'):''});
     }catch(error){status.textContent=error.message;status.classList.add('is-error');window.FormFeedback?.serverError(error.message);if(isSpeedrun()&&error.status===409)queueRunLookup();if(wantsEnding()&&error.status===409)queueEndingLookup();if(wantsRetry()&&error.status===409)queueShortcutLookup();}
     finally {
       busy=false;captchaToken='';
