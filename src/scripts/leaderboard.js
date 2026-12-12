@@ -266,12 +266,26 @@
   }
   function layoutDistribution() {
     const state=distributionState;if(!state?.plot.isConnected)return;
-    const {plot,model,buttons,ticks,mean,average,caption}=state,width=plot.clientWidth,height=plot.clientHeight;
+    const {plot,model,buttons,ticks,mean,average,caption,gapLayer}=state,width=plot.clientWidth,height=plot.clientHeight;
     if(!width||!height)return;
-    const layout=NowloadingDistribution.layout(model,width,height);
+    const layout=NowloadingDistribution.layout(model,width,height,{expanded:$('chartDialog').open});
     const compact=layout.points.length!==model.bins.length,wasCompact=plot.classList.contains('is-compact');
     plot.classList.toggle('is-compact',compact);
-    caption.textContent=compact?'좁은 화면에서는 시간 구간 목록으로 표시합니다.':'가로축: 기록 시간 · 세로 위치는 겹침을 피하기 위한 배치입니다.';
+    const description=compact?'좁은 화면에서는 시간 구간 목록으로 표시합니다.':layout.breaks.length?'가로축: 기록 시간 · 세로는 겹침 방지 · //: 빈 시간 중략':'가로축: 기록 시간 · 세로 위치는 겹침을 피하기 위한 배치입니다.';
+    if(caption.textContent!==description){caption.textContent=description;scheduleDistribution();}
+    // Keep focused break descriptions connected while the window is resized.
+    const gapKey=layout.breaks.map(gap=>`${gap.start}:${gap.end}`).join(',');
+    if(state.gapKey!==gapKey) {
+      state.gapKey=gapKey;gapLayer.replaceChildren();
+      for(const gap of layout.breaks) {
+        const band=document.createElement('div');band.className='distribution-gap';
+        const marker=document.createElement('span');marker.className='distribution-break';marker.tabIndex=0;
+        marker.textContent='//';marker.dataset.tooltip=`${state.format(gap.start)}~${state.format(gap.end)} · 기록이 없는 구간 중략`;
+        marker.setAttribute('role','img');marker.setAttribute('aria-label',marker.dataset.tooltip);
+        band.append(marker);gapLayer.append(band);
+      }
+    }
+    [...gapLayer.children].forEach((band,index)=>{const gap=layout.breaks[index];band.style.left=`${gap.left}px`;band.style.width=`${gap.right-gap.left}px`;});
     for(const point of layout.points) {
       const button=buttons[point.index];button.style.left=`${point.x}px`;button.style.top=`${point.y}px`;
       button.style.width=button.style.height=`${point.hitRadius*2}px`;button.style.setProperty('--bubble-size',`${point.radius*2}px`);
@@ -281,14 +295,20 @@
     const tickValues=[model.start];
     for(let value=model.start+stride;value<model.end;value+=stride)tickValues.push(value);
     tickValues.push(model.end);
+    const candidates=tickValues.filter(value=>!layout.isOmitted(value));
+    const minimumGap=Math.max(...candidates.map(value=>state.format(value).length))*6+16;
+    const visibleTicks=[candidates[0]];
+    for(const value of candidates.slice(1,-1))if(layout.x(value)-layout.x(visibleTicks.at(-1))>=minimumGap&&layout.x(candidates.at(-1))-layout.x(value)>=minimumGap)visibleTicks.push(value);
+    visibleTicks.push(candidates.at(-1));
     ticks.forEach((tick,index)=>{
-      tick.hidden=index>=tickValues.length;
+      tick.hidden=index>=visibleTicks.length;
       if(tick.hidden)return;
-      const value=tickValues[index];
+      const value=visibleTicks[index];
       tick.style.left=`${layout.x(value)}px`;tick.firstElementChild.textContent=state.format(value);
-      tick.classList.toggle('is-first',index===0);tick.classList.toggle('is-last',index===tickValues.length-1);
+      tick.classList.toggle('is-first',index===0);tick.classList.toggle('is-last',index===visibleTicks.length-1);
     });
     const meanX=layout.x(average);mean.style.left=`${meanX}px`;
+    mean.firstElementChild.textContent=`평균 ${state.format(average)}${layout.isOmitted(average)?' · 중략 구간':''}`;
     mean.firstElementChild.style.transform=`translateX(${meanX<90?'0':meanX>width-90?'-100%':'-50%'})`;
     if(compact!==wasCompact)updateAverage();
   }
@@ -304,6 +324,7 @@
     const intervalLabel=document.createElement('strong');intervalLabel.textContent=`${interval} 단위`;
     legend.append(intervalLabel,' · 원 크기·진하기 = 인원 · 클릭하여 기록 보기');
     const plot=document.createElement('div');plot.className='distribution-plot';plot.setAttribute('role','group');plot.setAttribute('aria-label',`시간 분포 · ${interval} 구간별 스트리머 수`);
+    const gapLayer=document.createElement('div');gapLayer.className='distribution-gaps';plot.append(gapLayer);
     const mean=document.createElement('div');mean.className='distribution-average-line';mean.setAttribute('aria-hidden','true');
     const label=document.createElement('span');label.textContent=`평균 ${format(average)}`;mean.append(label);plot.append(mean);
     const ticks=Array.from({length:5},()=>{const tick=document.createElement('div');tick.className='distribution-tick';tick.setAttribute('aria-hidden','true');tick.append(document.createElement('span'));plot.append(tick);return tick;});
@@ -320,7 +341,7 @@
     });
     const caption=document.createElement('p');caption.className='distribution-caption';caption.textContent='가로축: 기록 시간 · 세로 위치는 겹침을 피하기 위한 배치입니다.';
     figure.append(legend,plot,caption);wrap.replaceChildren(figure);
-    distributionState={plot,model,buttons,ticks,mean,average,format,caption};scheduleDistribution();
+    distributionState={plot,model,buttons,ticks,mean,average,format,caption,gapLayer};scheduleDistribution();
   }
   function setChartMode(mode) {
     if(chartMode===mode)return;

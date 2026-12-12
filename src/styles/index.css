@@ -738,6 +738,10 @@ h1.w95-titlebar-text {
 .distribution-bubble { position: absolute; display: grid; place-items: center; transform: translate(-50%,-50%); padding: 0; border: 0; background: transparent; border-radius: 50%; cursor: pointer; z-index: 2; }
 .distribution-bubble:focus-visible { outline: 2px dotted #000080; outline-offset: 3px; }
 .distribution-circle { display: grid; place-items: center; width: var(--bubble-size,22px); height: var(--bubble-size,22px); border: 1px solid #000080; border-radius: 50%; box-shadow: inset 1px 1px #ffffff80; font-size: 11px; font-weight: bold; font-variant-numeric: tabular-nums; }
+.chart-dialog .distribution-circle { font-size: 13px; }
+.distribution-gap { position: absolute; top: 26px; bottom: 0; background: repeating-linear-gradient(135deg,#8080800c 0 3px,transparent 3px 8px); border-left: 1px dashed #aaa; border-right: 1px dashed #aaa; pointer-events: none; }
+.distribution-break { position: absolute; bottom: 22px; left: 50%; transform: translateX(-50%); padding: 1px 5px; border: 1px solid #aaa; background: #efefef; color: #444; font-size: 14px; font-weight: bold; line-height: 18px; cursor: help; pointer-events: auto; }
+.distribution-break:focus-visible { outline: 2px dotted navy; outline-offset: 2px; }
 .distribution-bubble:hover .distribution-circle, .distribution-bubble:focus-visible .distribution-circle { outline: 2px solid #808080; outline-offset: 2px; }
 .distribution-range { display: none; }
 .distribution-average-line { display: none; position: absolute; top: 24px; bottom: 22px; border-left: 2px dashed #7d147c; z-index: 1; pointer-events: none; }
@@ -750,7 +754,7 @@ h1.w95-titlebar-text {
 .distribution-plot.is-compact .distribution-bubble { position: static; width: 100% !important; height: auto !important; transform: none; display: flex; gap: 8px; border-radius: 0; padding: 4px; }
 .distribution-plot.is-compact .distribution-circle { flex: 0 0 22px; width: 22px; height: 22px; }
 .distribution-plot.is-compact .distribution-range { display: inline; text-align: left; }
-.distribution-plot.is-compact .distribution-tick, .distribution-plot.is-compact .distribution-average-line { display: none; }
+.distribution-plot.is-compact .distribution-tick, .distribution-plot.is-compact .distribution-average-line, .distribution-plot.is-compact .distribution-gaps { display: none; }
 .distribution-dialog { width: min(760px,calc(100vw - 24px)); max-height: calc(100dvh - 80px); color: var(--w95-text); }
 .distribution-dialog[open] { display: flex; flex-direction: column; }
 .distribution-dialog::backdrop { background: #0004; }

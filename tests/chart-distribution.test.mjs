@@ -45,3 +45,47 @@ test('bubble area reflects participant count and all points remain selectable',(
  const unit=packed.points[0].radius**2/model.bins[0].count;
  for(const point of packed.points){assert.ok(Math.abs(point.radius**2/model.bins[point.index].count-unit)<1e-8);assert.ok(point.hitRadius>=12);}
 });
+
+test('expanded scale compresses only long empty intervals and retains every occupied interval',()=>{
+ const model=group([100,200,7000]),linear=layout(model,1154,433),expanded=layout(model,1154,433,{expanded:true});
+ assert.equal(linear.breaks.length,0);assert.equal(expanded.breaks.length,1);
+ const gap=expanded.breaks[0];assert.equal(gap.start,300);assert.equal(gap.end,6900);
+ assert.ok(gap.right-gap.left<=48.001);assert.ok(gap.right-gap.left<linear.x(gap.end)-linear.x(gap.start));
+ for(const bin of model.bins){assert.equal(expanded.isOmitted((bin.start+bin.end)/2),false);assert.ok(bin.end<=gap.start||bin.start>=gap.end);}
+ assert.equal(expanded.points.length,model.bins.length);
+});
+test('compressed scale stays continuous and increasing, including averages inside omissions',()=>{
+ const model=group([100,1000,3500,7100]),packed=layout(model,1154,433,{expanded:true});
+ assert.equal(packed.breaks.length,2);
+ let previous=packed.x(model.start);
+ for(let value=model.start+1;value<=model.end;value++){
+  const position=packed.x(value);assert.ok(position>previous);previous=position;
+ }
+ for(const gap of packed.breaks){
+  assert.equal(packed.isOmitted(gap.start),false);assert.equal(packed.isOmitted(gap.end),false);
+  const middle=(gap.start+gap.end)/2;assert.equal(packed.isOmitted(middle),true);
+  assert.ok(Math.abs(packed.x(middle)-(gap.left+gap.right)/2)<1e-8);
+  assert.ok(Math.abs(packed.x(gap.start+1e-5)-gap.left)<.001);
+ }
+});
+test('omitted empty intervals preserve hundredth-second boundaries',()=>{
+ const model=group([120001,120002,120030,120031],100),packed=layout(model,1000,400,{expanded:true});
+ assert.equal(packed.breaks.length,1);assert.equal(packed.breaks[0].start,120004);assert.equal(packed.breaks[0].end,120030);
+ assert.equal(packed.isOmitted(120017),true);assert.equal(packed.isOmitted(120002),false);
+ assert.ok(packed.x(120001)<packed.x(120002));assert.ok(packed.x(120030)<packed.x(120031));
+});
+test('expanded bubbles grow uniformly when room permits without overlap or changed counts',()=>{
+ const values=[4000,8000,8100,8200,12000,12100,16000,30000,60000],model=group(values);
+ const normal=layout(model,640,320),expanded=layout(model,1154,433,{expanded:true});
+ assert.equal(expanded.points.length,model.bins.length);
+ assert.ok(expanded.points.every((point,index)=>point.radius>normal.points[index].radius));
+ const ratio=expanded.points[0].radius**2/model.bins[0].count;
+ for(const point of expanded.points){
+  assert.ok(Math.abs(point.radius**2/model.bins[point.index].count-ratio)<1e-8);
+  assert.ok(point.x-point.hitRadius>=0&&point.x+point.hitRadius<=1154);
+  assert.ok(point.y-point.hitRadius>=0&&point.y+point.hitRadius<=433);
+ }
+ for(let i=0;i<expanded.points.length;i++)for(let j=0;j<i;j++){
+  const a=expanded.points[i],b=expanded.points[j];assert.ok(Math.hypot(a.x-b.x,a.y-b.y)>=a.hitRadius+b.hitRadius+4.8);
+ }
+});
