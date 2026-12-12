@@ -1,66 +1,106 @@
-import { copyFile, mkdir, rm } from "node:fs/promises";
+import { access, copyFile, mkdir, realpath, rm } from "node:fs/promises";
+import { join, resolve } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
-const root = new URL("../", import.meta.url);
-const output = new URL("dist/", root);
-const files = [
-  "index.html",
-  "submit.html",
-  "status.html",
-  "404.html",
-  "index.css",
-  "submit.css",
-  "theme-95.css",
-  "index.js",
-  "submit.js",
-  "submission.js",
-  "speedrun-window.js",
-  "badge-first-clear.svg",
-  "badge-first-ending.svg",
-  "badge-speedrun.svg",
-  "badge-first-speedrun.svg",
-  "leaderboard.js",
-  "leaderboard-panels.js",
-  "common-ui.js",
-  "form-enhancements.js",
-  "page-transition.js",
-  "window-ui.js",
-  "favicon.svg",
-  "favicon-96x96.png",
-  "favicon.ico",
-  "og-image.png",
-  "profile-placeholder.svg",
-  "badge-partner.svg",
-  "badge-challenger.svg",
-  "badge-clear.svg",
-  "badge-loading.svg",
-  "badge-balloon.svg",
-  "badge-ending.svg",
-  "badge-proof-main.png",
-  "badge-proof-loading.png",
-  "badge-proof-ending.png",
-  "medal-1.svg",
-  "medal-2.svg",
-  "medal-3.svg",
-  "loading-time-example.png",
-  "_headers",
-  "robots.txt",
-  "sitemap.xml",
+const defaultRoot = fileURLToPath(new URL("../", import.meta.url));
+
+// 소스는 역할별로 나누되 공개 URL은 기존 루트 경로를 유지합니다.
+// 공개 파일을 추가할 때 이 목록에 등록하세요.
+const sourceGroups = [
+  ["src/pages", [
+    "404.html",
+    "index.html",
+    "submit.html",
+    "status.html",
+  ]],
+  ["src/styles", [
+    "index.css",
+    "submit.css",
+    "theme-95.css",
+  ]],
+  ["src/scripts", [
+    "common-ui.js",
+    "form-enhancements.js",
+    "index.js",
+    "leaderboard-panels.js",
+    "leaderboard.js",
+    "page-transition.js",
+    "speedrun-window.js",
+    "submission.js",
+    "submit.js",
+    "window-ui.js",
+  ]],
+  ["src/images/badges", [
+    "badge-balloon.svg",
+    "badge-challenger.svg",
+    "badge-clear.svg",
+    "badge-ending.svg",
+    "badge-first-clear.svg",
+    "badge-first-ending.svg",
+    "badge-first-speedrun.svg",
+    "badge-loading.svg",
+    "badge-partner.svg",
+    "badge-speedrun.svg",
+  ]],
+  ["src/images/medals", [
+    "medal-1.svg",
+    "medal-2.svg",
+    "medal-3.svg",
+  ]],
+  ["src/images/guides", [
+    "badge-proof-ending.png",
+    "badge-proof-loading.png",
+    "badge-proof-main.png",
+    "loading-time-example.png",
+  ]],
+  ["src/images/icons", [
+    "favicon.svg",
+    "favicon-96x96.png",
+    "favicon.ico",
+    "profile-placeholder.svg",
+  ]],
+  ["src/images", [
+    "og-image.png",
+  ]],
+  ["public", [
+    "_headers",
+    "robots.txt",
+    "sitemap.xml",
+  ]],
 ];
 
-await rm(output, { recursive: true, force: true });
-await mkdir(output, { recursive: true });
-for (const file of files) {
-  await copyFile(new URL(file, root), new URL(file, output));
-}
+export async function build({ root = defaultRoot, output = join(root, "dist") } = {}) {
+  root = resolve(root);
+  output = resolve(output);
+  if (root === output) throw new Error("빌드 출력은 소스 루트와 달라야 합니다.");
 
-// 운영 발행 서버가 생성하는 공개 기록과 반영 확인 파일입니다.
-for (const file of ["data.js", "records.json"]) {
-  try {
-    await copyFile(new URL(file, root), new URL(file, output));
-    files.push(file);
-  } catch (error) {
-    if (error.code !== "ENOENT") throw error;
+  const files = sourceGroups.flatMap(([directory, names]) =>
+    names.map(name => ({ source: join(root, directory, name), name }))
+  );
+  // 누락된 필수 파일이 있으면 기존 출력물을 지우기 전에 중단합니다.
+  await Promise.all(files.map(file => access(file.source)));
+
+  // 운영 서버가 이 두 파일을 루트에서 직접 갱신합니다. 위치를 옮기지 않습니다.
+  for (const name of ["data.js", "records.json"]) {
+    try {
+      await access(join(root, name));
+      files.push({ source: join(root, name), name });
+    } catch (error) {
+      if (error.code !== "ENOENT") throw error;
+    }
   }
+  if (new Set(files.map(file => file.name)).size !== files.length) {
+    throw new Error("공개 파일 이름이 중복됩니다. 빌드 경로를 확인하세요.");
+  }
+
+  await rm(output, { recursive: true, force: true });
+  await mkdir(output, { recursive: true });
+  await Promise.all(files.map(file => copyFile(file.source, join(output, file.name))));
+  return files.map(file => file.name);
 }
 
-console.log(`Cloudflare Pages: ${files.length} public files copied to dist/`);
+const entry = process.argv[1] ? await realpath(resolve(process.argv[1])).catch(() => null) : null;
+if (entry && import.meta.url === pathToFileURL(entry).href) {
+  const files = await build();
+  console.log(`Cloudflare Pages: ${files.length} public files copied to dist/`);
+}
