@@ -26,7 +26,14 @@ globalThis.NOWLOADING_RECORDS = [
     "firstEnding": false,
     "hasSpeedrun": true,
     "firstSpeedrun": true,
-    "speedrunTime": "0:16:36.32"
+    "speedrunTime": "0:16:36.32",
+    "speedrunUpdateCount": 1,
+    "speedrunPrevious": {
+      "id": 20,
+      "centiseconds": 119645,
+      "gameTime": "0:19:56.45",
+      "clearDate": "2026-12-12"
+    }
   },
   {
     "id": 5,
@@ -294,7 +301,8 @@ globalThis.NOWLOADING_RECORDS = [
     "firstEnding": false,
     "hasSpeedrun": true,
     "firstSpeedrun": true,
-    "speedrunTime": "0:16:36.32"
+    "speedrunTime": "0:16:36.32",
+    "speedrunUpdateCount": 1
   },
   {
     "id": 38,
