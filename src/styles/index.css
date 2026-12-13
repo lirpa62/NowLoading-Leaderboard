@@ -277,9 +277,11 @@ h1.w95-titlebar-text {
 .record-avatar { flex: 0 0 28px; width: 28px; height: 28px; object-fit: cover; border: 2px solid; border-color: var(--w95-shadow) var(--w95-light) var(--w95-light) var(--w95-shadow); background: var(--w95-face); }
 .record-avatar-wrap { position: relative; display: inline-flex; flex: 0 0 28px; width: 28px; height: 28px; }
 .new-record-badge { position: absolute; z-index: 1; top: -3px; left: -7px; transform: rotate(-25deg); padding: 0 2px; border: 1px solid; border-color: #ffd4d4 #640010 #640010 #ffd4d4; background: #b4001b; color: #fff; box-shadow: 1px 1px 0 #0007; font-size: 9px; font-weight: bold; line-height: 11px; letter-spacing: .2px; white-space: nowrap; }
-.speedrun-update-badge { display: inline-flex; position: relative; width: 24px; height: 24px; flex: 0 0 24px; }
+.speedrun-update-badge { display: inline-flex; align-items: center; gap: 3px; height: 26px; padding: 1px 4px 1px 2px; flex: 0 0 auto; border: 1px solid; border-color: #c6e9dd #28574c #28574c #c6e9dd; background: #e5f3eb; color: #164c3a; }
 .speedrun-update-badge:focus-visible { outline: 1px dotted navy; outline-offset: 3px; }
-.speedrun-update-count { position: absolute; right: -3px; bottom: -3px; min-width: 11px; padding: 0 2px; border: 1px solid #15365e; background: #fff5b2; color: #14223c; font-size: 9px; line-height: 11px; font-weight: bold; text-align: center; }
+.speedrun-update-badge .achievement-badge { width: 20px; height: 20px; }
+.speedrun-update-label { display: flex; flex-direction: column; align-items: center; font-size: 10px; line-height: 11px; font-weight: bold; white-space: nowrap; }
+.speedrun-update-count { font-size: 11px; font-variant-numeric: tabular-nums; }
 .speedrun-history { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 0 4px; color: #415841; font-size: 12px; font-weight: normal; line-height: 1.4; font-variant-numeric: tabular-nums; }
 .speedrun-history strong { color: #175b2a; font-weight: bold; }
 .record-row > .speedrun-history { margin: 4px 0 0 40px; padding: 2px 5px; border: 1px solid; border-color: #b3c3af #f5fff2 #f5fff2 #b3c3af; background: #eef5e8; }

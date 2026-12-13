@@ -55,8 +55,10 @@
     const wrap=document.createElement('span');wrap.className='speedrun-update-badge';wrap.tabIndex=0;wrap.setAttribute('role','img');
     wrap.dataset.tooltip=`스피드런 기록 ${count.toLocaleString('ko-KR')}회 갱신${count===0?' · 최초 등록':''}`;wrap.setAttribute('aria-label',wrap.dataset.tooltip);
     const image=achievement('badge-speedrun-updates.svg','');image.removeAttribute('data-tooltip');image.setAttribute('aria-hidden','true');
-    const number=document.createElement('span');number.className='speedrun-update-count';number.textContent=count>99?'99+':String(count);number.setAttribute('aria-hidden','true');
-    wrap.append(image,number);return wrap;
+    const text=document.createElement('span');text.className='speedrun-update-label';text.setAttribute('aria-hidden','true');
+    const caption=document.createElement('span');caption.textContent='갱신';
+    const number=document.createElement('span');number.className='speedrun-update-count';number.textContent=`${count>99?'99+':count}회`;
+    text.append(caption,number);wrap.append(image,text);return wrap;
   }
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshNewRecordBadges();});
   window.addEventListener('pageshow',refreshNewRecordBadges);
@@ -516,14 +518,14 @@
     const view=document.createElement('button');view.type='button';view.className='w95-button';view.textContent='기록 보기';
     const dismiss=document.createElement('button');dismiss.type='button';dismiss.className='w95-title-btn';dismiss.textContent='✕';dismiss.setAttribute('aria-label','기록 갱신 알림 닫기');
     notice.append(message,view,dismiss);document.body.append(notice);
-    let noticeTimer,noticeRecord;
-    function hideNotice(){notice.hidden=true;clearTimeout(noticeTimer);}
+    let noticeTimer,noticeRecord,noticeWaiting=false;
+    function hideNotice(){notice.hidden=true;noticeWaiting=false;clearTimeout(noticeTimer);}
     dismiss.addEventListener('click',hideNotice);
     view.addEventListener('click',()=>{
       if(!noticeRecord)return;hideNotice();if($('cupDialog').open)$('cupDialog').close();focusChart(noticeRecord);
     });
     function announce(text,row,waiting=false) {
-      clearTimeout(noticeTimer);noticeRecord=row;view.hidden=!row;
+      clearTimeout(noticeTimer);noticeRecord=row;noticeWaiting=waiting;view.hidden=!row;
       ($('chartDialog').open?$('chartDialog'):$('cupDialog').open?$('cupDialog'):document.body).append(notice);
       if(message.textContent!==text)message.textContent=text;notice.hidden=false;
       if(!waiting)noticeTimer=setTimeout(()=>{if(!notice.contains(document.activeElement)&&!notice.matches(':hover'))hideNotice();},9000);
@@ -559,9 +561,7 @@
       return {node};
     }
     function apply(records,version) {
-      const before=allRows,old=new Map(before.map(row=>[row.id,JSON.stringify(row)]));
-      const added=records.filter(row=>!old.has(row.id)),changed=records.filter(row=>old.has(row.id)&&old.get(row.id)!==JSON.stringify(row));
-      const nextIds=new Set(records.map(row=>row.id)),removed=before.filter(row=>!nextIds.has(row.id));
+      const before=allRows,{added,changed,removed}=updates.changes(before,records);
       const kinds=['record','shortcut','speedrun'].filter(kind=>JSON.stringify(before.filter(row=>row.kind===kind))!==JSON.stringify(records.filter(row=>row.kind===kind)));
       globalThis.NOWLOADING_LIVE_VERSION=version;
       if(!kinds.length)return;
@@ -580,11 +580,12 @@
       });
       const improvements=added.filter(row=>updates.progress(row)).length;
       const parts=[improvements?`스피드런 갱신 ${improvements}건`:'',added.length-improvements?`새 기록 ${added.length-improvements}건`:'',changed.length?`기록 수정 ${changed.length}건`:'',removed.length&&!added.length?`목록 변경 ${removed.length}건`:''].filter(Boolean);
-      announce(`${parts.join(' · ') || '기록 변경 사항'}이 반영되었습니다.`,added[0]||changed[0]);
+      if(parts.length)announce(`${parts.join(' · ')}이 반영되었습니다.`,added[0]||changed[0]);
+      else if(noticeWaiting)hideNotice();
     }
     const updater=NowloadingLiveRecords.create({initial:globalThis.NOWLOADING_LIVE_VERSION,initialRecords:allRows,apply,
       canApply:()=>!activeMenu&&options.hidden&&!distributionDialog.open&&!$('legacyDialog').open&&!document.body.matches('.layout-resizing,.w95-resizing'),
-      deferred:()=>announce('새 기록이 있습니다. 메뉴를 닫으면 반영됩니다.',null,true)});
+      deferred:records=>{const {added,changed,removed}=updates.changes(allRows,records);if(added.length||changed.length||removed.length)announce('새 기록이 있습니다. 메뉴를 닫으면 반영됩니다.',null,true);else if(noticeWaiting)hideNotice();}});
     document.addEventListener('visibilitychange',()=>document.hidden?updater.pause():updater.resume());
     window.addEventListener('offline',()=>updater.pause());window.addEventListener('online',()=>updater.resume());
     window.addEventListener('pagehide',()=>updater.pause());window.addEventListener('pageshow',event=>{if(event.persisted)updater.resume();});

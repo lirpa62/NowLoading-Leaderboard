@@ -32,7 +32,7 @@
     function schedule(ms){cancel(timer);timer=undefined;if(available())timer=later(check,ms);}
     function flushPending() {
       if(!pending||!available())return false;
-      if(!canApply()){deferred();return false;}
+      if(!canApply()){deferred(pending.value.records);return false;}
       const next=pending;
       apply(next.value.records,next.version);
       pending=null;return true;
