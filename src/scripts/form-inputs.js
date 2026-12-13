@@ -62,7 +62,7 @@
     const wrap=document.createElement('span');wrap.className='number-stepper';input.before(wrap);wrap.append(input);
     const arrows=document.createElement('span');arrows.className='number-stepper-buttons';
     const buttons=[['up','증가','▴'],['down','감소','▾']].map(([direction,label,symbol])=>{
-      const button=document.createElement('button');button.type='button';button.className='w95-button number-step';button.textContent=symbol;
+      const button=document.createElement('button');button.type='button';button.className='w95-button number-step';button.textContent=symbol;button.tabIndex=-1;
       button.setAttribute('aria-label',`${input.getAttribute('aria-label')} ${label}`);button.setAttribute('aria-controls',input.id);
       function step(){
         if(input.matches(':disabled')||input.closest('[inert]'))return;
