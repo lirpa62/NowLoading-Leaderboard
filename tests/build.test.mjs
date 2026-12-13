@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from '../scripts/build.mjs';
+import { createHash } from 'node:crypto';
 
 const repository = fileURLToPath(new URL('../', import.meta.url));
 
@@ -33,6 +34,21 @@ test('organized sources preserve public URLs and generated record contents', asy
   assert.deepEqual(await readFile(join(root, 'data.js')), before);
   assert.deepEqual(await readFile(join(root, 'dist', 'records.json')), await readFile(join(root, 'records.json')));
   assert.deepEqual(await readFile(join(root, 'dist', 'index.html')), await readFile(join(root, 'src/pages/index.html')));
+  const version=JSON.parse(await readFile(join(root,'dist','record-version.json'),'utf8'));
+  const content=await readFile(join(root,'dist',version.path));
+  assert.equal(createHash('sha256').update(content).digest('hex'),version.hash);
+  assert.equal(JSON.parse(content).revision,JSON.parse(await readFile(join(root,'records.json'),'utf8')).revision);
+  assert.equal(JSON.parse(content).records.length,JSON.parse(await readFile(join(root,'records.json'),'utf8')).recordIds.length);
+  assert.match(await readFile(join(root,'dist','record-bootstrap.js'),'utf8'),new RegExp(version.hash));
+});
+
+test('an inconsistent published pair is rejected before replacing the previous output',async t=>{
+  const root=await fixture(t);await mkdir(join(root,'dist'));
+  await writeFile(join(root,'dist','previous.txt'),'previous deployment');
+  const manifest=JSON.parse(await readFile(join(root,'records.json'),'utf8'));manifest.recordIds=[];
+  await writeFile(join(root,'records.json'),JSON.stringify(manifest));
+  await assert.rejects(build({root}),/일치/);
+  assert.equal(await readFile(join(root,'dist','previous.txt'),'utf8'),'previous deployment');
 });
 
 test('a fresh checkout can build before the publishing server generates records', async t => {

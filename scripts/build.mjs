@@ -1,4 +1,5 @@
-import { access, copyFile, mkdir, realpath, rm } from "node:fs/promises";
+import { access, copyFile, mkdir, readFile, realpath, rm, writeFile } from "node:fs/promises";
+import { recordSnapshot } from './record-snapshot.mjs';
 import { join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
@@ -25,6 +26,7 @@ const sourceGroups = [
     "index.js",
     "leaderboard-panels.js",
     "leaderboard.js",
+    "live-records.js",
     "page-transition.js",
     "speedrun-window.js",
     "submission.js",
@@ -94,9 +96,23 @@ export async function build({ root = defaultRoot, output = join(root, "dist") } 
     throw new Error("공개 파일 이름이 중복됩니다. 빌드 경로를 확인하세요.");
   }
 
+  // These are build artifacts: the server continues to publish only its two root files.
+  // A version descriptor and immutable snapshot always describe the same deployment.
+  const hasData=files.some(file=>file.name==='data.js'),hasManifest=files.some(file=>file.name==='records.json');
+  if(hasData!==hasManifest)throw new Error('data.js와 records.json을 함께 배포해야 합니다.');
+  const snapshot=hasData?recordSnapshot(await readFile(join(root,'data.js'),'utf8'),await readFile(join(root,'records.json'),'utf8')):null;
+
   await rm(output, { recursive: true, force: true });
   await mkdir(output, { recursive: true });
   await Promise.all(files.map(file => copyFile(file.source, join(output, file.name))));
+  await writeFile(join(output,'record-bootstrap.js'),`globalThis.NOWLOADING_LIVE_VERSION=${JSON.stringify(snapshot?.version || null)};\n`);
+  files.push({name:'record-bootstrap.js'});
+  if(snapshot){
+    await mkdir(join(output,'record-snapshots'),{recursive:true});
+    await writeFile(join(output,snapshot.version.path),snapshot.content);
+    await writeFile(join(output,'record-version.json'),JSON.stringify(snapshot.version)+'\n');
+    files.push({name:snapshot.version.path},{name:'record-version.json'});
+  }
   return files.map(file => file.name);
 }
 

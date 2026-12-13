@@ -769,3 +769,9 @@ h1.w95-titlebar-text {
  .distribution-record > .record-identity { grid-column: 1/-1; }
  .distribution-record > .w95-button { justify-self: end; }
 }
+
+/* 기록 갱신은 화면 이동 없이 작은 알림으로 안내합니다. */
+.record-update-notice { position: fixed; right: 12px; bottom: 48px; z-index: 2100; display: grid; grid-template-columns: minmax(0,1fr) auto auto; align-items: center; gap: 8px; width: max-content; max-width: min(480px,calc(100vw - 24px)); padding: 9px 10px; background: #ffffe1; color: #111; box-shadow: 3px 3px 0 #0005; font-size: 14px; }
+.record-update-notice > [role=status] { min-width: 0; line-height: 1.45; }
+.record-update-notice .w95-button { white-space: nowrap; }
+.record-update-notice[hidden] { display: none; }

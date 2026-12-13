@@ -19,7 +19,7 @@
  document.addEventListener('pointermove',event=>{pointer={x:event.clientX,y:event.clientY};schedule(event.target.closest('[data-tooltip]'));});
  document.addEventListener('pointerout',event=>{const node=event.target.closest('[data-tooltip]');if(!node||node.contains(event.relatedTarget))return;if(node===anchor)hide();else if(node===pending){clearTimeout(timer);timer=null;pending=null;}});
  document.addEventListener('focusin',event=>{const node=event.target.closest('[data-tooltip]');if(node)show(node);});document.addEventListener('focusout',hide);
- document.addEventListener('keydown',event=>{if(event.key==='Escape')hide();});window.addEventListener('scroll',()=>{hide();clearTimeout(scrollTimer);scrollTimer=setTimeout(()=>{if(pointer)schedule(document.elementFromPoint(pointer.x,pointer.y)?.closest('[data-tooltip]'));},180);},true);window.addEventListener('resize',hide);window.addEventListener('w95:resize',hide);
+ document.addEventListener('keydown',event=>{if(event.key==='Escape')hide();});window.addEventListener('scroll',()=>{hide();clearTimeout(scrollTimer);scrollTimer=setTimeout(()=>{if(pointer)schedule(document.elementFromPoint(pointer.x,pointer.y)?.closest('[data-tooltip]'));},180);},true);window.addEventListener('resize',hide);window.addEventListener('w95:resize',hide);window.addEventListener('records:updated',hide);
  if(document.querySelector('#recordForm,#chartLeague')){
   const badgeHelp={
    '본편 클리어 배지':['두 번째 본편 클리어 배지를 확인합니다.','badge-proof-main.png'],

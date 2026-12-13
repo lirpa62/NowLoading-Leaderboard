@@ -4,3 +4,15 @@
   Cache-Control: public, max-age=0, must-revalidate
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
+
+# 확인 주소는 모든 방문자가 공유합니다. 임의 쿼리로 캐시를 우회하지 않습니다.
+/record-version.json
+  ! Cache-Control
+  Cache-Control: public, max-age=15, must-revalidate
+  X-Robots-Tag: noindex
+
+# 내용 해시가 파일명에 들어간 배포 스냅샷만 장기 캐시합니다.
+/record-snapshots/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+  X-Robots-Tag: noindex

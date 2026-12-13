@@ -53,6 +53,7 @@ HTML·JavaScript의 자산 주소는 이 공개 경로를 기준으로 작성합
 | [`index.js`](../src/scripts/index.js) | 로딩 연출·바탕화면 아이콘·검토 중 목록 |
 | [`chart-distribution.js`](../src/scripts/chart-distribution.js) | 시간 구간 집계·정수 단위 비교·버블 겹침 방지 배치 |
 | [`leaderboard.js`](../src/scripts/leaderboard.js) | 순위·차트·통계·배지·기록 메뉴·전작 기록 |
+| [`live-records.js`](../src/scripts/live-records.js) | 공개 배포 버전 확인·스냅샷 검증·분산 주기·숨김/오프라인 중단·재시도 |
 | [`leaderboard-panels.js`](../src/scripts/leaderboard-panels.js) | 차트·풍선컵 확대, 최소화·복원, 열 너비 조절 |
 | [`speedrun-window.js`](../src/scripts/speedrun-window.js) | 스피드런 창 열기·이동·크기 조절 |
 | [`submit.js`](../src/scripts/submit.js) | 이름 자동완성·프로필·팔로워별 후보 선택·리그별 입력 |
@@ -64,6 +65,13 @@ HTML·JavaScript의 자산 주소는 이 공개 경로를 기준으로 작성합
 
 스크립트는 HTML에서 순서대로 로드하는 일반 JavaScript입니다. 기존 전역 연결과
 `defer` 순서를 유지합니다. `status.html`에서도 제출 스크립트를 공유하며, 폼 존재 여부로 분기합니다.
+
+빌드는 `scripts/record-snapshot.mjs`로 루트 `data.js`의 JSON 할당을 **실행하지 않고 파싱**합니다.
+`records.json`의 버전·기록 ID 목록과 대조한 뒤 `record-bootstrap.js`, `record-version.json`,
+`record-snapshots/<SHA-256>.json`을 `dist/`에 생성합니다. 원본 기록 두 파일은 수정하지 않습니다.
+브라우저는 버전·스키마·내용 해시를 확인한 뒤 새 스냅샷을 반영합니다.
+기존 목록 행은 내용이 같으면 재사용하며, 검색 결과를 다시 계산할 때 강제 스크롤하지 않습니다.
+선택한 차트의 기록이 바뀔 때만 차트·통계를 갱신하고 전체 막대 채우기 애니메이션은 재생하지 않습니다.
 
 ## UI 동작 기준
 
