@@ -153,7 +153,10 @@
   for(const type of ['input','change','blur'])dateInput.addEventListener(type,()=>{if(/^\d{8}$/.test(dateInput.value))dateInput.value=dateInput.value.replace(/^(\d{4})(\d{2})(\d{2})$/,'$1-$2-$3');validateDate();});
   popup.querySelector('[data-calendar-close]').addEventListener('click',()=>closeCalendar(true));
   $('calendarToday').addEventListener('click',()=>choose(koreaToday()));
-  popup.querySelectorAll('[data-month-shift]').forEach(button=>button.addEventListener('click',()=>{focusedDate=shiftMonth(focusedDate,Number(button.dataset.monthShift));renderCalendar();}));
+  popup.querySelectorAll('[data-month-shift]').forEach(button=>button.addEventListener('click',()=>{
+    const next=shiftMonth(focusedDate,Number(button.dataset.monthShift));focusedDate=next>koreaToday()?koreaToday():next;renderCalendar();
+    if(button.disabled)$('calendarGrid').querySelector('[tabindex="0"]')?.focus({preventScroll:true});
+  }));
   popup.addEventListener('keydown',event=>{
     if(event.key==='Escape'){event.preventDefault();event.stopPropagation();closeCalendar(true);return;}
     const cell=event.target.closest('[data-date]');if(!cell)return;
