@@ -54,6 +54,7 @@ HTML·JavaScript의 자산 주소는 이 공개 경로를 기준으로 작성합
 | [`chart-distribution.js`](../src/scripts/chart-distribution.js) | 시간 구간 집계·정수 단위 비교·버블 겹침 방지 배치 |
 | [`leaderboard.js`](../src/scripts/leaderboard.js) | 순위·차트·통계·배지·기록 메뉴·전작 기록 |
 | [`live-records.js`](../src/scripts/live-records.js) | 공개 배포 버전 확인·스냅샷 검증·분산 주기·숨김/오프라인 중단·재시도 |
+| [`record-updates.js`](../src/scripts/record-updates.js) | 24시간 새 기록·갱신 구분과 정수 1/100초 단축 시간 |
 | [`leaderboard-panels.js`](../src/scripts/leaderboard-panels.js) | 차트·풍선컵 확대, 최소화·복원, 열 너비 조절 |
 | [`speedrun-window.js`](../src/scripts/speedrun-window.js) | 스피드런 창 열기·이동·크기 조절 |
 | [`submit.js`](../src/scripts/submit.js) | 이름 자동완성·프로필·팔로워별 후보 선택·리그별 입력 |
@@ -90,6 +91,8 @@ HTML·JavaScript의 자산 주소는 이 공개 경로를 기준으로 작성합
 - 전작 링크는 동의 확인 창을 거칩니다. 좁은 화면에서는 바탕화면 아이콘 대신 내부 이동 버튼을 제공합니다.
 - 글꼴은 굴림·macOS 한글 시스템 글꼴 등 운영체제 기본 글꼴입니다. 밝은 이름 색상은 표시 색상만 보정하고 원본 색상과 차트 색상은 유지합니다.
 - 진엔딩 배지 이름은 다른 배지처럼 마우스·키보드 포커스로 표시합니다. 안내 문구에는 실제 배지 3개 이미지가 연결됩니다.
+- 스피드런 목록·차트는 이전 개인 최고 기록과 단축 시간을 표시합니다. 갱신 횟수 배지는 달성 배지 오른쪽에 두며 최초 등록은 0회입니다. 승인된 개인 최고 기록만 집계하고 동률·느린 시도·취소된 기록은 제외합니다.
+- 최초 공개 후 24시간 동안 각 리그의 차트·목록에 NEW를 표시합니다. 스피드런 갱신에는 NEW RECORD도 표시하며 바탕화면 아이콘·창 열기 버튼으로도 알립니다. 시간 분포에는 새 기록이 포함된 구간을 표시합니다. 링크 수정·재발행으로 표시 시간을 연장하지 않습니다.
 
 ## 이미지 관리
 

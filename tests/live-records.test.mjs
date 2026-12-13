@@ -23,6 +23,12 @@ test('build creates a deterministic public version and matching content hash wit
  assert.throws(()=>recordSnapshot('globalThis.NOWLOADING_RECORDS = []; throw Error("do not execute")','{}'));
  assert.throws(()=>recordSnapshot('globalThis.NOWLOADING_RECORDS = [{"id":1}];',JSON.stringify({version:1,recordSchema:4,revision:1,recordIds:[1,1]})));
 });
+test('speedrun publication accepts exact prior records and rejects misleading improvement metadata',()=>{
+ const row={...record(7),kind:'speedrun',seconds:1196.45,centiseconds:119645,speedrunUpdateCount:2,speedrunPrevious:{id:6,centiseconds:120000,gameTime:'0:20:00.00',clearDate:'2026-12-11'}};
+ const p=published(2,[row]),value=JSON.parse(p.content);assert.equal(snapshot(value,p.version),true);
+ for(const change of [{speedrunUpdateCount:-1},{speedrunPrevious:null},{speedrunPrevious:{...row.speedrunPrevious,centiseconds:119645}},{speedrunUpdateCount:0}])assert.equal(snapshot({...value,records:[{...row,...change}]},p.version),false);
+ const legacy={...row};delete legacy.speedrunPrevious;delete legacy.speedrunUpdateCount;assert.equal(snapshot({...value,records:[legacy]},p.version),true);
+});
 test('unchanged deployments only request the tiny stable version URL and preserve browser caching',async()=>{
  const p=published(1),f=fixture({next:p});await f.updater.check();await f.updater.check();assert.equal(f.requests.length,2);assert.equal(f.applied.length,0);
  for(const {path,options} of f.requests){assert.equal(path,'record-version.json');assert.equal(options.cache,'default');assert.equal(options.credentials,'omit');assert.equal(options.redirect,'error');assert.equal(path.includes('?'),false);}

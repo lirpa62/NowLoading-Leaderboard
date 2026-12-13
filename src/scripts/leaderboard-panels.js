@@ -29,12 +29,13 @@
     for(const record of records){record.style.removeProperty('grid-row');record.style.removeProperty('grid-column');}
     let overview=wantsOverview;
     if(wantsOverview&&records.length) {
-      const axes=chart.querySelector('.chart-axes'),styles=getComputedStyle(list),gap=3,minRow=24;
+      const hasHistory=records.some(record=>record.classList.contains('has-record-improvement'));
+      const axes=chart.querySelector('.chart-axes'),styles=getComputedStyle(list),gap=3,minRow=hasHistory?42:24;
       const available=canvas.clientHeight-(axes?.offsetHeight||0)-parseFloat(styles.paddingTop)-parseFloat(styles.paddingBottom);
       const maxColumns=Math.max(1,Math.min(2,Math.floor((list.clientWidth-28+20)/420)));
       const needed=Math.ceil((records.length*(minRow+gap)-gap)/Math.max(1,available));
       const columns=Math.min(maxColumns,Math.max(1,needed)),rows=Math.ceil(records.length/columns);
-      const rowHeight=Math.min(36,Math.floor((available-(rows-1)*gap)/rows));
+      const rowHeight=Math.min(hasHistory?48:36,Math.floor((available-(rows-1)*gap)/rows));
       if(rowHeight>=minRow) {
         chartColumns(columns);
         chart.style.setProperty('--chart-overview-rows',rows);

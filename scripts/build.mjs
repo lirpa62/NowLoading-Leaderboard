@@ -28,6 +28,7 @@ const sourceGroups = [
     "leaderboard-panels.js",
     "leaderboard.js",
     "live-records.js",
+    "record-updates.js",
     "page-transition.js",
     "speedrun-window.js",
     "submission.js",
@@ -45,6 +46,7 @@ const sourceGroups = [
     "badge-loading.svg",
     "badge-partner.svg",
     "badge-speedrun.svg",
+    "badge-speedrun-updates.svg",
   ]],
   ["src/images/medals", [
     "medal-1.svg",
