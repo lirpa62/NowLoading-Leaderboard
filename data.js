@@ -448,7 +448,7 @@ globalThis.NOWLOADING_RECORDS = [
     "kind": "record",
     "seconds": 13572,
     "gameTime": "3:46:12",
-    "clearDate": "2026-12-14",
+    "clearDate": "2026-12-13",
     "listedAt": "2026-12-13T17:10:00.120Z",
     "color": "#3d71e0",
     "hasClearBadge": true,
