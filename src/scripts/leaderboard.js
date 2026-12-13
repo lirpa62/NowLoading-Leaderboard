@@ -11,7 +11,7 @@
     const listedAt=typeof row.listedAt==='string'?Date.parse(row.listedAt):NaN,now=Date.now(),expires=listedAt+NEW_RECORD_MS;
     if(!showNew||!Number.isFinite(listedAt)||now<listedAt||now>=expires)return image;
     const wrap=document.createElement('span');wrap.className='record-avatar-wrap';
-    const badge=document.createElement('span');badge.className='new-record-badge';badge.textContent='NEW';badge.setAttribute('aria-label',updates.progress(row)?'새로 갱신된 기록':'새로 등재된 기록');
+    const badge=document.createElement('span');badge.className='new-record-badge';badge.textContent='NEW';badge.setAttribute('aria-label',updates.progress(row)?'새로 경신된 기록':'새로 등재된 기록');
     wrap.append(image,badge);newRecordBadges.set(badge,expires);return wrap;
   }
   function refreshNewRecordBadges() {
@@ -34,7 +34,7 @@
       if(old){newRecordBadges.delete(old);old.remove();}
       if(!row)continue;
       const badge=document.createElement('span');badge.className='speedrun-record-notice';badge.dataset.recordId=String(row.id);badge.textContent=label;
-      badge.setAttribute('aria-label',label==='NEW RECORD'?'24시간 이내 스피드런 갱신':'24시간 이내 새 스피드런 기록');
+      badge.setAttribute('aria-label',label==='NEW RECORD'?'24시간 이내 스피드런 경신':'24시간 이내 새 스피드런 기록');
       target.append(badge);newRecordBadges.set(badge,Date.parse(row.listedAt)+NEW_RECORD_MS);
     }
   }
@@ -47,16 +47,16 @@
   }
   function improvementNotice(row) {
     if(!updates.progress(row)||!updates.recent(row))return null;
-    const badge=document.createElement('span');badge.className='improvement-new-badge';badge.textContent='NEW RECORD';badge.setAttribute('aria-label','새로 갱신된 기록');
+    const badge=document.createElement('span');badge.className='improvement-new-badge';badge.textContent='NEW RECORD';badge.setAttribute('aria-label','새로 경신된 기록');
     newRecordBadges.set(badge,Date.parse(row.listedAt)+NEW_RECORD_MS);return badge;
   }
   function speedrunCount(row) {
     const count=row.speedrunUpdateCount;if(!Number.isSafeInteger(count)||count<0)return null;
     const wrap=document.createElement('span');wrap.className='speedrun-update-badge';wrap.tabIndex=0;wrap.setAttribute('role','img');
-    wrap.dataset.tooltip=`스피드런 기록 ${count.toLocaleString('ko-KR')}회 갱신${count===0?' · 최초 등록':''}`;wrap.setAttribute('aria-label',wrap.dataset.tooltip);
+    wrap.dataset.tooltip=`스피드런 기록 ${count.toLocaleString('ko-KR')}회 경신${count===0?' · 최초 등록':''}`;wrap.setAttribute('aria-label',wrap.dataset.tooltip);
     const image=achievement('badge-speedrun-updates.svg','');image.removeAttribute('data-tooltip');image.setAttribute('aria-hidden','true');
     const text=document.createElement('span');text.className='speedrun-update-label';text.setAttribute('aria-hidden','true');
-    const caption=document.createElement('span');caption.textContent='갱신';
+    const caption=document.createElement('span');caption.textContent='경신';
     const number=document.createElement('span');number.className='speedrun-update-count';number.textContent=`${count>99?'99+':count}회`;
     text.append(caption,number);wrap.append(image,text);return wrap;
   }
@@ -579,7 +579,7 @@
         restorePositions(savedPositions);
       });
       const improvements=added.filter(row=>updates.progress(row)).length;
-      const parts=[improvements?`스피드런 갱신 ${improvements}건`:'',added.length-improvements?`새 기록 ${added.length-improvements}건`:'',changed.length?`기록 수정 ${changed.length}건`:'',removed.length&&!added.length?`목록 변경 ${removed.length}건`:''].filter(Boolean);
+      const parts=[improvements?`스피드런 경신 ${improvements}건`:'',added.length-improvements?`새 기록 ${added.length-improvements}건`:'',changed.length?`기록 수정 ${changed.length}건`:'',removed.length&&!added.length?`목록 변경 ${removed.length}건`:''].filter(Boolean);
       if(parts.length)announce(`${parts.join(' · ')}이 반영되었습니다.`,added[0]||changed[0]);
       else if(noticeWaiting)hideNotice();
     }
