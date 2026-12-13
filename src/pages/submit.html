@@ -165,7 +165,10 @@
               </div>
               <div class="field">
                 <label for="clearDate">클리어 날짜</label>
-                <input type="date" id="clearDate" class="w95-input" required />
+                <div class="date-picker-field">
+                  <input type="text" id="clearDate" class="w95-input" placeholder="YYYY-MM-DD" pattern="[0-9]{4}-[0-9]{2}-[0-9]{2}" maxlength="10" inputmode="none" autocomplete="off" aria-haspopup="dialog" aria-controls="clearDateCalendar" aria-expanded="false" required />
+                  <button type="button" id="clearDateToggle" class="w95-button date-picker-toggle" aria-label="클리어 날짜 달력 열기" aria-haspopup="dialog" aria-controls="clearDateCalendar" aria-expanded="false"><span aria-hidden="true">▦</span></button>
+                </div>
                 <p class="hint">기록과 함께 표시하며 순위에는 반영하지 않습니다.</p>
               </div>
             </div>
@@ -239,8 +242,26 @@
               <p class="hint">다시보기만 있으면 <strong>관리자 수동 승인</strong>으로 접수합니다.</p>
             </div>
             <div id="runEvidenceTimes" class="record-time-date" hidden>
-              <div class="field"><label for="vodStart">다시보기 시작 시간</label><input type="text" id="vodStart" class="w95-input" placeholder="0:10:00" disabled /><p class="hint">새 게임 시작 위치 · 시:분:초</p></div>
-              <div class="field"><label for="vodEnd">다시보기 종료 시간</label><input type="text" id="vodEnd" class="w95-input" placeholder="0:29:56" disabled /><p class="hint">본편 엔딩 문구가 나타나는 위치 · 시:분:초</p></div>
+              <div class="field">
+                <label id="vodStartLabel" for="vodStartHours">다시보기 시작 시간</label>
+                <input type="hidden" id="vodStart" disabled />
+                <div class="time-row vod-time-row" role="group" aria-labelledby="vodStartLabel">
+                  <input type="number" id="vodStartHours" class="w95-input time" data-vod-unit="vodStart" aria-label="다시보기 시작 시간: 시간" min="0" max="9999" step="1" value="0" inputmode="numeric" disabled /><span>시간</span>
+                  <input type="number" id="vodStartMinutes" class="w95-input time" data-vod-unit="vodStart" aria-label="다시보기 시작 시간: 분" min="0" max="59" step="1" value="0" inputmode="numeric" disabled /><span>분</span>
+                  <input type="number" id="vodStartSeconds" class="w95-input time" data-vod-unit="vodStart" aria-label="다시보기 시작 시간: 초" min="0" max="59" step="1" value="0" inputmode="numeric" disabled /><span>.</span><input type="number" id="vodStartHundredths" class="w95-input time" data-vod-unit="vodStart" aria-label="다시보기 시작 시간: 소수점 둘째 자리" min="0" max="99" step="1" value="0" inputmode="numeric" disabled /><span>초</span>
+                </div>
+                <p class="hint">새 게임 시작 위치 · 0.01초 단위</p>
+              </div>
+              <div class="field">
+                <label id="vodEndLabel" for="vodEndHours">다시보기 종료 시간</label>
+                <input type="hidden" id="vodEnd" disabled />
+                <div class="time-row vod-time-row" role="group" aria-labelledby="vodEndLabel">
+                  <input type="number" id="vodEndHours" class="w95-input time" data-vod-unit="vodEnd" aria-label="다시보기 종료 시간: 시간" min="0" max="9999" step="1" value="0" inputmode="numeric" disabled /><span>시간</span>
+                  <input type="number" id="vodEndMinutes" class="w95-input time" data-vod-unit="vodEnd" aria-label="다시보기 종료 시간: 분" min="0" max="59" step="1" value="0" inputmode="numeric" disabled /><span>분</span>
+                  <input type="number" id="vodEndSeconds" class="w95-input time" data-vod-unit="vodEnd" aria-label="다시보기 종료 시간: 초" min="0" max="59" step="1" value="0" inputmode="numeric" disabled /><span>.</span><input type="number" id="vodEndHundredths" class="w95-input time" data-vod-unit="vodEnd" aria-label="다시보기 종료 시간: 소수점 둘째 자리" min="0" max="99" step="1" value="0" inputmode="numeric" disabled /><span>초</span>
+                </div>
+                <p class="hint">본편 엔딩 문구가 나타나는 위치 · 0.01초 단위</p>
+              </div>
             </div>
           </fieldset>
 
@@ -285,6 +306,7 @@
     <!-- 페이지 전환 시 95 스타일 로딩 표시 -->
     <script src="page-transition.js" defer></script>
     <script src="window-ui.js" defer></script>
+    <script src="form-inputs.js" defer></script>
     <script src="form-enhancements.js" defer></script>
     <script src="common-ui.js" defer></script>
   </body>

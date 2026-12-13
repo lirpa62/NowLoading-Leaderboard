@@ -23,6 +23,7 @@ const sourceGroups = [
     "common-ui.js",
     "chart-distribution.js",
     "form-enhancements.js",
+    "form-inputs.js",
     "index.js",
     "leaderboard-panels.js",
     "leaderboard.js",

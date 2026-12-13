@@ -3,6 +3,7 @@
   const form=document.getElementById('recordForm');if(!form)return;
   const $=id=>document.getElementById(id),base=document.querySelector('meta[name="api-base"]').content.replace(/\/$/,'');
   const coreTimeIds=['loadingHours','loadingMinutes','loadingSeconds'],timeIds=[...coreTimeIds,'runHundredths'],evidenceIds=['clipUrl','badgeClipUrl','vodUrl'];
+  const vodTimeIds=Array.from(form.querySelectorAll('[data-vod-unit]'),input=>input.id);
   const fields=[...form.querySelectorAll('.w95-input')],touched=new Set(),previews=new Map();let colorVersion=0,lastAutoColor='';
   const channelId=()=>/^https:\/\/chzzk\.naver\.com\/([a-f0-9]{32})\/?(?:[?#].*)?$/i.exec($('channelUrl').value.trim())?.[1].toLowerCase();
   const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
@@ -23,9 +24,9 @@
     if(id==='channelUrl')return input.validity.customError?input.validationMessage:channelId()?'':'치지직 채널 주소를 확인해 주세요.';
     if(id==='color')return !value||/^#[a-f0-9]{6}$/i.test(value)?'':'색상은 #을 포함한 6자리 코드로 입력해 주세요.';
     if(timeIds.includes(id)&&input.validity.customError)return input.validationMessage;
-    if(['vodStart','vodEnd'].includes(id)){const a=stamp($('vodStart').value.trim()),b=stamp($('vodEnd').value.trim());return a!==null&&b!==null&&b>a?'':'다시보기 시작·종료 시간을 시:분:초로 입력하고 종료를 시작보다 늦게 지정해 주세요.';}
+    if(vodTimeIds.includes(id)){const a=stamp($('vodStart').value.trim()),b=stamp($('vodEnd').value.trim());return a!==null&&b!==null&&b>a&&input.validity.valid?'':'다시보기 시작·종료 시간을 올바르게 입력하고 종료를 시작보다 늦게 지정해 주세요.';}
     if(timeIds.includes(id))return total()>0&&input.validity.valid?'':`${speedrun()?'클리어':'로딩'} 시간은 0초보다 커야 합니다. 분·초는 0~59, 소수점은 0~99로 입력해 주세요.`;
-    if(id==='clearDate')return value&&value<=today()&&input.validity.valid?'':'클리어 날짜를 오늘 또는 이전 날짜로 입력해 주세요.';
+    if(id==='clearDate')return window.RecordFormInputs.dateParts(value)&&value<=today()&&input.validity.valid?'':'클리어 날짜를 오늘 또는 이전 날짜로 입력해 주세요.';
     if(evidenceIds.includes(id)) {
       if(speedrun()&&id==='vodUrl'&&!value)return '스피드런은 전체 다시보기 증빙이 필요합니다.';
       if(!evidenceIds.some(key=>!$(key).matches(':disabled')&&$(key).value.trim()))return '클립 또는 다시보기 증빙이 필요합니다.';
@@ -39,8 +40,8 @@
     return '';
   }
   function message(input) {
-    const errorId=timeIds.includes(input.id)?'loadingTimeError':input.id+'Error';let node=document.getElementById(errorId);
-    if(!node){node=document.createElement('p');node.id=errorId;node.className='field-error';node.setAttribute('aria-live','polite');const group=input.closest('.time-row,.color-row,.suggest-wrap');if(group)group.after(node);else input.after(node);
+    const errorId=timeIds.includes(input.id)?'loadingTimeError':input.dataset.vodUnit?input.dataset.vodUnit+'Error':input.id+'Error';let node=document.getElementById(errorId);
+    if(!node){node=document.createElement('p');node.id=errorId;node.className='field-error';node.setAttribute('aria-live','polite');const group=input.closest('.time-row,.color-row,.suggest-wrap,.date-picker-field');if(group)group.after(node);else input.after(node);
       }
     const ids=new Set((input.getAttribute('aria-describedby')||'').split(' ').filter(Boolean));ids.add(node.id);input.setAttribute('aria-describedby',[...ids].join(' '));
     return node;
@@ -53,7 +54,7 @@
     // 채널 조건 안내는 전용 패널에 표시해 같은 문구와 버튼 위치 변동을 줄입니다.
     message(input).textContent=showError&&!(input.id==='channelUrl'&&input.validity.customError)?error:'';
   }
-  function refreshGroup(input) {const ids=timeIds.includes(input.id)?timeIds:evidenceIds.includes(input.id)?evidenceIds:['vodStart','vodEnd'].includes(input.id)?['vodStart','vodEnd']:[input.id];ids.forEach(id=>paint($(id)));}
+  function refreshGroup(input) {const ids=timeIds.includes(input.id)?timeIds:evidenceIds.includes(input.id)?evidenceIds:vodTimeIds.includes(input.id)?vodTimeIds:[input.id];ids.forEach(id=>paint($(id)));}
   fields.forEach(input=>{
     input.addEventListener('focus',()=>paint(input,{neutral:true}));
     input.addEventListener('input',()=>{refreshGroup(input);if($('formStatus').classList.contains('is-error')){$('formStatus').textContent='입력을 수정한 뒤 다시 제출해 주세요.';$('formStatus').classList.remove('is-error');}});
@@ -110,7 +111,7 @@
   fields.forEach(input=>paint(input));
   new MutationObserver(()=>fields.forEach(input=>paint(input))).observe(form,{subtree:true,attributes:true,attributeFilter:['disabled']});
   window.FormFeedback={serverError(text){
-    let ids=[];if(/시간/.test(text))ids.push(...timeIds);if(/증빙|클립|다시보기/.test(text))ids.push(...evidenceIds.filter(id=>$(id).value||id==='clipUrl'));if(/채널|팔로워/.test(text))ids.push('channelUrl');if(/이름/.test(text))ids.push('streamerName');if(/날짜/.test(text))ids.push('clearDate');if(/색상/.test(text))ids.push('color');
+    let ids=[];if(/다시보기.*(?:시간|시작|종료)|시작.*종료/.test(text))ids.push(...vodTimeIds);else if(/시간/.test(text))ids.push(...timeIds);if(/증빙|클립|다시보기/.test(text))ids.push(...evidenceIds.filter(id=>$(id).value||id==='clipUrl'));if(/채널|팔로워/.test(text))ids.push('channelUrl');if(/이름/.test(text))ids.push('streamerName');if(/날짜/.test(text))ids.push('clearDate');if(/색상/.test(text))ids.push('color');
     for(const id of new Set(ids)){const input=$(id);input.classList.remove('is-valid');input.classList.add('is-invalid');input.setAttribute('aria-invalid','true');message(input).textContent=text;}
   }};
 })();

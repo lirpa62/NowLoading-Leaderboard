@@ -342,7 +342,7 @@
   modeDialog.addEventListener('close',()=>{stopModeTimers();casual.checked=false;casual.setCustomValidity('');});
   $('closeCasualMode').addEventListener('click',()=>modeDialog.close());
   window.addEventListener('pagehide',()=>{stopModeTimers();if(modeDialog.open)modeDialog.close();});
-  for(const id of ['loadingHours','loadingMinutes','loadingSeconds','runHundredths']) {
+  for(const id of ['loadingHours','loadingMinutes','loadingSeconds','runHundredths',...Array.from(document.querySelectorAll('[data-vod-unit]'),input=>input.id)]) {
     const input=$(id);input.inputMode='numeric';
     input.addEventListener('focus',()=>{if(input.value==='0')input.value='';else input.select();});
     input.addEventListener('blur',()=>{if(!input.value&&!input.validity.badInput)input.value='0';});

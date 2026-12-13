@@ -58,6 +58,7 @@ HTML·JavaScript의 자산 주소는 이 공개 경로를 기준으로 작성합
 | [`speedrun-window.js`](../src/scripts/speedrun-window.js) | 스피드런 창 열기·이동·크기 조절 |
 | [`submit.js`](../src/scripts/submit.js) | 이름 자동완성·프로필·팔로워별 후보 선택·리그별 입력 |
 | [`submission.js`](../src/scripts/submission.js) | Turnstile·채널 조건 확인·접수·추가 증빙·상태 조회 |
+| [`form-inputs.js`](../src/scripts/form-inputs.js) | Win95 달력·숫자 증감 버튼·다시보기 구간 직렬화 |
 | [`form-enhancements.js`](../src/scripts/form-enhancements.js) | 전작 색상·클립 미리보기·소유 채널 대조·입력 피드백 |
 | [`common-ui.js`](../src/scripts/common-ui.js) | 공통 툴팁·배지 이미지 안내 |
 | [`window-ui.js`](../src/scripts/window-ui.js) | 창 너비·최대화·그룹 스크롤 |
