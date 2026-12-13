@@ -292,7 +292,7 @@ h1.w95-titlebar-text {
 .distribution-plot.is-compact .distribution-new-badge { position: static; transform: none; }
 .improvement-new-badge { display: inline-block; padding: 0 3px; border: 1px solid #17473b; background: #1e6956; color: #fff; font-size: 9px; font-weight: bold; line-height: 12px; white-space: nowrap; }
 .chart-current-time { display: inline-flex; align-items: center; gap: 5px; }
-#iconSpeedrun > .speedrun-record-notice { position: absolute; top: 0; right: -6px; transform: rotate(-12deg); pointer-events: none; }
+#iconSpeedrun > .speedrun-record-notice { position: absolute; top: 0; right: 9px; transform: rotate(-12deg); pointer-events: none; }
 #openSpeedrun > .speedrun-record-notice { margin-left: 4px; vertical-align: middle; }
 .record-achievements { display: inline-flex; align-items: center; gap: 4px; flex: 0 0 auto; }
 .achievement-badge { display: block; width: 22px; height: 22px; image-rendering: pixelated; }
