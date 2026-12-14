@@ -55,10 +55,8 @@
     const wrap=document.createElement('span');wrap.className='speedrun-update-badge';wrap.tabIndex=0;wrap.setAttribute('role','img');
     wrap.dataset.tooltip=`스피드런 기록 ${count.toLocaleString('ko-KR')}회 경신${count===0?' · 최초 등록':''}`;wrap.setAttribute('aria-label',wrap.dataset.tooltip);
     const image=achievement('badge-speedrun-updates.svg','');image.removeAttribute('data-tooltip');image.setAttribute('aria-hidden','true');
-    const text=document.createElement('span');text.className='speedrun-update-label';text.setAttribute('aria-hidden','true');
-    const caption=document.createElement('span');caption.textContent='경신';
-    const number=document.createElement('span');number.className='speedrun-update-count';number.textContent=`${count>99?'99+':count}회`;
-    text.append(caption,number);wrap.append(image,text);return wrap;
+    const number=document.createElement('span');number.className='speedrun-update-count';number.textContent=count>99?'99+':String(count);number.setAttribute('aria-hidden','true');
+    wrap.append(image,number);return wrap;
   }
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshNewRecordBadges();});
   window.addEventListener('pageshow',refreshNewRecordBadges);
