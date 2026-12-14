@@ -8,9 +8,10 @@
 .speedrun-finish-example > a { display: block; }
 .speedrun-finish-example > a img { display: block; width: 100%; height: auto; border: 2px inset #fff; box-sizing: border-box; }
 .speedrun-finish-example figcaption { margin-top: 6px; }
-.speedrun-notification { margin: 10px 0; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.speedrun-notification span { font-size: 12px; color: #444; }
-.speedrun-notification img { width: 376px; max-width: 100%; height: auto; image-rendering: pixelated; border: 2px inset #fff; box-sizing: border-box; }
+.speedrun-notification-comparison { margin: 10px 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.speedrun-notification { margin: 0; min-width: 0; }
+.speedrun-notification figcaption { font-size: 12px; color: #444; }
+.speedrun-notification img { display: block; width: 100%; height: auto; image-rendering: pixelated; border: 2px inset #fff; box-sizing: border-box; }
 .speedrun-source { margin: 6px 0 0; color: #444; font-size: 12px; }
 .speedrun-finish-note { margin: 10px 0; padding: 8px; background: #fff8dd; border: 2px inset #fff; }
 .speedrun-rules-trigger { border: 0; padding: 0; background: none; font: inherit; font-weight: bold; cursor: pointer; }
@@ -26,4 +27,5 @@
   .speedrun-rules { padding: 8px; }
   .timer-placement-example { gap: 4px; }
   .timer-placement-example > span { align-self: center; font-size: 10px; }
+  .speedrun-notification-comparison { grid-template-columns: minmax(0, 1fr); }
 }

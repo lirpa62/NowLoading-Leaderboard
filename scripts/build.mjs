@@ -65,6 +65,7 @@ const sourceGroups = [
     "loading-time-example.png",
     "speedrun-finish-example.png",
     "speedrun-finish-notification.png",
+    "speedrun-finish-notification-full.png",
   ]],
   ["src/images/icons", [
     "favicon.svg",
