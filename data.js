@@ -41,11 +41,12 @@ globalThis.NOWLOADING_RECORDS = [
     "channelId": "a96cea2d2c39cec636ba8170c66a0510",
     "channelUrl": "https://chzzk.naver.com/a96cea2d2c39cec636ba8170c66a0510",
     "kind": "speedrun",
-    "seconds": 2144.54,
-    "centiseconds": 214454,
+    "seconds": 2145.54,
+    "centiseconds": 214554,
     "vodStart": "8:28:07.00",
     "vodEnd": "9:03:52.00",
-    "gameTime": "0:35:44.54",
+    "speedrunTimingCorrection": true,
+    "gameTime": "0:35:45.54",
     "clearDate": "2026-12-15",
     "listedAt": "2026-12-14T15:42:53.775Z",
     "color": "#B22222",
@@ -61,7 +62,7 @@ globalThis.NOWLOADING_RECORDS = [
     "firstEnding": false,
     "hasSpeedrun": true,
     "firstSpeedrun": false,
-    "speedrunTime": "0:35:44.54",
+    "speedrunTime": "0:35:45.54",
     "speedrunUpdateCount": 0
   },
   {
@@ -836,7 +837,7 @@ globalThis.NOWLOADING_RECORDS = [
     "firstEnding": false,
     "hasSpeedrun": true,
     "firstSpeedrun": false,
-    "speedrunTime": "0:35:44.54",
+    "speedrunTime": "0:35:45.54",
     "speedrunUpdateCount": 0
   },
   {
