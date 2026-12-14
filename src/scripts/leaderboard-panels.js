@@ -5,6 +5,9 @@
   const $=id=>document.getElementById(id),task=$('cupTask'),minimize=$('minimizeCup'),splitter=$('layoutSplitter');
   const expanded=new Map();let preferredWidth=null,dragging=false;
   const chartDialog=$('chartDialog'),overviewButton=$('chartOverview'),detailButton=$('chartDetail'),viewNotice=$('chartViewNotice');
+  // Device identity stays stable when desktop zoom or a narrow window changes CSS pixels.
+  // iPadOS may use a Macintosh user agent, so also check its touch capability.
+  const mobileDevice=navigator.userAgentData?.mobile===true||/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||(/Macintosh/i.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
   let chartView='overview',layoutFrame;
   const notify=()=>window.dispatchEvent(new CustomEvent('w95:resize'));
   function chartColumns(count) {
@@ -46,7 +49,7 @@
         });
       }else{
         overview=false;chart.classList.remove('is-overview');
-        viewNotice.textContent='현재 화면에는 전체 기록을 읽기 쉬운 크기로 담기 어려워 자세히 보기로 표시합니다. 한눈에 보려면 브라우저 창 크기를 키워 주세요.';
+        viewNotice.textContent='현재 화면에는 전체 기록을 읽기 쉬운 크기로 담기 어려워 자세히 보기로 표시합니다.'+(mobileDevice?'':' 한눈에 보려면 브라우저 창 크기를 키우거나 페이지를 축소해 주세요.');
         viewNotice.hidden=false;
       }
     }
