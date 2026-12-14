@@ -1,0 +1,39 @@
+/* 공유·검색·JavaScript 없는 환경에서도 읽을 수 있는 승인 기록 페이지. */
+body { padding: 16px; }
+.record-page { max-width: 1040px; margin: 16px auto; }
+.record-page > .w95-window-body { padding: 20px; }
+.record-page-nav { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-bottom: 18px; }
+.record-page-nav [aria-current="page"] { color: #111; font-weight: bold; text-decoration: none; }
+.record-page h1 { margin: 0 0 16px; font-size: 25px; line-height: 1.4; overflow-wrap: anywhere; }
+.record-page-lead { margin: 0 0 14px; padding: 12px; background: #fff; border: 2px solid; border-color: var(--w95-shadow) var(--w95-light) var(--w95-light) var(--w95-shadow); font-size: 17px; font-weight: bold; line-height: 1.7; overflow-wrap: anywhere; }
+.record-page-rule { margin: 0 0 18px; line-height: 1.7; }
+.record-page-list { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
+.record-page-card { padding: 16px; border: 2px solid; border-color: var(--w95-shadow) var(--w95-light) var(--w95-light) var(--w95-shadow); background: #fff; scroll-margin-top: 16px; }
+.record-page-heading { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.record-page-avatar { flex: 0 0 36px; width: 36px; height: 36px; object-fit: cover; border: 2px solid; border-color: var(--w95-shadow) var(--w95-light) var(--w95-light) var(--w95-shadow); background: var(--w95-face); }
+.record-page h2 { flex: 1 1 160px; margin: 0; font-size: 19px; line-height: 1.5; overflow-wrap: anywhere; }
+.record-page-rank { margin-right: 6px; color: #444; font-size: 16px; }
+.record-page-badges { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.record-page-badges img { image-rendering: pixelated; }
+.record-page-result { margin: 14px 0; color: #173d2c; font-size: 17px; font-weight: bold; line-height: 1.65; overflow-wrap: anywhere; }
+.record-page-duration { white-space: nowrap; }
+.record-page-facts { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(180px,100%),1fr)); gap: 10px; margin: 12px 0; }
+.record-page-facts dt { color: #444; font-size: 13px; }
+.record-page-facts dd { margin: 3px 0 0; font-size: 17px; font-weight: bold; font-variant-numeric: tabular-nums; }
+.record-page-improvement { padding: 8px 10px; border-left: 3px solid #276845; background: #edf7ee; color: #173d2c; font-variant-numeric: tabular-nums; }
+.record-page-note { color: #444; font-size: 14px; }
+.record-page-evidence { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 14px; }
+.record-page-evidence a { white-space: nowrap; }
+.record-page-empty { padding: 24px; background: #fff; }
+.record-page-footer { margin-top: 24px; padding-top: 14px; border-top: 1px solid var(--w95-shadow); font-size: 14px; }
+.record-page-footer p { margin: 4px 0; }
+.record-page-footer .w95-button { margin: 12px 8px 0 0; font-size: 14px; }
+@media (max-width: 600px) {
+  body { padding: 8px; }
+  .record-page { margin: 0 auto; }
+  .record-page > .w95-window-body { padding: 12px; }
+  .record-page h1 { font-size: 22px; }
+  .record-page-card { padding: 12px; }
+  .record-page-lead,.record-page-result { font-size: 16px; }
+  .record-page-nav { gap: 8px 12px; font-size: 14px; }
+}

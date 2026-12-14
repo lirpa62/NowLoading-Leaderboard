@@ -213,6 +213,10 @@
       else{item.type='button';item.disabled=true;item.setAttribute('aria-disabled','true');}
       menu.append(item);
     }
+    const id=channelId(row);
+    if(/^[a-f0-9]{32}$/i.test(id||'')){
+      const details=document.createElement('a');details.className='record-menu-item';details.setAttribute('role','menuitem');details.href=`/streamers/${id.toLowerCase()}/`;details.textContent='▤ 스트리머 기록 보기';details.addEventListener('click',()=>closeMenu(true));menu.append(details);
+    }
     (anchor.closest('dialog[open]') || document.body).append(menu);activeMenu=menu;anchor.setAttribute('aria-expanded','true');
     positionMenu();
     legacyIndex().then(data=>{

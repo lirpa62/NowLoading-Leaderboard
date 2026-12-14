@@ -33,7 +33,9 @@ test('organized sources preserve public URLs and generated record contents', asy
   assert.deepEqual(await readFile(join(root, 'dist', 'data.js')), before);
   assert.deepEqual(await readFile(join(root, 'data.js')), before);
   assert.deepEqual(await readFile(join(root, 'dist', 'records.json')), await readFile(join(root, 'records.json')));
-  assert.deepEqual(await readFile(join(root, 'dist', 'index.html')), await readFile(join(root, 'src/pages/index.html')));
+  const html=await readFile(join(root,'dist','index.html'),'utf8');
+  assert.match(html,/href="\/streamers\/[a-f0-9]{32}\//);
+  assert.match(html,/<title>로딩게임 리더보드 \| 끝나지않는NowLoading<\/title>/);
   const version=JSON.parse(await readFile(join(root,'dist','record-version.json'),'utf8'));
   const content=await readFile(join(root,'dist',version.path));
   assert.equal(createHash('sha256').update(content).digest('hex'),version.hash);
@@ -51,6 +53,18 @@ test('an inconsistent published pair is rejected before replacing the previous o
   assert.equal(await readFile(join(root,'dist','previous.txt'),'utf8'),'previous deployment');
 });
 
+test('a new approved snapshot regenerates pages and removes revoked streamer URLs',async t=>{
+  const root=await fixture(t),initial=await build({root});
+  const profile=initial.find(name=>name.startsWith('streamers/'));
+  assert.ok(profile);await access(join(root,'dist',profile));
+  const manifest=JSON.parse(await readFile(join(root,'records.json'),'utf8'));
+  await writeFile(join(root,'data.js'),'globalThis.NOWLOADING_RECORDS = [];\n');
+  await writeFile(join(root,'records.json'),JSON.stringify({...manifest,revision:manifest.revision+1,recordIds:[]}));
+  const next=await build({root});assert.ok(!next.includes(profile));
+  await assert.rejects(access(join(root,'dist',profile)),{code:'ENOENT'});
+  assert.ok(!(await readFile(join(root,'dist','sitemap.xml'),'utf8')).includes('/streamers/'));
+});
+
 test('a fresh checkout can build before the publishing server generates records', async t => {
   const root = await fixture(t);
   await rm(join(root, 'data.js'));
@@ -60,6 +74,8 @@ test('a fresh checkout can build before the publishing server generates records'
   assert.ok(!files.includes('records.json'));
   await access(join(root, 'dist', 'index.html'));
   await access(join(root, 'dist', 'favicon.ico'));
+  await access(join(root,'dist','speedrun/index.html'));
+  assert.match(await readFile(join(root,'dist','speedrun/index.html'),'utf8'),/아직 등재된 스피드런 기록이 없습니다/);
 });
 
 test('missing required assets leave the previous build intact', async t => {

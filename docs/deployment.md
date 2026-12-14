@@ -156,11 +156,17 @@ npx netlify-cli deploy --site e930ef9b-018d-4778-9f8a-c4c966797c3b --dir legacy-
 - 파비콘: 96×96 PNG와 다중 크기 ICO
 - 공유 이미지: `/og-image.png`, 1200×630
 - 사이트맵: https://nowloading-leaderboard.pages.dev/sitemap.xml
+- 리그별 순위: `/hall-of-fame/`, `/balloon-cup/`, `/speedrun/`
+- 스트리머별 기록: `/streamers/<채널 ID>/`
 
 Search Console은 `https://nowloading-leaderboard.pages.dev/` URL 접두어 속성을 사용합니다.
 소유권 확인 태그는 **`src/pages/index.html`의 `<head>`**에 있습니다. 확인 후에도 삭제하지 않습니다.
 사이트맵 제출과 홈페이지 URL 검사의 색인 생성 요청은 연결된 Google 계정에서 진행합니다.
-등록·상태·404 페이지는 `noindex`를 유지하며 사이트맵에는 홈페이지만 포함합니다.
+등록·상태·404 페이지는 `noindex`를 유지합니다. 사이트맵에는 홈페이지와 생성된 리그·스트리머 페이지만 포함합니다.
+승인 기록을 배포할 때 `scripts/record-pages.mjs`가 본문·순위·시간·증빙 링크와 제목·설명·JSON-LD를 함께 생성합니다.
+메인 페이지도 초기 HTML에 기록을 담으며, 브라우저가 실행되면 기존 차트·메뉴와 부분 갱신 기능으로 전환합니다.
+페이지 생성과 검색 방문에 OCI·DB 요청을 추가하지 않습니다. 시간이 바뀌거나 등재가 취소되면 다음 배포에 반영합니다.
+검색결과에 표시되는 문구·순위·시간은 Google의 선택과 재수집 시점에 따라 달라지며 구조화 데이터만으로 보장하지 않습니다.
 사이트 이름·파비콘·검색 제목의 갱신은 Google의 재수집·처리를 거칩니다.
 
 네이버 서치어드바이저 소유권 태그도 `src/pages/index.html`에 유지합니다. 네이버 계정에서 소유 확인 후

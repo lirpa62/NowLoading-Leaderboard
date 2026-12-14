@@ -1,6 +1,7 @@
 import { access, copyFile, mkdir, readFile, realpath, rm, writeFile } from "node:fs/promises";
 import { recordSnapshot } from './record-snapshot.mjs';
-import { join, resolve } from "node:path";
+import { recordPages } from './record-pages.mjs';
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const defaultRoot = fileURLToPath(new URL("../", import.meta.url));
@@ -18,6 +19,7 @@ const sourceGroups = [
     "index.css",
     "submit.css",
     "theme-95.css",
+    "record-pages.css",
   ]],
   ["src/scripts", [
     "common-ui.js",
@@ -104,6 +106,7 @@ export async function build({ root = defaultRoot, output = join(root, "dist") } 
   const hasData=files.some(file=>file.name==='data.js'),hasManifest=files.some(file=>file.name==='records.json');
   if(hasData!==hasManifest)throw new Error('data.js와 records.json을 함께 배포해야 합니다.');
   const snapshot=hasData?recordSnapshot(await readFile(join(root,'data.js'),'utf8'),await readFile(join(root,'records.json'),'utf8')):null;
+  const pages=recordPages(snapshot?JSON.parse(snapshot.content).records:[],await readFile(join(root,'src/pages/index.html'),'utf8'));
 
   await rm(output, { recursive: true, force: true });
   await mkdir(output, { recursive: true });
@@ -115,6 +118,11 @@ export async function build({ root = defaultRoot, output = join(root, "dist") } 
     await writeFile(join(output,snapshot.version.path),snapshot.content);
     await writeFile(join(output,'record-version.json'),JSON.stringify(snapshot.version)+'\n');
     files.push({name:snapshot.version.path},{name:'record-version.json'});
+  }
+  for(const [name,content] of pages){
+    await mkdir(dirname(join(output,name)),{recursive:true});
+    await writeFile(join(output,name),content);
+    if(!files.some(file=>file.name===name))files.push({name});
   }
   return files.map(file => file.name);
 }
