@@ -90,25 +90,14 @@ setInterval(tickClock, 20_000);
 
 /* ── 검토 중인 기록 ────────────────────────────────────── */
 
-/**
- * 제출 서버가 열려 있으면 대기 목록을 가져옵니다.
- * 아직 아무도 제출하지 않았거나 서버가 없으면 조용히 넘어갑니다.
- * (접수 준비 중에는 비어 있는 것이 정상입니다)
- */
-async function loadPending() {
-  if (!API_BASE) return;
-  try {
-    const res = await fetch(
-      `${API_BASE}/api/nowloading/pending`,
-    );
-    const json = await res.json();
-    if (!json.ok || !json.rows?.length) return;
-
-    const list = $("pendingList");
-    list.innerHTML = "";
-    for (const row of json.rows) {
+(() => {
+  if(!API_BASE||!globalThis.NowloadingPendingRecords||!$("pendingList"))return;
+  const watcher=NowloadingPendingRecords.create({url:`${API_BASE}/api/nowloading/pending`,initialRecords:globalThis.NOWLOADING_RECORDS||[],render:rows=>{
+    const list=$("pendingList"),fragment=document.createDocumentFragment();
+    for (const row of rows) {
       const li = document.createElement("li");
       li.className = "pending-item";
+      li.dataset.recordId=String(row.id);li.dataset.status=row.status;
 
       const tag = document.createElement("span");
       tag.className = "pending-tag";
@@ -121,15 +110,18 @@ async function loadPending() {
       time.textContent = row.kind==='ending'?'진엔딩 클리어 배지 추가':row.gameTime;
 
       li.append(tag, name, time);
-      list.appendChild(li);
+      fragment.appendChild(li);
     }
-    $("sectionPending").hidden = false;
-  } catch {
-    // 서버가 없어도 페이지는 정상 동작해야 합니다.
-  }
-}
-
-loadPending();
+    list.replaceChildren(fragment);
+    $("sectionPending").hidden=rows.length===0;
+  }});
+  document.addEventListener('visibilitychange',()=>document.hidden?watcher.pause():watcher.resume());
+  window.addEventListener('offline',()=>watcher.pause());window.addEventListener('online',()=>watcher.resume());
+  window.addEventListener('focus',()=>watcher.resume());window.addEventListener('pagehide',()=>watcher.pause());
+  window.addEventListener('pageshow',event=>{if(event.persisted)watcher.resume();});
+  window.addEventListener('records:updated',()=>watcher.setPublished(globalThis.NOWLOADING_RECORDS||[]));
+  watcher.start();
+})();
 
 /* ── Win95 대화상자 ────────────────────────────────────── */
 

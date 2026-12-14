@@ -31,6 +31,7 @@ const sourceGroups = [
     "leaderboard.js",
     "live-records.js",
     "record-updates.js",
+    "pending-records.js",
     "page-transition.js",
     "speedrun-window.js",
     "submission.js",

@@ -103,6 +103,9 @@ flowchart TD
 버전 확인으로 분산됩니다(네트워크 지연을 제외한 계산). 방문자 수가 늘어도 OCI에 이 갱신
 트래픽이 더해지지 않습니다. 기존 채널 조회·제출·검토 대기 목록 등 API 요청은 별개입니다.
 Pages의 정적 자산은 기본 CDN 캐시로 제공되며 정적 요청은 무료·무제한으로 안내됩니다.
+검토 중 목록은 별도로 기존 `/api/nowloading/pending`을 확인합니다. 목록이 있으면 60–90초,
+비어 있으면 180–240초 간격을 분산하고 API의 30초 캐시를 유지합니다. 공개 기록 변경·탭 복귀 시에는
+마지막 확인으로부터 최소 30초를 두고 재확인합니다. 숨김·오프라인에서는 멈추고 실패 시 간격을 늘립니다.
 참고: [Pages 캐시](https://developers.cloudflare.com/pages/configuration/serving-pages/#caching-and-performance) ·
 [정적 요청 요금](https://developers.cloudflare.com/pages/functions/pricing/#static-asset-requests)
 
