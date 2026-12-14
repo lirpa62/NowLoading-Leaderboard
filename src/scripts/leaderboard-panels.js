@@ -46,7 +46,7 @@
         });
       }else{
         overview=false;chart.classList.remove('is-overview');
-        viewNotice.textContent='현재 화면에는 전체 기록을 읽기 쉬운 크기로 담기 어려워 자세히 보기로 표시합니다.';
+        viewNotice.textContent='현재 화면에는 전체 기록을 읽기 쉬운 크기로 담기 어려워 자세히 보기로 표시합니다. 한눈에 보려면 브라우저 창 크기를 키워 주세요.';
         viewNotice.hidden=false;
       }
     }

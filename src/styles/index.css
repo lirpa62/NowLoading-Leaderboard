@@ -183,7 +183,7 @@ h1.w95-titlebar-text {
 .chart-mode-options { display: inline-flex; gap: 3px; }
 .chart-mode-options .w95-button { font-weight: bold; }
 #toggleChartAverage { min-width: 112px; }
-.chart-view-notice { margin: 0 0 6px; color: #444; font-size: 13px; }
+.chart-view-notice { margin: 0 0 6px; color: #a01919; font-size: 13px; font-weight: bold; line-height: 1.45; }
 .chart-scope { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 6px; font-size: 13px; }
 .chart-scope-count { display: inline-block; padding: 2px 7px; white-space: nowrap; }
 .chart-stats { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 6px; margin: 0 0 8px; }
