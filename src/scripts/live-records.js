@@ -12,6 +12,7 @@
       if(!row||!Number.isSafeInteger(row.id)||row.id<=0||ids.has(row.id)||!['record','shortcut','speedrun'].includes(row.kind)||!Number.isFinite(row.seconds)||row.seconds<=0||row.seconds>3600000||typeof row.name!=='string'||!row.name.length||row.name.length>100||typeof row.gameTime!=='string'||row.gameTime.length>24||!/^\d{4}-\d{2}-\d{2}$/.test(row.clearDate))return false;
       if(row.kind==='speedrun'&&(!Number.isSafeInteger(row.centiseconds)||row.centiseconds<=0||Math.abs(row.centiseconds-row.seconds*100)>.01))return false;
       if(row.speedrunUpdateCount!==undefined&&(!Number.isSafeInteger(row.speedrunUpdateCount)||row.speedrunUpdateCount<0))return false;
+      if(row.speedrunTimingCorrection!==undefined&&(row.kind!=='speedrun'||typeof row.speedrunTimingCorrection!=='boolean'))return false;
       if(row.kind==='speedrun'&&row.speedrunUpdateCount>0&&!row.speedrunPrevious)return false;
       if(row.speedrunPrevious!==undefined){const previous=row.speedrunPrevious;if(row.kind!=='speedrun'||!previous||!Number.isSafeInteger(previous.id)||previous.id<=0||!Number.isSafeInteger(previous.centiseconds)||previous.centiseconds<=row.centiseconds||typeof previous.gameTime!=='string'||previous.gameTime.length>24||!/^\d{4}-\d{2}-\d{2}$/.test(previous.clearDate)||!row.speedrunUpdateCount)return false;}
       ids.add(row.id);return true;

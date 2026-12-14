@@ -22,6 +22,7 @@
     return Number.isFinite(listed)&&now>=listed&&now<listed+WINDOW_MS;
   }
   function label(row,now=Date.now()){return recent(row,now)?progress(row)?'NEW RECORD':'NEW':'';}
+  function correction(row){return row?.kind==='speedrun'&&row.speedrunTimingCorrection===true?'측정 기준 통일에 따른 보정':'';}
   function format(ticks) {
     if(!Number.isSafeInteger(ticks)||ticks<0)return '';
     const seconds=Math.floor(ticks/100);
@@ -52,7 +53,7 @@
     const metric=stats.kind==='speedrun'?'로딩 미니게임과 본편 클리어 시간':'로딩에 쓴 시간';
     return `승인된 ${stats.count}명 기준 ${metric} 평균 ${humanTime(stats.average,stats.kind)}, 최소 ${humanTime(stats.minimum,stats.kind)} (${names(stats.minimumRows)}), 최대 ${humanTime(stats.maximum,stats.kind)} (${names(stats.maximumRows,true)}).`;
   }
-  const api={WINDOW_MS,progress,recent,label,format,changes,humanTime,clockTime,statistics,statisticsText};
+  const api={WINDOW_MS,progress,recent,label,correction,format,changes,humanTime,clockTime,statistics,statisticsText};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
   else globalThis.NowloadingRecordUpdates=api;
 })();

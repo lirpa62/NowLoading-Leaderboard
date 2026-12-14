@@ -48,6 +48,12 @@
     const improvement=document.createElement('strong');improvement.textContent=`${updates.format(change.improvement)} 단축`;
     line.append(previous,' · ',improvement);return line;
   }
+  function speedrunCorrection(row,compact=false) {
+    const text=updates.correction(row);if(!text)return null;
+    const note=document.createElement('span');note.className='speedrun-correction-note';note.textContent=compact?'기준 보정':text;
+    if(compact){note.dataset.tooltip=text;note.setAttribute('aria-label',text);note.tabIndex=0;}
+    return note;
+  }
   function improvementNotice(row) {
     if(!updates.progress(row)||!updates.recent(row))return null;
     const badge=document.createElement('span');badge.className='improvement-new-badge';badge.textContent='NEW RECORD';badge.setAttribute('aria-label','새로 경신된 기록');
@@ -299,6 +305,7 @@
       summary.append(identity(row,rank,true),time,date);
       li.append(summary);rowSignatures.set(li,{signature,rank});kept.add(li);list.insertBefore(li,cursor);
       const history=speedrunHistory(row);if(history){const notice=improvementNotice(row);if(notice)history.prepend(notice);li.append(history);}
+      const correction=speedrunCorrection(row);if(correction)li.append(correction);
     }
     for(const child of [...list.children])if(!kept.has(child))child.remove();
   }
@@ -497,6 +504,7 @@
       item.dataset.recordId=String(row.id);item.tabIndex=-1;
       const time=document.createElement('span');time.className='chart-time';time.textContent=format(timeValue(row));
       const history=speedrunHistory(row);if(history){const current=document.createElement('strong');current.textContent=time.textContent;const heading=document.createElement('span');heading.className='chart-current-time';heading.append(current);const notice=improvementNotice(row);if(notice)heading.append(notice);time.replaceChildren(heading,history);item.classList.add('has-record-improvement');}
+      const correction=speedrunCorrection(row,true);if(correction){time.append(correction);item.classList.add('has-timing-correction');}
       const track=document.createElement('div');track.className='chart-track';track.setAttribute('aria-hidden','true');
       const bar=document.createElement('div');bar.className='chart-bar';bar.style.width=`${100*timeValue(row)/maximum}%`;if(/^#[a-f0-9]{3}(?:[a-f0-9]{3})?$/i.test(row.color))bar.style.backgroundColor=row.color;
       if(animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches) {

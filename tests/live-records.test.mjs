@@ -34,6 +34,11 @@ test('unchanged deployments only request the tiny stable version URL and preserv
  for(const {path,options} of f.requests){assert.equal(path,'record-version.json');assert.equal(options.cache,'default');assert.equal(options.credentials,'omit');assert.equal(options.redirect,'error');assert.equal(path.includes('?'),false);}
  assert.equal([...f.jobs.values()][0].delay,30000);
 });
+test('timing correction metadata accepts only a boolean on a speedrun',()=>{
+ const row={...record(7),kind:'speedrun',seconds:2145.54,centiseconds:214554,speedrunTimingCorrection:true};
+ const p=published(2,[row]),value=JSON.parse(p.content);assert.equal(snapshot(value,p.version),true);
+ for(const patched of [{...row,speedrunTimingCorrection:'yes'},{...row,kind:'record'}])assert.equal(snapshot({...value,records:[patched]},p.version),false);
+});
 test('a new deployment fetches a hash-named snapshot once and applies only verified records',async()=>{
  const next=published(2,[record(1),record(2)]),f=fixture({next});await f.updater.check();assert.deepEqual(f.applied,[[record(1),record(2)]]);assert.equal(f.requests[1].path,next.version.path);
  await f.updater.check();assert.equal(f.requests.length,3);assert.equal(f.applied.length,1);

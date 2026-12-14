@@ -283,6 +283,10 @@ h1.w95-titlebar-text {
 .speedrun-update-count svg { display: block; image-rendering: pixelated; }
 .speedrun-history { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 0 4px; color: #415841; font-size: 12px; font-weight: normal; line-height: 1.4; font-variant-numeric: tabular-nums; }
 .speedrun-history strong { color: #175b2a; font-weight: bold; }
+.speedrun-correction-note { display: inline-block; color: #725000; background: #fff5d6; border: 1px inset #fff; padding: 2px 5px; font-size: 12px; font-weight: normal; line-height: 1.4; }
+.record-row > .speedrun-correction-note { margin: 4px 0 0 40px; }
+.chart-time:has(.speedrun-correction-note) { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+.chart-time .speedrun-correction-note { white-space: nowrap; font-size: 10px; padding: 0 3px; }
 .record-row > .speedrun-history { margin: 4px 0 0 40px; padding: 2px 5px; border: 1px solid; border-color: #b3c3af #f5fff2 #f5fff2 #b3c3af; background: #eef5e8; }
 .chart-time:has(.speedrun-history) { display: flex; flex-direction: column; align-items: flex-end; }
 .chart-time .speedrun-history { justify-content: flex-end; }

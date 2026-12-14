@@ -7,6 +7,13 @@ const template=await readFile(new URL('../src/pages/index.html',import.meta.url)
 const channel='a'.repeat(32),other='b'.repeat(32);
 const record=(patch={})=>({id:1,name:'표본',channelId:channel,channelUrl:'https://chzzk.naver.com/'+channel,kind:'record',seconds:5093,gameTime:'1:24:53',clearDate:'2026-12-11',...patch});
 const structured=html=>JSON.parse(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(html)[1]);
+test('corrected speedruns show their notice in static lists and profiles; a new personal best omits it',()=>{
+ const row=record({kind:'speedrun',seconds:2145.54,centiseconds:214554,gameTime:'0:35:45.54',speedrunTimingCorrection:true});
+ const pages=recordPages([row],template);
+ for(const path of ['index.html','speedrun/index.html',`streamers/${channel}/index.html`])assert.match(pages.get(path),/측정 기준 통일에 따른 보정/);
+ const next={...row,id:2,seconds:2140,centiseconds:214000,gameTime:'0:35:40.00'};delete next.speedrunTimingCorrection;
+ assert.doesNotMatch(recordPages([next],template).get('speedrun/index.html'),/측정 기준 통일에 따른 보정/);
+});
 
 test('approved records become initial HTML, per-league pages and a stable channel page',()=>{
  const hall=record({name:'한동그라미1'}),run=record({id:2,name:'송엘',kind:'speedrun',channelId:other,seconds:996.32,centiseconds:99632,gameTime:'0:16:36.32'});
