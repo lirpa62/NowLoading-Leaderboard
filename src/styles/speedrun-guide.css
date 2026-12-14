@@ -12,6 +12,7 @@
 .speedrun-notification span { font-size: 12px; color: #444; }
 .speedrun-notification img { width: 376px; max-width: 100%; height: auto; image-rendering: pixelated; border: 2px inset #fff; box-sizing: border-box; }
 .speedrun-source { margin: 6px 0 0; color: #444; font-size: 12px; }
+.speedrun-finish-note { margin: 10px 0; padding: 8px; background: #fff8dd; border: 2px inset #fff; }
 .speedrun-rules-trigger { border: 0; padding: 0; background: none; font: inherit; font-weight: bold; cursor: pointer; }
 .speedrun-rules-trigger:focus-visible { outline: 1px dotted currentColor; outline-offset: 3px; }
 .speedrun-guide-dialog { width: min(800px, calc(100vw - 24px)); max-width: calc(100vw - 24px); max-height: calc(100dvh - 24px); padding: 3px; box-sizing: border-box; }
