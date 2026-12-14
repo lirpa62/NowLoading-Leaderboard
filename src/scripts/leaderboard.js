@@ -50,12 +50,36 @@
     const badge=document.createElement('span');badge.className='improvement-new-badge';badge.textContent='NEW RECORD';badge.setAttribute('aria-label','새로 경신된 기록');
     newRecordBadges.set(badge,Date.parse(row.listedAt)+NEW_RECORD_MS);return badge;
   }
+  const counterPixels={
+    '0':['01110','10001','10011','10101','11001','10001','01110'],
+    '1':['00100','01100','00100','00100','00100','00100','01110'],
+    '2':['01110','10001','00001','00010','00100','01000','11111'],
+    '3':['11110','00001','00001','01110','00001','00001','11110'],
+    '4':['00010','00110','01010','10010','11111','00010','00010'],
+    '5':['11111','10000','10000','11110','00001','00001','11110'],
+    '6':['01110','10000','10000','11110','10001','10001','01110'],
+    '7':['11111','00001','00010','00100','01000','01000','01000'],
+    '8':['01110','10001','10001','01110','10001','10001','01110'],
+    '9':['01110','10001','10001','01111','00001','00001','01110'],
+    '+':['00000','00100','00100','11111','00100','00100','00000'],
+  };
+  function pixelCounter(count) {
+    const text=count>99?'99+':String(count),width=text.length*6+5,ns='http://www.w3.org/2000/svg';
+    const svg=document.createElementNS(ns,'svg');svg.setAttribute('width',width);svg.setAttribute('height',11);svg.setAttribute('viewBox',`0 0 ${width} 11`);svg.setAttribute('shape-rendering','crispEdges');svg.setAttribute('focusable','false');
+    const path=(fill,d)=>{const item=document.createElementNS(ns,'path');item.setAttribute('fill',fill);item.setAttribute('d',d);svg.append(item);};
+    path('#172d25',`M1 0h${width-2}v1h1v9h-1v1H1v-1H0V1h1z`);
+    path('#fff3a5',`M1 1h${width-2}v9H1z`);
+    path('#fffbe0',`M2 1h${width-4}v1H2z`);
+    let pixels='';
+    [...text].forEach((digit,index)=>counterPixels[digit].forEach((line,y)=>[...line].forEach((on,x)=>{if(on==='1')pixels+=`M${index*6+x+3} ${y+2}h1v1h-1z`;})));
+    path('#173d2c',pixels);return svg;
+  }
   function speedrunCount(row) {
     const count=row.speedrunUpdateCount;if(!Number.isSafeInteger(count)||count<0)return null;
     const wrap=document.createElement('span');wrap.className='speedrun-update-badge';wrap.tabIndex=0;wrap.setAttribute('role','img');
     wrap.dataset.tooltip=`스피드런 기록 ${count.toLocaleString('ko-KR')}회 경신${count===0?' · 최초 등록':''}`;wrap.setAttribute('aria-label',wrap.dataset.tooltip);
     const image=achievement('badge-speedrun-updates.svg','');image.removeAttribute('data-tooltip');image.setAttribute('aria-hidden','true');
-    const number=document.createElement('span');number.className='speedrun-update-count';number.textContent=count>99?'99+':String(count);number.setAttribute('aria-hidden','true');
+    const number=document.createElement('span');number.className='speedrun-update-count';number.dataset.count=String(count);number.setAttribute('aria-hidden','true');number.append(pixelCounter(count));
     wrap.append(image,number);return wrap;
   }
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshNewRecordBadges();});
