@@ -1,0 +1,28 @@
+.speedrun-rules { margin: 8px 0 14px; padding: 10px; border: 2px inset #fff; background: #eee; font-size: 14px; line-height: 1.55; overflow-wrap: anywhere; }
+.speedrun-rules ol { padding-left: 22px; margin: 8px 0; }
+.speedrun-rules li { margin: 6px 0; }
+.timer-placement-example { border: 2px inset #fff; background: #111; color: #fff; padding: 8px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; font-size: 12px; }
+.timer-placement-example strong { background: #fff; color: #000; padding: 3px 7px; font: bold 17px monospace; }
+.timer-placement-example p { grid-column: 1/-1; margin: 5px 0; }
+.speedrun-finish-example { margin: 12px 0 0; }
+.speedrun-finish-example > a { display: block; }
+.speedrun-finish-example > a img { display: block; width: 100%; height: auto; border: 2px inset #fff; box-sizing: border-box; }
+.speedrun-finish-example figcaption { margin-top: 6px; }
+.speedrun-notification { margin: 10px 0; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.speedrun-notification span { font-size: 12px; color: #444; }
+.speedrun-notification img { width: 376px; max-width: 100%; height: auto; image-rendering: pixelated; border: 2px inset #fff; box-sizing: border-box; }
+.speedrun-source { margin: 6px 0 0; color: #444; font-size: 12px; }
+.speedrun-rules-trigger { border: 0; padding: 0; background: none; font: inherit; font-weight: bold; cursor: pointer; }
+.speedrun-rules-trigger:focus-visible { outline: 1px dotted currentColor; outline-offset: 3px; }
+.speedrun-guide-dialog { width: min(800px, calc(100vw - 24px)); max-width: calc(100vw - 24px); max-height: calc(100dvh - 24px); padding: 3px; box-sizing: border-box; }
+.speedrun-guide-dialog[open] { display: flex; flex-direction: column; }
+.speedrun-guide-dialog::backdrop { background: rgba(0, 0, 0, .4); }
+.speedrun-guide-dialog > .w95-titlebar { flex-shrink: 0; }
+.speedrun-guide-dialog > .w95-window-body { overflow-y: auto; min-height: 0; padding: 12px; }
+.speedrun-guide-dialog .speedrun-rules { margin: 0; }
+@media (max-width: 480px) {
+  .speedrun-guide-dialog > .w95-window-body { padding: 6px; }
+  .speedrun-rules { padding: 8px; }
+  .timer-placement-example { gap: 4px; }
+  .timer-placement-example > span { align-self: center; font-size: 10px; }
+}

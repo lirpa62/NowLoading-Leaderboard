@@ -614,7 +614,7 @@
       else if(noticeWaiting)hideNotice();
     }
     const updater=NowloadingLiveRecords.create({initial:globalThis.NOWLOADING_LIVE_VERSION,initialRecords:allRows,apply,
-      canApply:()=>!activeMenu&&options.hidden&&!distributionDialog.open&&!$('legacyDialog').open&&!document.body.matches('.layout-resizing,.w95-resizing'),
+      canApply:()=>!activeMenu&&options.hidden&&!distributionDialog.open&&!$('legacyDialog').open&&!$('speedrunRulesDialog').open&&!document.body.matches('.layout-resizing,.w95-resizing'),
       deferred:records=>{const {added,changed,removed}=updates.changes(allRows,records);if(added.length||changed.length||removed.length)announce('새 기록이 있습니다. 메뉴를 닫으면 반영됩니다.',null,true);else if(noticeWaiting)hideNotice();}});
     document.addEventListener('visibilitychange',()=>document.hidden?updater.pause():updater.resume());
     window.addEventListener('offline',()=>updater.pause());window.addEventListener('online',()=>updater.resume());

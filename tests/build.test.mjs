@@ -26,7 +26,8 @@ test('organized sources preserve public URLs and generated record contents', asy
   for (const name of ['index.html', 'submit.html', 'status.html', '404.html',
     'index.css', 'submit.js', 'badge-first-ending.svg', 'badge-proof-ending.png',
     'favicon.ico', 'favicon-96x96.png', 'og-image.png', '_headers', 'robots.txt',
-    'sitemap.xml', 'data.js', 'records.json']) {
+    'sitemap.xml', 'data.js', 'records.json', 'speedrun-guide.js', 'speedrun-guide.css',
+    'speedrun-finish-example.png', 'speedrun-finish-notification.png']) {
     assert.ok(files.includes(name), `${name} must retain its public URL`);
     await access(join(root, 'dist', name));
   }
@@ -42,6 +43,21 @@ test('organized sources preserve public URLs and generated record contents', asy
   assert.equal(JSON.parse(content).revision,JSON.parse(await readFile(join(root,'records.json'),'utf8')).revision);
   assert.equal(JSON.parse(content).records.length,JSON.parse(await readFile(join(root,'records.json'),'utf8')).recordIds.length);
   assert.match(await readFile(join(root,'dist','record-bootstrap.js'),'utf8'),new RegExp(version.hash));
+  const rules=await readFile(join(root,'src/partials/speedrun-rules.html'),'utf8');
+  for(const name of ['index.html','submit.html']){
+    const page=await readFile(join(root,'dist',name),'utf8');
+    assert.ok(page.includes(rules),`${name} must use the shared measuring rules`);
+    assert.ok(!page.includes('<!-- SPEEDRUN_RULES -->'));
+  }
+  assert.ok(!files.includes('speedrun-rules.html'),'the build-only partial is not published');
+});
+
+test('missing shared rules preserve the previous deployment',async t=>{
+  const root=await fixture(t);await mkdir(join(root,'dist'));
+  await writeFile(join(root,'dist','previous.txt'),'previous deployment');
+  await rm(join(root,'src/partials/speedrun-rules.html'));
+  await assert.rejects(build({root}),{code:'ENOENT'});
+  assert.equal(await readFile(join(root,'dist','previous.txt'),'utf8'),'previous deployment');
 });
 
 test('an inconsistent published pair is rejected before replacing the previous output',async t=>{

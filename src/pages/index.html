@@ -71,6 +71,7 @@
     <link rel="icon" type="image/png" sizes="96x96" href="favicon-96x96.png" />
     <link rel="stylesheet" href="theme-95.css" />
     <link rel="stylesheet" href="index.css" />
+    <link rel="stylesheet" href="speedrun-guide.css" />
     <title>로딩게임 리더보드 | 끝나지않는NowLoading</title>
   </head>
   <body>
@@ -192,7 +193,7 @@
               <li>명예의 전당은 <strong>본편 클리어 배지</strong>, 풍선컵은 <strong>풍선 숏컷 사용 · 로딩 클리어 배지</strong>가 필요합니다.</li>
             </ul>
             <details class="notice-details"><summary>증빙 확인·등재 안내</summary>
-              <p class="notice"><strong>스피드런</strong>은 세이브 삭제 후 로딩 미니게임과 본편을 합친 외부 타이머 기록이며, 전체 다시보기를 관리자가 확인합니다.</p>
+              <p class="notice"><strong>스피드런</strong>은 세이브 삭제 후 로딩 미니게임과 본편을 합친 외부 타이머 기록이며, 전체 다시보기를 관리자가 확인합니다. <button type="button" class="w95-link speedrun-rules-trigger" data-speedrun-rules aria-haspopup="dialog" aria-controls="speedrunRulesDialog">측정 규칙·종료 기준 보기</button></p>
               <p class="notice">결과 시간과 배지가 보이는 <strong>클립은 자동 판독</strong>합니다. 다시보기만 있거나 판독이 어려우면 관리자가 확인합니다.</p>
               <p class="notice">자동 등재 후에도 제출 내용이 사실과 다르거나 기준을 충족하지 않으면 <strong>등재가 취소될 수 있습니다.</strong></p>
               <nav class="notice" aria-label="리그별 기록 보기">리그별 기록 보기: <a class="w95-link" href="/hall-of-fame/">명예의 전당</a> · <a class="w95-link" href="/balloon-cup/">풍선컵</a> · <a class="w95-link" href="/speedrun/">스피드런</a></nav>
@@ -326,6 +327,10 @@
     </div>
 
     <dialog id="chartDialog" class="w95-window chart-dialog" aria-labelledby="chartDialogTitle"><div class="w95-titlebar"><span id="chartDialogTitle" class="w95-titlebar-text">차트 크게 보기</span><button type="button" id="closeChartDialog" class="w95-title-btn" aria-label="확대 차트 닫기">✕</button></div><div id="chartDialogBody" class="chart-dialog-body"></div></dialog>
+    <dialog id="speedrunRulesDialog" class="w95-window speedrun-guide-dialog" aria-labelledby="speedrunRulesTitle">
+      <div class="w95-titlebar"><span id="speedrunRulesTitle" class="w95-titlebar-text">스피드런 측정 규칙</span><button type="button" id="closeSpeedrunRules" class="w95-title-btn" aria-label="스피드런 측정 규칙 닫기" data-tooltip="닫기" autofocus>✕</button></div>
+      <div class="w95-window-body"><div class="speedrun-rules"><!-- SPEEDRUN_RULES --></div></div>
+    </dialog>
     <dialog id="distributionDialog" class="w95-window distribution-dialog" aria-labelledby="distributionDialogTitle"><div class="w95-titlebar"><span id="distributionDialogTitle" class="w95-titlebar-text">시간 구간 기록</span><button type="button" id="closeDistributionDialog" class="w95-title-btn" aria-label="시간 구간 기록 닫기">✕</button></div><div class="w95-window-body"><p id="distributionDialogSummary" class="distribution-summary"></p><ul id="distributionDialogList" class="w95-list distribution-record-list"></ul></div></dialog>
     <dialog id="cupDialog" class="w95-window cup-dialog" aria-labelledby="cupDialogTitle"><div class="w95-titlebar"><span id="cupDialogTitle" class="w95-titlebar-text">풍선컵 크게 보기</span><button type="button" id="closeCupDialog" class="w95-title-btn" aria-label="풍선컵 확대 닫기" data-tooltip="닫기">✕</button></div><div id="cupDialogBody" class="cup-dialog-body"></div></dialog>
     <dialog id="legacyDialog" class="w95-window legacy-dialog" aria-labelledby="legacyDialogTitle"><div class="w95-titlebar"><span id="legacyDialogTitle" class="w95-titlebar-text">동의게임 기록</span><button type="button" id="closeLegacyDialog" class="w95-title-btn" aria-label="동의게임 기록 닫기">✕</button></div><div id="legacyDialogBody" class="w95-window-body" aria-live="polite"></div></dialog>
@@ -356,5 +361,6 @@
     <script src="common-ui.js" defer></script>
     <script src="leaderboard-panels.js" defer></script>
     <script src="speedrun-window.js" defer></script>
+    <script src="speedrun-guide.js" defer></script>
   </body>
 </html>

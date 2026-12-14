@@ -24,6 +24,7 @@ python3 -m http.server 8765 --bind 127.0.0.1 --directory dist
 | 소스 | 역할 | 빌드 후 공개 경로 예시 |
 | --- | --- | --- |
 | `src/pages/` | 메인·등록·상태·404 페이지 | `/index.html`, `/submit.html` |
+| `src/partials/` | 빌드 시 메인·등록 폼에 함께 넣는 스피드런 측정 규칙 | HTML 안에 삽입, 별도 공개하지 않음 |
 | `src/styles/` | 공통 테마·메인·폼 스타일 | `/theme-95.css`, `/index.css` |
 | `src/scripts/` | 페이지 동작과 공유 UI | `/leaderboard.js`, `/submission.js` |
 | `src/images/badges/` | 채널·클리어·최초 달성 배지 | `/badge-clear.svg` |
@@ -58,6 +59,7 @@ HTML·JavaScript의 자산 주소는 이 공개 경로를 기준으로 작성합
 | [`record-updates.js`](../src/scripts/record-updates.js) | 24시간 새 기록·경신 구분, 정수 1/100초 단축 시간과 리그별 통계 |
 | [`leaderboard-panels.js`](../src/scripts/leaderboard-panels.js) | 차트·풍선컵 확대, 최소화·복원, 열 너비 조절 |
 | [`speedrun-window.js`](../src/scripts/speedrun-window.js) | 스피드런 창 열기·이동·크기 조절 |
+| [`speedrun-guide.js`](../src/scripts/speedrun-guide.js) | 측정 규칙·종료 캡처 팝업과 닫기·포커스 복귀 |
 | [`submit.js`](../src/scripts/submit.js) | 이름 자동완성·프로필·팔로워별 후보 선택·리그별 입력 |
 | [`submission.js`](../src/scripts/submission.js) | Turnstile·채널 조건 확인·접수·추가 증빙·상태 조회 |
 | [`form-inputs.js`](../src/scripts/form-inputs.js) | Win95 달력·숫자 증감 버튼·다시보기 구간 직렬화 |

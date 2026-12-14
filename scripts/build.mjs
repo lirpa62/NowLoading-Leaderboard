@@ -20,6 +20,7 @@ const sourceGroups = [
     "submit.css",
     "theme-95.css",
     "record-pages.css",
+    "speedrun-guide.css",
   ]],
   ["src/scripts", [
     "common-ui.js",
@@ -34,6 +35,7 @@ const sourceGroups = [
     "pending-records.js",
     "page-transition.js",
     "speedrun-window.js",
+    "speedrun-guide.js",
     "submission.js",
     "submit.js",
     "window-ui.js",
@@ -61,6 +63,8 @@ const sourceGroups = [
     "badge-proof-loading.png",
     "badge-proof-main.png",
     "loading-time-example.png",
+    "speedrun-finish-example.png",
+    "speedrun-finish-notification.png",
   ]],
   ["src/images/icons", [
     "favicon.svg",
@@ -107,7 +111,14 @@ export async function build({ root = defaultRoot, output = join(root, "dist") } 
   const hasData=files.some(file=>file.name==='data.js'),hasManifest=files.some(file=>file.name==='records.json');
   if(hasData!==hasManifest)throw new Error('data.js와 records.json을 함께 배포해야 합니다.');
   const snapshot=hasData?recordSnapshot(await readFile(join(root,'data.js'),'utf8'),await readFile(join(root,'records.json'),'utf8')):null;
-  const pages=recordPages(snapshot?JSON.parse(snapshot.content).records:[],await readFile(join(root,'src/pages/index.html'),'utf8'));
+  const speedrunRules=await readFile(join(root,'src/partials/speedrun-rules.html'),'utf8');
+  const sourcePages=await Promise.all(['index.html','submit.html'].map(async name=>{
+    const html=await readFile(join(root,'src/pages',name),'utf8');
+    if(!html.includes('<!-- SPEEDRUN_RULES -->'))throw new Error(`${name}: 스피드런 측정 규칙 위치가 없습니다.`);
+    return html.replace('<!-- SPEEDRUN_RULES -->',speedrunRules);
+  }));
+  const pages=recordPages(snapshot?JSON.parse(snapshot.content).records:[],sourcePages[0]);
+  pages.set('submit.html',sourcePages[1]);
 
   await rm(output, { recursive: true, force: true });
   await mkdir(output, { recursive: true });
