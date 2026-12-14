@@ -36,6 +36,35 @@ globalThis.NOWLOADING_RECORDS = [
     }
   },
   {
+    "id": 57,
+    "name": "레드",
+    "channelId": "a96cea2d2c39cec636ba8170c66a0510",
+    "channelUrl": "https://chzzk.naver.com/a96cea2d2c39cec636ba8170c66a0510",
+    "kind": "speedrun",
+    "seconds": 2144.54,
+    "centiseconds": 214454,
+    "vodStart": "8:28:07.00",
+    "vodEnd": "9:03:52.00",
+    "gameTime": "0:35:44.54",
+    "clearDate": "2026-12-15",
+    "listedAt": "2026-12-14T15:42:53.775Z",
+    "color": "#B22222",
+    "hasClearBadge": true,
+    "hasTrueEndingBadge": false,
+    "channelImageUrl": "https://nng-phinf.pstatic.net/MjAyNjExMjhfMTY1/MDAxNzk1ODIwMzgxOTA4.HMPxi7FUvtUXnPWamM6dIC6-z0YxxeMA5NSYNSzT3vMg.tjxWLcpPI-ZazZajLoyGC4x0JmKZx5pNVxPjCjLqcSYg.PNG/image.png",
+    "isRetry": false,
+    "clipUrl": "",
+    "badgeClipUrl": "",
+    "vodUrl": "https://chzzk.naver.com/video/16671109",
+    "automatic": false,
+    "firstClear": false,
+    "firstEnding": false,
+    "hasSpeedrun": true,
+    "firstSpeedrun": false,
+    "speedrunTime": "0:35:44.54",
+    "speedrunUpdateCount": 0
+  },
+  {
     "id": 5,
     "name": "서논",
     "channelId": "acb6aedb439d58a73480f01f4b2456c7",
@@ -709,8 +738,10 @@ globalThis.NOWLOADING_RECORDS = [
     "automatic": false,
     "firstClear": false,
     "firstEnding": false,
-    "hasSpeedrun": false,
-    "firstSpeedrun": false
+    "hasSpeedrun": true,
+    "firstSpeedrun": false,
+    "speedrunTime": "0:35:44.54",
+    "speedrunUpdateCount": 0
   },
   {
     "id": 22,
