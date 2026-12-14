@@ -56,3 +56,18 @@ test('empty pages stay useful and a replaced snapshot removes revoked streamer U
  assert.match(empty.get('speedrun/index.html'),/아직 등재된 스피드런 기록이 없습니다/);
  assert.throws(()=>recordPages([record({seconds:NaN})],template),/승인 기록/);
 });
+
+test('league statistics are visible without JavaScript and match search and structured descriptions',()=>{
+ const rows=[record({name:'최소 표본'}),record({id:2,channelId:other,name:'최대 표본',seconds:7000,gameTime:'1:56:40'})];
+ const pages=recordPages(rows,template),league=pages.get('hall-of-fame/index.html'),main=pages.get('index.html');
+ for(const phrase of ['평균 1시간 40분 47초','최소 1시간 24분 53초 (최소 표본)','최대 1시간 56분 40초 (최대 표본)']){
+  assert.ok(league.includes(phrase));assert.ok(structured(league)['@graph'][0].description.includes(phrase));assert.ok(structured(league)['@graph'][1].description.includes(phrase));
+ }
+ assert.match(league,/명예의 전당 평균·최소·최대 시간/);assert.match(league,/href="\/streamers\/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\/"/);
+ assert.match(main,/data-league-statistics="record"/);assert.match(main,/id="chartAverage"><span[^>]*>1:40:47<\/span>/);
+ assert.match(main,/<meta\s+name="description"\s+content="[^"]*명예의 전당 평균 1시간 40분 47초/);
+ assert.match(main,/<meta\s+property="og:description"\s+content="[^"]*명예의 전당 평균 1시간 40분 47초/);
+ assert.ok(structured(main)['@graph'][1].hasPart[0].description.includes('평균 1시간 40분 47초'));
+ const run=record({kind:'speedrun',seconds:996.32,centiseconds:99632,gameTime:'0:16:36.32'}),speed=recordPages([run],template).get('speedrun/index.html');
+ assert.match(speed,/<meta name="description" content="[^"]*평균 16분 36\.32초/);
+});

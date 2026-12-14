@@ -4,6 +4,9 @@
   const $=id=>document.getElementById(id);
   const rowSignatures=new WeakMap(),searchRefreshers=[];
   const updates=NowloadingRecordUpdates;
+  function refreshStatisticsSummaries(){
+    for(const node of document.querySelectorAll('[data-league-statistics]'))node.textContent=updates.statisticsText(updates.statistics(allRows,node.dataset.leagueStatistics));
+  }
   const NEW_RECORD_MS=updates.WINDOW_MS,newRecordBadges=new Map();
   let newRecordTimer;
   function recordProfile(row,showNew) {
@@ -300,6 +303,7 @@
     for(const child of [...list.children])if(!kept.has(child))child.remove();
   }
   renderList('rankList','record');renderList('shortcutList','shortcut');renderList('speedrunList','speedrun');
+  refreshStatisticsSummaries();
   refreshNewRecordBadges();
   const normalized=value=>value.normalize('NFKC').toLocaleLowerCase('ko-KR').replace(/\s+/g,'');
   function searchList(inputId,listId,resultId) {
@@ -450,7 +454,7 @@
     leagueLabel.textContent={record:'명예의 전당',shortcut:'풍선컵',speedrun:'스피드런'}[selectedKind];
     scopeCount.className='chart-scope-count w95-in';scopeCount.textContent=`전체 ${values.length}명 기준`;
     $('chartScope').replaceChildren(leagueLabel,' ',scopeCount);
-    const sum=values.reduce((a,b)=>a+b,0),average=values.length?sum/values.length:0;
+    const stats=updates.statistics(allRows,selectedKind),sum=values.reduce((a,b)=>a+b,0),average=stats?.average??0;
     // 반올림 전 평균을 기준으로 양쪽에서 가장 가까운 기록을 하나씩 고릅니다.
     let lower,upper,exact;
     for(const {row} of records) {
@@ -473,7 +477,7 @@
       target.replaceChildren(time,images);
     }
     statistic('chartAverage',average,exact?[exact]:[lower,upper].filter(Boolean),true);
-    statistic('chartMinimum',values[0],records.length?[records[0].row]:[]);statistic('chartMaximum',values.at(-1),records.length?[records.at(-1).row]:[]);
+    statistic('chartMinimum',stats?.minimum,records.length?[records[0].row]:[]);statistic('chartMaximum',stats?.maximum,records.length?[records.at(-1).row]:[]);
     const chartLabel=speedrun?'클리어 시간 비교':'로딩에 쓴 시간 비교';
     $('chartHint').textContent=chartMode==='distribution'?'시간대별 기록 분포 · 큰 원일수록 많은 스트리머':`${chartLabel} · 짧을수록 높은 순위`;
     if(!records.length){const p=document.createElement('p');p.className='chart-placeholder';p.textContent='아직 등록된 기록이 없습니다.';wrap.replaceChildren(p);updateAverage();return;}
@@ -596,7 +600,7 @@
       for(const [kind,id] of [['record','rankList'],['shortcut','shortcutList'],['speedrun','speedrunList']])if(kinds.includes(kind))renderList(id,kind);
       for(const refresh of searchRefreshers)refresh();
       if(kinds.includes(selectedKind))chart({animate:false});
-      refreshNewRecordBadges();window.dispatchEvent(new CustomEvent('records:updated'));
+      refreshNewRecordBadges();refreshStatisticsSummaries();window.dispatchEvent(new CustomEvent('records:updated'));
       requestAnimationFrame(()=>{
         if(focused.selector&&document.activeElement!==focused.node&&document.activeElement===document.body){
           const item=document.querySelector(focused.selector),target=focused.child?item?.querySelector(focused.child):item;

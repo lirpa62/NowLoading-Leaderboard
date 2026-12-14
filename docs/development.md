@@ -54,7 +54,7 @@ HTML·JavaScript의 자산 주소는 이 공개 경로를 기준으로 작성합
 | [`chart-distribution.js`](../src/scripts/chart-distribution.js) | 시간 구간 집계·정수 단위 비교·버블 겹침 방지 배치 |
 | [`leaderboard.js`](../src/scripts/leaderboard.js) | 순위·차트·통계·배지·기록 메뉴·전작 기록 |
 | [`live-records.js`](../src/scripts/live-records.js) | 공개 배포 버전 확인·스냅샷 검증·분산 주기·숨김/오프라인 중단·재시도 |
-| [`record-updates.js`](../src/scripts/record-updates.js) | 24시간 새 기록·경신 구분과 정수 1/100초 단축 시간 |
+| [`record-updates.js`](../src/scripts/record-updates.js) | 24시간 새 기록·경신 구분, 정수 1/100초 단축 시간과 리그별 통계 |
 | [`leaderboard-panels.js`](../src/scripts/leaderboard-panels.js) | 차트·풍선컵 확대, 최소화·복원, 열 너비 조절 |
 | [`speedrun-window.js`](../src/scripts/speedrun-window.js) | 스피드런 창 열기·이동·크기 조절 |
 | [`submit.js`](../src/scripts/submit.js) | 이름 자동완성·프로필·팔로워별 후보 선택·리그별 입력 |
@@ -82,6 +82,10 @@ HTML·JavaScript의 자산 주소는 이 공개 경로를 기준으로 작성합
 `dist/sitemap.xml`을 같은 배포 데이터로 작성합니다. 소스의 `public/sitemap.xml`은 루트 주소의 기본값이며
 실제 배포 파일은 빌드가 확장합니다. 승인 취소 후 새 빌드에서는 해당 기록과 더 이상 필요 없는 스트리머 페이지가 제거됩니다.
 생성 페이지의 CSS는 `record-pages.css`이며 새 페이지는 OCI·DB·API 요청 없이 정적 파일로 제공합니다.
+리그별 평균·최소·최대는 `record-updates.js`의 공유 계산으로 차트와 같은 승인 기록에서 구합니다.
+일반 기록 평균은 초, 스피드런 평균은 0.01초 단위로 반올림합니다. 통계·인원·최소/최대 스트리머는
+리그 페이지 본문·검색 설명·JSON-LD에 함께 넣습니다. 메인 안내 안의 리그별 통계 요약도
+초기 HTML에 포함하고 공개 기록이 부분 갱신되면 다시 계산합니다. 기록이 없으면 0초 대신 통계 없음으로 안내합니다.
 
 ## UI 동작 기준
 

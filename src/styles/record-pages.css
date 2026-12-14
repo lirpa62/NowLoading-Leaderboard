@@ -7,6 +7,14 @@ body { padding: 16px; }
 .record-page h1 { margin: 0 0 16px; font-size: 25px; line-height: 1.4; overflow-wrap: anywhere; }
 .record-page-lead { margin: 0 0 14px; padding: 12px; background: #fff; border: 2px solid; border-color: var(--w95-shadow) var(--w95-light) var(--w95-light) var(--w95-shadow); font-size: 17px; font-weight: bold; line-height: 1.7; overflow-wrap: anywhere; }
 .record-page-rule { margin: 0 0 18px; line-height: 1.7; }
+.record-page-statistics { margin: 0 0 18px; }
+.record-page-statistics h2 { font-size: 19px; }
+.record-page-statistics > p { margin: 8px 0 12px; line-height: 1.7; overflow-wrap: anywhere; }
+.record-page-statistics dl { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; margin: 0; }
+.record-page-statistics dl > div { padding: 10px; background: #fff; border: 2px solid; border-color: var(--w95-shadow) var(--w95-light) var(--w95-light) var(--w95-shadow); }
+.record-page-statistics dt { font-weight: bold; }
+.record-page-statistics dd { margin: 5px 0; color: #173d2c; font-weight: bold; font-size: 17px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.record-page-statistics dl span { display: block; margin-top: 4px; color: #444; font-size: 13px; font-weight: normal; overflow-wrap: anywhere; }
 .record-page-list { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
 .record-page-card { padding: 16px; border: 2px solid; border-color: var(--w95-shadow) var(--w95-light) var(--w95-light) var(--w95-shadow); background: #fff; scroll-margin-top: 16px; }
 .record-page-heading { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
@@ -36,4 +44,5 @@ body { padding: 16px; }
   .record-page-card { padding: 12px; }
   .record-page-lead,.record-page-result { font-size: 16px; }
   .record-page-nav { gap: 8px 12px; font-size: 14px; }
+  .record-page-statistics dl { grid-template-columns: 1fr; }
 }
