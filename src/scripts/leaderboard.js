@@ -78,9 +78,9 @@
     path('#173d2c',pixels);return svg;
   }
   function speedrunCount(row) {
-    const count=row.speedrunUpdateCount;if(!Number.isSafeInteger(count)||count<0)return null;
+    const count=row.speedrunUpdateCount;if(!Number.isSafeInteger(count)||count<1)return null;
     const wrap=document.createElement('span');wrap.className='speedrun-update-badge';wrap.tabIndex=0;wrap.setAttribute('role','img');
-    wrap.dataset.tooltip=`스피드런 기록 ${count.toLocaleString('ko-KR')}회 경신${count===0?' · 최초 등록':''}`;wrap.setAttribute('aria-label',wrap.dataset.tooltip);
+    wrap.dataset.tooltip=`스피드런 기록 ${count.toLocaleString('ko-KR')}회 경신`;wrap.setAttribute('aria-label',wrap.dataset.tooltip);
     const image=achievement('badge-speedrun-updates.svg','');image.removeAttribute('data-tooltip');image.setAttribute('aria-hidden','true');
     const number=document.createElement('span');number.className='speedrun-update-count';number.dataset.count=String(count);number.setAttribute('aria-hidden','true');number.append(pixelCounter(count));
     wrap.append(image,number);return wrap;
