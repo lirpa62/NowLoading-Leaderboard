@@ -1162,7 +1162,7 @@ globalThis.NOWLOADING_RECORDS = [
     "gameTime": "6:28:13",
     "clearDate": "2026-12-16",
     "listedAt": "2026-12-15T16:23:45.626Z",
-    "color": "#eed06f",
+    "color": "#ffeeba",
     "hasClearBadge": false,
     "hasTrueEndingBadge": false,
     "channelImageUrl": "https://nng-phinf.pstatic.net/MjAyNjEwMTlfMjE4/MDAxNzkyMzkyNzQ2OTkz.i7iMeemk9a3TY-08PkjzSEqk6RGML3GDrE3A-22eJIAg.vrW6QJnhRiksdq4fjO3CSwFVRR7S6YbARfCf0v7KDZcg.PNG/image.png",
