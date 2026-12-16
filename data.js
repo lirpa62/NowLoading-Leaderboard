@@ -804,7 +804,7 @@ globalThis.NOWLOADING_RECORDS = [
     "hasClearBadge": true,
     "hasTrueEndingBadge": false,
     "channelImageUrl": "https://nng-phinf.pstatic.net/MjAyNjA2MjBfMTgy/MDAxNzgxODk0Mjk0NDQ3.tz7GSsC6lD0cMWUmP2m0s0X6Qh0lUHzUwAgtWtDSsNIg.CrtHjxlAWHycwzt4QSOj4o2f6bHJC91bwBftr1jwAOUg.PNG/image.png",
-    "isRetry": false,
+    "isRetry": true,
     "clipUrl": "https://chzzk.naver.com/clips/cP3KvLWCOX",
     "badgeClipUrl": "",
     "vodUrl": "",
