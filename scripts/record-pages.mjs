@@ -42,7 +42,7 @@ function shell({path,title,heading,description,body,entries=[],active}) {
 <html lang="ko"><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${escape(title)}</title><meta name="description" content="${escape(description)}">
-<meta name="keywords" content="끝나지않는NowLoading, 로딩게임, 로딩게임 리더보드, 스피드런, 동의게임2, 진엔딩">
+<meta name="keywords" content="끝나지않는NowLoading, 로딩게임, 로딩게임 리더보드, 스피드런, 동의게임2, 진엔딩, 순위, 치지직">
 <link rel="canonical" href="${escape(url)}"><meta property="og:type" content="website"><meta property="og:locale" content="ko_KR"><meta property="og:site_name" content="끝나지않는NowLoading 리더보드"><meta property="og:title" content="${escape(title)}"><meta property="og:description" content="${escape(description)}"><meta property="og:url" content="${escape(url)}"><meta property="og:image" content="${SITE}/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${escape(title)}"><meta name="twitter:description" content="${escape(description)}"><meta name="twitter:image" content="${SITE}/og-image.png">
 <link rel="icon" type="image/x-icon" href="/favicon.ico"><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png"><link rel="stylesheet" href="/theme-95.css"><link rel="stylesheet" href="/record-pages.css">
 <script type="application/ld+json">${json(structured)}</script>
