@@ -1695,7 +1695,7 @@ globalThis.NOWLOADING_RECORDS = [
     "hasTrueEndingBadge": false,
     "channelImageUrl": "https://nng-phinf.pstatic.net/MjAyNjAxMTFfODgg/MDAxNzY4MDYyMjk4MTg5.cyeP_FgjeBirqW4Y-tZ-9yFilWFLZYfX20BfI3pevE4g.ggyLmYSLY8tQGC4PI4YJoK8gPSO_5XmdNk1-wOP1LkIg.PNG/image.png",
     "isRetry": false,
-    "clipUrl": "https://chzzk.naver.com/clips/BPsaZt9O7F",
+    "clipUrl": "https://chzzk.naver.com/clips/zMkkYPMxDQ",
     "badgeClipUrl": "",
     "vodUrl": "",
     "automatic": false,
