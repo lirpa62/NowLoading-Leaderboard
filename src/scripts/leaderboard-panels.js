@@ -36,7 +36,7 @@
       const hasCorrection=records.some(record=>record.classList.contains('has-timing-correction'));
       const axes=chart.querySelector('.chart-axes'),styles=getComputedStyle(list),gap=3,minRow=hasCorrection?56:hasHistory?42:24;
       const available=canvas.clientHeight-(axes?.offsetHeight||0)-parseFloat(styles.paddingTop)-parseFloat(styles.paddingBottom);
-      const maxColumns=Math.max(1,Math.min(2,Math.floor((list.clientWidth-28+20)/420)));
+      const maxColumns=Math.max(1,Math.min(3,Math.floor((list.clientWidth-28+20)/420)));
       const needed=Math.ceil((records.length*(minRow+gap)-gap)/Math.max(1,available));
       const columns=Math.min(maxColumns,Math.max(1,needed)),rows=Math.ceil(records.length/columns);
       const rowHeight=Math.min(hasCorrection?64:hasHistory?48:36,Math.floor((available-(rows-1)*gap)/rows));

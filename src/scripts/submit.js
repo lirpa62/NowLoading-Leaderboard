@@ -18,25 +18,29 @@
   let selectedUrl = "";
   let selectedChannel = null;
   let retryAt = 0;
+  let suggestionGesture = null;
   document.body.append(list);
   list.classList.add("suggest-floating");
 
   function positionSuggestions() {
-    if (list.hidden) return;
+    if (list.hidden || suggestionGesture) return;
     const rect=input.getBoundingClientRect();
     const area=input.closest(".w95-group-content")?.getBoundingClientRect();
-    if (rect.bottom<0 || rect.top>innerHeight || (area&&(rect.bottom<area.top||rect.top>area.bottom))) {close();return;}
-    const below=innerHeight-rect.bottom-44,above=rect.top-8;
+    const viewport=window.visualViewport,top=viewport?.offsetTop||0,bottom=top+(viewport?.height||innerHeight);
+    if (rect.bottom<top || rect.top>bottom || (area&&(rect.bottom<area.top||rect.top>area.bottom))) {close();return;}
+    const below=bottom-rect.bottom-12,above=rect.top-top-8;
     const upward=below<120&&above>below;
     const height=Math.max(60,Math.min(240,upward?above:below));
     list.style.width=`${Math.min(rect.width,innerWidth-16)}px`;
     list.style.left=`${Math.max(8,Math.min(rect.left,innerWidth-list.offsetWidth-8))}px`;
     list.style.maxHeight=`${height}px`;
-    list.style.top=`${upward?Math.max(8,rect.top-Math.min(list.scrollHeight,height)-3):rect.bottom+3}px`;
+    list.style.top=`${upward?Math.max(top+8,rect.top-Math.min(list.scrollHeight,height)-3):rect.bottom+3}px`;
   }
   window.addEventListener("scroll",positionSuggestions,true);
   window.addEventListener("resize",positionSuggestions);
   window.addEventListener("w95:resize",positionSuggestions);
+  window.visualViewport?.addEventListener("resize",positionSuggestions);
+  window.visualViewport?.addEventListener("scroll",positionSuggestions);
 
   function followerMinimum() {
     return 3_000;
@@ -209,9 +213,10 @@
       : "검색 결과가 없습니다. 다른 이름으로 검색하거나 채널 주소를 직접 입력해 주세요.";
   }
 
-  function select(index) {
+  function select(index, focus = true) {
     const row = rows[index];
     if (!row || !isEligible(row)) return;
+    if (!focus) input.blur(); // Commit mobile IME input before writing the chosen name.
     cancel();
     input.value = row.channelName;
     selectedUrl = `https://chzzk.naver.com/${row.channelId}`;
@@ -219,7 +224,7 @@
     channelUrl.value = selectedUrl;
     document.dispatchEvent(new CustomEvent("streamer:selected", { detail: { channelId: row.channelId, channelName: row.channelName } }));
     status.textContent = `${row.channelName} 채널 주소를 채웠습니다. 본인의 채널인지 확인해 주세요.`;
-    input.focus();
+    if (focus) input.focus({preventScroll:true});
   }
 
   async function search(query, requestVersion) {
@@ -275,6 +280,7 @@
   }
 
   function queueSearch() {
+    if (suggestionGesture) return;
     cancel();
     if (selectedUrl && channelUrl.value === selectedUrl) {
       channelUrl.value = "";
@@ -305,7 +311,9 @@
   input.addEventListener("focus", () => {
     if (input.value.trim() && !selectedUrl) queueSearch();
   });
-  input.addEventListener("blur", cancel);
+  // Touch browsers can blur the input before generating click. Keep the tapped
+  // option alive until pointerup, while leaving vertical swipe scrolling native.
+  input.addEventListener("blur", () => { if (!suggestionGesture) cancel(); });
   input.addEventListener("keydown", event => {
     if (event.isComposing || composing) return;
     if (event.key === "Escape") {
@@ -333,11 +341,34 @@
     }
   });
   list.addEventListener("pointerdown", event => {
-    if (event.target.closest("[role=option]")) event.preventDefault();
+    const option=event.target.closest("[role=option]");
+    if (!option) return;
+    if (event.pointerType === "mouse") {event.preventDefault();return;}
+    suggestionGesture={id:event.pointerId,index:Number(option.dataset.index),x:event.clientX,y:event.clientY,scroll:list.scrollTop,moved:false};
+  });
+  list.addEventListener("pointermove",event=>{
+    if(suggestionGesture?.id===event.pointerId&&Math.hypot(event.clientX-suggestionGesture.x,event.clientY-suggestionGesture.y)>10)suggestionGesture.moved=true;
+  });
+  document.addEventListener("pointerup",event=>{
+    const gesture=suggestionGesture;
+    if(!gesture||gesture.id!==event.pointerId)return;
+    suggestionGesture=null;
+    const option=event.target.closest("[role=option]");
+    if(!gesture.moved&&Math.hypot(event.clientX-gesture.x,event.clientY-gesture.y)<=10&&list.scrollTop===gesture.scroll&&option?.parentElement===list&&Number(option.dataset.index)===gesture.index)select(gesture.index,false);
+    else if(document.activeElement!==input)cancel();
+  });
+  document.addEventListener("pointercancel",event=>{
+    if(suggestionGesture?.id!==event.pointerId)return;
+    suggestionGesture=null;
+    if(document.activeElement!==input)cancel();
   });
   list.addEventListener("click", event => {
+    if(list.hidden||(event.pointerType&&event.pointerType!=="mouse"))return;
     const option = event.target.closest("[role=option]");
     if (option) select(Number(option.dataset.index));
+  });
+  document.addEventListener("pointerdown",event=>{
+    if(event.target!==input&&!list.contains(event.target))cancel();
   });
   channelUrl.addEventListener("input", () => {
     selectedUrl = "";
