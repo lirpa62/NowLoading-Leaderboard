@@ -3338,5 +3338,29 @@ globalThis.NOWLOADING_RECORDS = [
     "firstEnding": false,
     "hasSpeedrun": false,
     "firstSpeedrun": false
+  },
+  {
+    "id": 147,
+    "name": "모코 파르페",
+    "channelId": "d20f164fe5946abe0bce2e5a43052923",
+    "channelUrl": "https://chzzk.naver.com/d20f164fe5946abe0bce2e5a43052923",
+    "kind": "record",
+    "seconds": 86629,
+    "gameTime": "24:03:49",
+    "clearDate": "2026-12-28",
+    "listedAt": "2026-12-28T13:09:38.447Z",
+    "color": "#FF32DA",
+    "hasClearBadge": true,
+    "hasTrueEndingBadge": false,
+    "channelImageUrl": "https://nng-phinf.pstatic.net/MjAyNjAxMDRfNzcg/MDAxNzY3NTE3MjYzMTg5.yV-Msb4NSSeo_xqbByK9X55m6wUYbS4s18etgPZAgYYg.NpWEDuV4GJ14oGSyut0u3TK1QX1E-I_5C3sel1b44Zgg.PNG/image.png",
+    "isRetry": false,
+    "clipUrl": "https://chzzk.naver.com/clips/8zateUvy1G",
+    "badgeClipUrl": "",
+    "vodUrl": "",
+    "automatic": false,
+    "firstClear": false,
+    "firstEnding": false,
+    "hasSpeedrun": false,
+    "firstSpeedrun": false
   }
 ];
